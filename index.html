@@ -171,6 +171,24 @@ html.pending body {visibility:hidden}
 .log-row small{display:block;font-size:11px;color:#64748b;margin-top:3px}
 .log-dot{height:8px;width:8px;border-radius:50%;background:var(--primary);flex:none}
 .log-row b{max-width:43%;text-align:right;margin-left:auto;font-variant-numeric:tabular-nums}
+</style><style>
+#add-sheet{margin:auto auto 0;width:min(100%,480px);max-width:100%;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:20px 18px max(20px,env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:white;color:#172438;font-size:14px}
+#add-sheet::backdrop{background:#0f172a66;backdrop-filter:blur(3px)}
+@media(min-width:600px){#add-sheet{margin:auto;border-radius:24px}}
+#add-sheet [hidden]{display:none!important}
+#add-sheet label{display:block;color:#475569;font-size:12px;font-weight:600;min-width:0}
+#add-sheet :is(input,textarea,select){display:block;width:100%;min-width:0;border:1px solid #dce4eb;border-radius:12px;font-size:16px;padding:9px;margin-top:4px;color:#162338;background:white;font-weight:400;box-sizing:border-box}
+#add-sheet :is(input,textarea,select):focus{outline:2px solid var(--primary);outline-offset:1px}
+#add-sheet textarea{resize:vertical;background:#f8fafc}
+#add-sheet .pair{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#add-sheet fieldset{min-width:0;padding:12px;border:1px solid #e2e8f0;border-radius:16px;display:grid;gap:10px;margin:10px 0}
+#add-sheet button{min-height:40px;font-size:13px;font-weight:600}
+#manual-grid button{border:1px solid #e2e8f0;border-radius:12px;color:var(--primary)}
+#manual-grid button:hover{background:#f1f5f9}
+#add-sheet .between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#add-sheet small{display:block;font-size:12px;color:#64748b;margin:8px 0 12px}
+#add-sheet #confirm-add{background:var(--primary);color:white;width:100%;border-radius:14px;padding:12px}
+.private #drafts input[type=text]{font-family:Privacy,system-ui,sans-serif!important}
 </style></head>
 <body class="antialiased">
 
@@ -261,37 +279,6 @@ html.pending body {visibility:hidden}
               <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
             </span>
           </button>
-        </div>
-
-        <!-- 2. Minimal AI Smart Input -->
-        <div class="space-y-2">
-          <form id="home-ai-form" class="flex items-center gap-2">
-            <div class="relative flex-1">
-              <input
-                id="ai-input-home"
-                type="text"
-                autocomplete="off"
-                placeholder='Ilagay ang nagastos o task...'
-                class="input-clean w-full pl-4 pr-9 py-3 rounded-2xl text-sm text-slate-900 placeholder:text-slate-400"
-              />
-              <button id="ai-clear-home-btn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" aria-label="Clear input">
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-            </div>
-            <button type="submit" class="w-11 h-11 rounded-2xl bg-accent flex items-center justify-center shrink-0 shadow-sm transition active:scale-95 focus-ring" aria-label="Parse with AI">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-            </button>
-          </form>
-
-          <!-- AI Parse Preview (Only appears after typing & tapping sparkles) -->
-          <div id="home-ai-preview" class="hidden card p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <span id="ai-preview-summary" class="text-xs font-semibold text-primary">AI found 0 items</span>
-              <button type="button" id="ai-cancel-preview-btn" class="text-xs text-slate-400 hover:text-slate-700">Cancel</button>
-            </div>
-            <div id="ai-preview-items" class="space-y-1.5"></div>
-            <button type="button" id="ai-confirm-preview-btn" class="w-full py-2.5 rounded-xl bg-primary text-xs font-semibold transition focus-ring">Save</button>
-          </div>
         </div>
 
         <!-- 3. Compact Period Comparison (Driven by Global Filter) -->
@@ -427,7 +414,6 @@ html.pending body {visibility:hidden}
       <section id="view-tasks" class="hidden space-y-4 animate-in" aria-label="Tasks and bills">
         <div class="flex items-center justify-between">
           <h1 class="text-lg font-bold text-slate-900">Tasks & Bills</h1>
-          <button type="button" id="task-add-btn" class="text-xs font-semibold text-primary hover:underline focus-ring rounded">+ New</button>
         </div>
 
         <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
@@ -449,7 +435,6 @@ html.pending body {visibility:hidden}
             </button>
             <h1 class="text-lg font-bold text-slate-900">Money</h1>
           </div>
-          <button type="button" id="wallets-add-btn" class="text-xs font-semibold text-primary hover:underline focus-ring rounded">+ Add</button>
         </div>
 
         <!-- Clean Total Card -->
@@ -469,13 +454,13 @@ html.pending body {visibility:hidden}
         <div id="wallets-panel" class="space-y-2.5">
           <div id="wallets-list" class="space-y-2.5"></div>
           <p class="text-xs text-slate-500 py-2">Enter each starting balance before your first logged transaction. Home adds all income and subtracts all expenses.</p>
-          <div id="wallets-empty" class="hidden py-10 text-center text-xs text-slate-400">No wallets added yet. Tap + Add to enter your bank or cash balance.</div>
+          <div id="wallets-empty" class="hidden py-10 text-center text-xs text-slate-400">No wallets added yet. Tap the center + to enter your bank or cash balance.</div>
         </div>
 
         <!-- List: Work & Side Hustles -->
         <div id="streams-panel" class="hidden space-y-2.5">
           <div id="streams-list" class="space-y-2.5"></div>
-          <div id="streams-empty" class="hidden py-10 text-center text-xs text-slate-400">No income sources yet. Tap + Add to list your job or side hustle.</div>
+          <div id="streams-empty" class="hidden py-10 text-center text-xs text-slate-400">No income sources yet. Tap the center + to list your job or side hustle.</div>
         </div>
       </section>
 
@@ -806,6 +791,23 @@ html.pending body {visibility:hidden}
   </div>
 
   <!-- ==================== SHEET: ADD / EDIT ENTRY ==================== -->
+  <dialog id="add-sheet" aria-labelledby="add-title">
+    <div class="between"><h2 id="add-title" class="font-bold text-lg">AI quick add</h2><button id="cancel-add">Cancel</button></div>
+    <label>What would you like to add?
+      <textarea id="ai-input-home" autofocus rows="2" placeholder="Kape 85.50; sweldo 15k; pay rent bukas"></textarea>
+    </label>
+    <small id="add-hint" aria-live="polite">Type in English or Taglish. Separate entries with a semicolon or a new line.</small>
+    <div id="review" hidden>
+      <div class="between"><strong>Is this correct?</strong><button id="rewrite" class="text-primary">Edit input</button></div>
+      <small>Check or change any field before saving.</small>
+      <div id="drafts"></div>
+      <button id="confirm-add">Confirm &amp; save</button>
+    </div>
+    <div id="manual-options">
+      <small>Or add manually</small>
+      <div id="manual-grid" class="pair"></div>
+    </div>
+  </dialog>
   <div id="entry-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl w-full max-w-[430px] max-h-[90vh] overflow-y-auto sheet-animate">
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
@@ -1067,12 +1069,11 @@ html.pending body {visibility:hidden}
         updatePrivacy();
         if (activeTab === "dashboard" && showCharts) renderCharts();
       }
-      master.onchange = () => { privacy.all = master.checked; savePrivacy(); localNote("Settings",privacy.all?"Hid amounts":"Restored page visibility","All pages"); };
+      master.onchange = () => { privacy.all = master.checked; savePrivacy(); };
       eye.onclick = () => {
         if(privacy.all) { switchTab('export'); master.focus(); return; }
         privacy[activeTab] = !privacy[activeTab];
         savePrivacy();
-        localNote("Settings",privacy[activeTab]?"Hid amounts":"Showed amounts",activeTab==="transactions"?"Activity":activeTab);
       };
       updatePrivacy();
       let activePeriod = 'month';
@@ -1083,7 +1084,6 @@ html.pending body {visibility:hidden}
       let showCharts = false;
       let taskFilter = 'pending';
       let exportScope = 'all';
-      let pendingAiItems = [];
       let categoryChart = null;
       let trendChart = null;
 
@@ -1253,7 +1253,11 @@ function doPost(e) {
       let previous;
       function startLog(){
         previous=records();
-        if(Array.isArray(state.history)) return;
+        if(Array.isArray(state.history)) {
+          const visibilityActions = new Set(['Hid amounts','Showed amounts','Restored page visibility']);
+          state.history = state.history.filter(e => e.group !== 'Settings' || !visibilityActions.has(e.action));
+          return;
+        }
         state.history=[];
         for(const r of previous.values()) if(r.group!=='Settings'){
           note(r.group,'Existing '+r.type,r.name,r.amount==null?'':fmtPHP(r.amount),r.detail,null);
@@ -1440,7 +1444,7 @@ function doPost(e) {
         const text = (rawText || '').trim();
         if (!text) return [];
         const clauses = text
-          .split(/(?:\s*;\s*|\s+\btapos\b\s+|\s+\bat\b\s+(?=[a-zA-Z₱\d])|\s+\band\b\s+|\s*,\s*(?=[a-zA-Z₱]))/i)
+          .split(/(?:\n+|\s*;\s*|\s+\btapos\b\s+|\s+\bat\b\s+(?=[a-zA-Z₱\d])|\s+\band\b\s+|\s*,\s*(?=[a-zA-Z₱]))/i)
           .map(s => s.trim()).filter(Boolean);
 
         const out = [];
@@ -1462,6 +1466,9 @@ function doPost(e) {
             }
           }
 
+          const isoDate=clause.match(/\b\d{4}-\d{2}-\d{2}\b/);
+          if(isoDate) date=isoDate[0];
+          clause=clause.replace(/\b\d{4}-\d{2}-\d{2}\b|\b(?:sa\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b/ig,'');
           let amount = 0;
           const kMatch = clause.match(/(?:₱|php|p)?\s*(\d+(?:\.\d+)?)\s*k\b/i);
           const numMatch = clause.match(/(?:₱|php|p)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*(?:pesos?|php|p))?/i);
@@ -1495,7 +1502,15 @@ function doPost(e) {
           }
 
           if (amount > 0 || desc.length > 1) {
-            out.push({ kind: isTask ? 'task' : isIncome ? 'income' : 'expense', description: desc, amount: Number(amount) || 0, category, date, priority: /meralco|rent|bill|urgent/i.test(lower) ? 'high' : 'medium' });
+            let kind = isTask ? 'task' : isIncome ? 'income' : 'expense';
+            const prefix=desc.match(/^(?:add\s+)?(bank(?: account)?|e-?wallet|cash(?: on hand)?|income source|side hustle|main work|business|expense|task)\b[ :\-]*/i);
+            if(prefix){
+              const tag=prefix[1].toLowerCase();
+              kind=tag.startsWith('bank')?'bank':tag.startsWith('cash')?'cash':tag.endsWith('wallet')?'ewallet':['task','expense'].includes(tag)?tag:'stream';
+              if(kind==='stream') category=tag==='main work'?'work':tag==='business'?'business':'hustle';
+              desc=desc.slice(prefix[0].length).trim()||prefix[1];
+            } else if(/^(gcash|maya)\b/i.test(desc)) kind='ewallet';
+            out.push({ kind, description: desc, amount: Number(amount) || 0, category, date, priority: /meralco|rent|bill|urgent/i.test(lower) ? 'high' : 'medium' });
           }
         });
         return out;
@@ -2143,26 +2158,6 @@ function doPost(e) {
         });
       });
 
-      document.getElementById('wallets-add-btn').addEventListener('click', () => {
-        if (activeMoneyTab === 'wallets') {
-          document.getElementById('wallet-edit-id').value = '';
-          document.getElementById('wallet-modal-title').textContent = 'Add Bank / Cash';
-          document.getElementById('wallet-name').value = '';
-          document.getElementById('wallet-balance').value = '';
-          document.getElementById('wallet-kind').value = 'bank';
-          openModal('wallet-modal');
-          setTimeout(() => document.getElementById('wallet-name').focus(), 50);
-        } else {
-          document.getElementById('stream-edit-id').value = '';
-          document.getElementById('stream-modal-title').textContent = 'Add Income Source';
-          document.getElementById('stream-name').value = '';
-          document.getElementById('stream-target').value = '';
-          document.getElementById('stream-kind').value = 'hustle';
-          openModal('stream-modal');
-          setTimeout(() => document.getElementById('stream-name').focus(), 50);
-        }
-      });
-
       document.getElementById('close-wallet-modal-btn').addEventListener('click', () => closeModal('wallet-modal'));
       document.getElementById('cancel-wallet-modal-btn').addEventListener('click', () => closeModal('wallet-modal'));
       document.getElementById('close-stream-modal-btn').addEventListener('click', () => closeModal('stream-modal'));
@@ -2210,8 +2205,6 @@ function doPost(e) {
       document.getElementById('custom-color-input').addEventListener('input', e => applyTheme(e.target.value, state.accentColor || '#E07A3F'));
       document.getElementById('custom-accent-input').addEventListener('input', e => applyTheme(state.themeColor || '#1E5641', e.target.value));
 
-      document.getElementById('open-quick-add-btn').addEventListener('click', () => openEntryModal({ kind: 'expense' }));
-      document.getElementById('task-add-btn').addEventListener('click', () => openEntryModal({ kind: 'task' }));
       document.getElementById('close-entry-modal-btn').addEventListener('click', () => closeModal('entry-modal'));
       document.getElementById('cancel-entry-modal-btn').addEventListener('click', () => closeModal('entry-modal'));
       document.querySelectorAll('.modal-kind-btn').forEach(b => b.addEventListener('click', () => setModalKind(b.dataset.kind)));
@@ -2290,35 +2283,116 @@ function doPost(e) {
         saveState(); closeModal('entry-modal'); renderAll(); showToast('Saved');
       });
 
-      // AI input
-      const aiInput = document.getElementById('ai-input-home');
-      const aiClear = document.getElementById('ai-clear-home-btn');
-      const aiPreview = document.getElementById('home-ai-preview');
-      aiInput.addEventListener('input', () => aiClear.classList.toggle('hidden', !aiInput.value));
-      aiClear.addEventListener('click', () => { aiInput.value = ''; aiClear.classList.add('hidden'); aiPreview.classList.add('hidden'); pendingAiItems = []; });
-      document.getElementById('home-ai-form').addEventListener('submit', e => {
-        e.preventDefault();
-        pendingAiItems = parseNaturalInput(aiInput.value);
-        if (!pendingAiItems.length) { showToast('Try e.g. "Kape 180"'); return; }
-        document.getElementById('ai-preview-summary').textContent = `Found ${pendingAiItems.length} item${pendingAiItems.length > 1 ? 's' : ''}`;
-        document.getElementById('ai-preview-items').innerHTML = pendingAiItems.map(it => `
-          <div class="flex items-center justify-between text-xs py-1">
-            <span class="text-slate-700 truncate">${escapeHtml(it.description)} <span class="text-slate-400">(${escapeHtml(it.kind)})</span></span>
-            <strong class="tabular-nums text-slate-900 shrink-0">${it.amount > 0 ? fmtPHPShort(it.amount) : '—'}</strong>
-          </div>
-        `).join('');
-        aiPreview.classList.remove('hidden');
-      });
-      document.getElementById('ai-cancel-preview-btn').addEventListener('click', () => { aiPreview.classList.add('hidden'); pendingAiItems = []; });
-      document.getElementById('ai-confirm-preview-btn').addEventListener('click', () => {
-        pendingAiItems.forEach(it => {
-          if (it.kind === 'task') state.tasks.unshift({ id: uid(), title: it.description, amount: it.amount, dueDate: it.date, category: it.category, priority: it.priority, completed: false });
-          else state.transactions.unshift({ id: uid(), type: it.kind, description: it.description, amount: it.amount, category: it.category, date: it.date, source: 'ai' });
-        });
-        const n = pendingAiItems.length;
-        pendingAiItems = []; aiInput.value = ''; aiClear.classList.add('hidden'); aiPreview.classList.add('hidden');
-        saveState(); renderAll(); showToast(`Saved ${n} item${n > 1 ? 's' : ''}`);
-      });
+      // One draft editor for parsed and manual entries. Only confirmation mutates state.
+      const sheet=byId('add-sheet'), promptBox=byId('ai-input-home'), drafts=byId('drafts');
+      const kinds={expense:'Expense',income:'Income',task:'Task / bill',bank:'Bank account',ewallet:'E-wallet',cash:'Cash on hand',stream:'Income source'};
+      const sources={work:'Main work',hustle:'Side hustle',business:'Business',other:'Other'};
+      const hint=byId('add-hint'), intro=hint.textContent;
+      let timer;
+      function options(map){
+        return Object.entries(map).map(([key,name])=>`<option value="${escapeHtml(key)}">${escapeHtml(name)}</option>`).join('');
+      }
+      function resetDraft(){
+        clearTimeout(timer);
+        drafts.replaceChildren();
+        byId('review').hidden=true;
+        byId('manual-options').hidden=false;
+        promptBox.readOnly=false;
+        hint.textContent=intro;
+      }
+      function openAdd(item){
+        resetDraft();
+        promptBox.value='';
+        sheet.showModal();
+        sheet.scrollTop=0;
+        if(item) review([item],true);
+        else promptBox.focus();
+      }
+      byId('open-quick-add-btn').onclick=()=>openAdd();
+      byId('cancel-add').onclick=()=>sheet.close();
+      sheet.onclose=()=>{resetDraft();promptBox.value=''};
+      byId('rewrite').onclick=()=>{resetDraft();promptBox.focus()};
+      byId('manual-grid').innerHTML=Object.entries(kinds).map(([k,v])=>`<button data-manual="${k}">${v}</button>`).join('');
+      byId('manual-grid').onclick=e=>{
+        const kind=e.target.dataset.manual;
+        if(kind) review([{kind}],true);
+      };
+      function review(items,manual=false){
+        resetDraft();
+        if(!items.length){hint.textContent='Try “Kape 85” or choose an entry type below.';return}
+        byId('review').hidden=false;
+        byId('manual-options').hidden=true;
+        hint.textContent=manual?'Manual entry':'Draft only. Nothing has been saved.';
+        byId('rewrite').textContent=manual?'Use quick add':'Edit input';
+        promptBox.readOnly=manual;
+        for(const item of items){
+          const box=document.createElement('fieldset');
+          box.innerHTML=`<div class="between"><label style="flex:1">Type<select name="kind">${options(kinds)}</select></label>
+            <button class="text-rose-600" style="align-self:end">Remove</button></div>
+            <label><span class="name-label"></span><input type="text" name="description" required pattern=".*\\S.*"></label>
+            <div class="pair"><label><span class="amount-label"></span><input name="amount" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></label>
+            <label><span class="date-label"></span><input name="date" type="date"></label></div>
+            <div class="pair"><label><span class="category-label"></span><select name="category"></select></label>
+            <label>Priority<select name="priority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div>`;
+          drafts.append(box);
+          const {kind,description,amount,date,category,priority}=box.elements;
+          kind.value=item.kind;
+          description.value=item.description||'';
+          amount.value=item.amount?Number(item.amount).toFixed(2):'';
+          date.value=item.date||TODAY;
+          priority.value=item.priority||'medium';
+          function configure(){
+            const k=kind.value,task=k==='task',stream=k==='stream',wallet=['bank','cash','ewallet'].includes(k);
+            box.querySelector('.name-label').textContent=wallet||stream?'Name':'Description';
+            box.querySelector('.amount-label').textContent=wallet?'Starting balance':stream?'Monthly target':task?'Amount (optional)':'Amount';
+            amount.required=!task;amount.min=wallet||stream||task?'0':'0.01';
+            date.disabled=date.parentElement.hidden=wallet||stream;date.required=!date.disabled;
+            box.querySelector('.date-label').textContent=task?'Due date':'Date';
+            priority.parentElement.hidden=!task;
+            category.parentElement.parentElement.hidden=wallet;
+            box.querySelector('.category-label').textContent=stream?'Source type':'Category';
+            const cats=k==='income'?INCOME_CATEGORIES:EXPENSE_CATEGORIES;
+            category.innerHTML=options(stream?sources:Object.fromEntries(cats.map(c=>[c,c])));
+            category.value=stream?'hustle':'Other';
+          }
+          configure();
+          if([...category.options].some(o=>o.value===item.category)) category.value=item.category;
+          kind.onchange=configure;
+          box.querySelector('button').onclick=()=>{
+            box.remove();
+            if(!drafts.children.length){resetDraft();promptBox.value='';promptBox.focus()}
+          };
+        }
+        if(manual) drafts.firstChild.elements.description.focus();
+      }
+      promptBox.oninput=()=>{
+        resetDraft();
+        if(!promptBox.value.trim())return;
+        hint.textContent='Preparing your draft…';
+        timer=setTimeout(()=>review(parseNaturalInput(promptBox.value)),350);
+      };
+      byId('confirm-add').onclick=()=>{
+        if(!sheet.open||!drafts.children.length)return;
+        const batch=[];
+        for(const box of drafts.children){
+          for(const field of box.elements) if(!field.reportValidity()) return;
+          const f=box.elements;
+          batch.push({kind:f.kind.value,description:f.description.value.trim(),amount:Number(f.amount.value),category:f.category.value,date:f.date.value,priority:f.priority.value});
+        }
+        for(const {kind,description,amount,category,date,priority} of batch){
+          const id=uid();
+          if(kind==='task') state.tasks.unshift({id,title:description,amount,category,dueDate:date,priority,completed:false});
+          else if(kind==='stream') (state.incomeStreams??=[]).push({id,name:description,kind:category,target:amount,earned:0});
+          else if(['bank','cash','ewallet'].includes(kind)) (state.wallets??=[]).push({id,name:description,kind,balance:amount});
+          else {
+            state.transactions.unshift({id,type:kind,description,amount,category,date,source:promptBox.readOnly?'manual':'ai'});
+            const match=kind==='income' && state.incomeStreams?.find(st=>st.name.toLowerCase()===description.toLowerCase());
+            if(match)match.earned=(cents(match.earned)+cents(amount))/100;
+          }
+        }
+        sheet.close();
+        saveState();renderAll();showToast(`Saved ${batch.length} ${batch.length===1?'entry':'entries'}`);
+      };
 
       // Delegated clicks
       document.addEventListener('click', e => {
@@ -2389,10 +2463,7 @@ function doPost(e) {
         if (logSt) {
           const st = (state.incomeStreams || []).find(x => x.id === logSt.dataset.logStream);
           if (st) {
-            openEntryModal({ kind: 'income' });
-            document.getElementById('entry-desc').value = st.name;
-            document.getElementById('entry-category').value = st.kind === 'work' ? 'Salary' : st.kind === 'business' ? 'Business' : 'Freelance';
-            st.earned = Number(st.earned || 0);
+            openAdd({kind:'income',description:st.name,category:st.kind==='work'?'Salary':st.kind==='business'?'Business':'Freelance'});
           }
           return;
         }
