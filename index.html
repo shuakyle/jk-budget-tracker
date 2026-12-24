@@ -486,6 +486,44 @@
           </label>
         </div>
 
+        <!-- Live Cloud Sync (Google Sheets) -->
+        <div class="card p-4 space-y-3" id="cloud-sync-card">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="cloud" class="w-3.5 h-3.5 text-primary"></i>
+              Live Cloud Sync
+            </div>
+            <span id="sync-status-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">Not connected</span>
+          </div>
+
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Connect your own Google Sheet so phone and laptop stay in sync automatically — and your Sheet updates live on every change.
+          </p>
+
+          <input id="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="input-clean w-full px-3 py-2 rounded-xl text-[11px]" />
+
+          <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
+            <span>Auto-sync on every change</span>
+            <input type="checkbox" id="toggle-auto-sync" class="w-4 h-4 accent-slate-900 rounded" checked />
+          </label>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="sync-push-btn" type="button" class="py-2 rounded-xl bg-primary text-xs font-semibold flex items-center justify-center gap-1.5 transition focus-ring">
+              <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>
+              Push Now
+            </button>
+            <button id="sync-pull-btn" type="button" class="py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center gap-1.5 transition focus-ring">
+              <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
+              Pull Latest
+            </button>
+          </div>
+
+          <button id="copy-sync-script-btn" type="button" class="w-full py-2 rounded-xl bg-primary-soft text-[11px] font-semibold flex items-center justify-center gap-1.5 transition focus-ring">
+            <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
+            Copy Apps Script Code
+          </button>
+        </div>
+
         <!-- Export to Google Sheets Buttons -->
         <div class="card p-4 space-y-3">
           <div class="flex items-center justify-between">
@@ -916,8 +954,130 @@
         return getSampleState();
       }
 
+      const CLOUD_APPS_SCRIPT = `function doGet() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sync = ss.getSheetByName('_sync');
+  if (!sync) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, state: null, updatedAt: null }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var raw = sync.getRange('A1').getValue();
+  var updatedAt = sync.getRange('B1').getValue();
+  var parsed = null;
+  try { parsed = raw ? JSON.parse(raw) : null; } catch (err) {}
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, state: parsed, updatedAt: updatedAt || null }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  var payload = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // 1. Save full app state in hidden/dedicated _sync tab
+  var sync = ss.getSheetByName('_sync') || ss.insertSheet('_sync');
+  if (payload.state) {
+    sync.getRange('A1').setValue(JSON.stringify(payload.state));
+    sync.getRange('B1').setValue(payload.updatedAt || new Date().toISOString());
+  }
+
+  // 2. Write clean readable table to the first visible tab
+  var main = ss.getSheets().filter(function(sh) { return sh.getName() !== '_sync'; })[0] || ss.insertSheet('Data');
+  if (payload.headers && payload.rows) {
+    main.clearContents();
+    var table = [payload.headers].concat(payload.rows);
+    main.getRange(1, 1, table.length, payload.headers.length).setValues(table);
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: payload.updatedAt || new Date().toISOString() }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+      let _syncTimer = null;
+      let _isPulling = false;
+
+      function setSyncStatus(text, tone = 'idle') {
+        const b = document.getElementById('sync-status-badge');
+        if (!b) return;
+        b.textContent = text;
+        b.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full ' + (
+          tone === 'ok' ? 'bg-emerald-50 text-emerald-700'
+          : tone === 'busy' ? 'bg-amber-50 text-amber-700'
+          : tone === 'err' ? 'bg-rose-50 text-rose-700'
+          : 'bg-slate-100 text-slate-500'
+        );
+      }
+
+      async function pushToCloud(silent = false) {
+        const url = (state.syncUrl || '').trim();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          if (!silent) showToast('Paste your Apps Script URL first.', 'error');
+          return;
+        }
+        setSyncStatus('Syncing…', 'busy');
+        const { headers, rows } = getExportDataset('all');
+        const syncState = { ...state };
+        delete syncState.syncUrl; // don't overwrite device url
+        const updatedAt = new Date().toISOString();
+        try {
+          await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ state: syncState, headers, rows, updatedAt })
+          });
+          state.lastSyncedAt = updatedAt;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          const t = new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
+          setSyncStatus(`Synced ${t}`, 'ok');
+          if (!silent) showToast('Synced to Google Sheet!');
+        } catch (err) {
+          setSyncStatus('Sync error', 'err');
+          if (!silent) showToast('Could not sync. Check Web App URL & access.', 'error');
+        }
+      }
+
+      async function pullFromCloud(silent = false) {
+        const url = (state.syncUrl || '').trim();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          if (!silent) showToast('Paste your Apps Script URL first.', 'error');
+          return;
+        }
+        setSyncStatus('Loading…', 'busy');
+        try {
+          const res = await fetch(url, { method: 'GET' });
+          const data = await res.json();
+          if (data && data.ok && data.state && Array.isArray(data.state.transactions)) {
+            _isPulling = true;
+            const keepUrl = state.syncUrl;
+            const keepAuto = state.autoSync !== false;
+            state = { ...data.state, syncUrl: keepUrl, autoSync: keepAuto, lastSyncedAt: data.updatedAt || new Date().toISOString() };
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+            applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F');
+            renderAll();
+            _isPulling = false;
+            const t = new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
+            setSyncStatus(`Synced ${t}`, 'ok');
+            if (!silent) showToast('Pulled latest data!');
+          } else {
+            setSyncStatus('Sheet empty', 'idle');
+            if (!silent) showToast('Sheet is empty. Tap Push Now first.');
+          }
+        } catch (err) {
+          _isPulling = false;
+          setSyncStatus('Offline / error', 'err');
+          if (!silent) showToast('Could not pull. Check Web App URL & access.', 'error');
+        }
+      }
+
+      function scheduleAutoPush() {
+        if (_isPulling) return;
+        if (!state.syncUrl || state.autoSync === false) return;
+        clearTimeout(_syncTimer);
+        _syncTimer = setTimeout(() => pushToCloud(true), 900);
+      }
+
       function saveState() {
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        scheduleAutoPush();
       }
 
       // -------------------- Theme Engine --------------------
@@ -1187,6 +1347,13 @@
         const iSec = document.getElementById('ai-insight-single');
         if (pSec) pSec.classList.toggle('hidden', prefs.showPeriod === false);
         if (iSec) iSec.classList.toggle('hidden', prefs.showInsight === false);
+        const suEl = document.getElementById('sync-url-input');
+        if (suEl && document.activeElement !== suEl) suEl.value = state.syncUrl || '';
+        const asEl = document.getElementById('toggle-auto-sync');
+        if (asEl) asEl.checked = state.autoSync !== false;
+        if (state.syncUrl && !document.getElementById('sync-status-badge').textContent.startsWith('Sync')) {
+          setSyncStatus('Connected', 'ok');
+        }
         const csEl = document.getElementById('settings-currency-select');
         if (csEl) csEl.value = state.currency || '₱';
         const gsEl = document.getElementById('settings-greeting-select');
@@ -2050,6 +2217,33 @@
       });
 
       // Settings controls
+      // Live Cloud Sync controls
+      document.getElementById('copy-sync-script-btn').addEventListener('click', () => {
+        copyText(CLOUD_APPS_SCRIPT, 'Apps Script copied!');
+      });
+      document.getElementById('sync-url-input').addEventListener('change', e => {
+        state.syncUrl = e.target.value.trim();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+        if (state.syncUrl.startsWith('https://script.google.com/')) {
+          setSyncStatus('Connected', 'ok');
+          showToast('Sync URL saved!');
+        } else {
+          setSyncStatus('Not connected', 'idle');
+        }
+      });
+      document.getElementById('toggle-auto-sync').addEventListener('change', e => {
+        state.autoSync = e.target.checked;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      });
+      document.getElementById('sync-push-btn').addEventListener('click', () => {
+        state.syncUrl = document.getElementById('sync-url-input').value.trim();
+        pushToCloud(false);
+      });
+      document.getElementById('sync-pull-btn').addEventListener('click', () => {
+        state.syncUrl = document.getElementById('sync-url-input').value.trim();
+        pullFromCloud(false);
+      });
+
       document.getElementById('settings-theme-btn').addEventListener('click', () => openModal('theme-modal'));
       document.getElementById('settings-budget-btn').addEventListener('click', () => {
         document.getElementById('budget-amount-input').value = state.monthlyBudget || 25000;
@@ -2185,6 +2379,9 @@
 
       applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F');
       renderAll();
+      if (state.syncUrl && state.syncUrl.startsWith('https://script.google.com/')) {
+        pullFromCloud(true);
+      }
     })();
   </script>
 </body>
