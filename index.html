@@ -164,7 +164,14 @@ html.pending body {visibility:hidden}
 #balance-lines p{margin-top:8px;opacity:.9}
 .tabular-nums,#period-left{overflow-wrap:anywhere}
 #kpi-remaining{font-size:clamp(23px,7.6vw,34px)}
-</style><script>document.documentElement.classList.add('pending')</script></head>
+</style><script>document.documentElement.classList.add('pending')</script><style>
+#view-transactions [hidden]{display:none!important}
+#view-transactions [aria-pressed=true]{background:white;color:var(--primary);box-shadow:0 1px 4px #0001}
+.log-row{display:flex;align-items:center;gap:10px;padding:13px 0;font-size:12px;overflow-wrap:anywhere}
+.log-row small{display:block;font-size:11px;color:#64748b;margin-top:3px}
+.log-dot{height:8px;width:8px;border-radius:50%;background:var(--primary);flex:none}
+.log-row b{max-width:43%;text-align:right;margin-left:auto;font-variant-numeric:tabular-nums}
+</style></head>
 <body class="antialiased">
 
   <div id="app-shell" class="app-shell">
@@ -318,7 +325,7 @@ html.pending body {visibility:hidden}
         <!-- 5. Clean Recent Activity Preview -->
         <div class="space-y-2.5">
           <div class="flex items-center justify-between px-1">
-            <h2 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Recent</h2>
+            <h2 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Recent activity</h2>
             <button type="button" data-goto="transactions" class="text-xs font-medium text-primary hover:underline focus-ring rounded">See all</button>
           </div>
           <div class="card px-4 divide-y divide-slate-100" id="dash-recent-tx"></div>
@@ -375,6 +382,20 @@ html.pending body {visibility:hidden}
           </div>
         </div>
 
+        <div class="flex bg-slate-100 rounded-xl p-1 text-xs font-semibold">
+          <button id="log-tab" class="flex-1 py-2 rounded-lg" aria-pressed="true">All activity</button>
+          <button id="entries-tab" class="flex-1 py-2 rounded-lg" aria-pressed="false">Transactions</button>
+        </div>
+        <div id="log-panel" class="space-y-3">
+          <div class="flex gap-2">
+            <input type="search" id="log-search" aria-label="Search activity" placeholder="Search activity…" class="input-clean min-w-0 flex-1 px-3 py-2 rounded-xl text-sm">
+            <select id="log-filter" aria-label="Activity type" class="input-clean rounded-xl text-xs px-2"><option value="">All types</option><option>Money</option><option>Income</option><option>Expenses</option><option>Tasks</option><option>Budget</option><option>Settings</option><option>Data</option></select>
+          </div>
+          <div id="log-list" class="card px-4 divide-y divide-slate-100"></div>
+          <button id="log-more" class="text-xs font-semibold text-primary w-full py-2">Show more</button>
+          <p class="text-[11px] text-slate-500">History on this device includes deleted entries. Existing records have no original action time. JSON backups include history.</p>
+        </div>
+        <div id="entries-panel" class="space-y-4" hidden>
         <input id="tx-search" type="search" placeholder="Search..." class="input-clean w-full px-4 py-2.5 rounded-2xl text-sm" />
 
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
@@ -399,7 +420,7 @@ html.pending body {visibility:hidden}
         </div>
 
         <div class="card px-4 divide-y divide-slate-100" id="tx-list-body"></div>
-        <div id="tx-empty-state" class="hidden py-12 text-center text-xs text-slate-400">No entries found.</div>
+        <div id="tx-empty-state" class="hidden py-12 text-center text-xs text-slate-400">No entries found.</div></div>
       </section>
 
       <!-- ==================== TASKS & BILLS ==================== -->
@@ -1046,11 +1067,12 @@ html.pending body {visibility:hidden}
         updatePrivacy();
         if (activeTab === "dashboard" && showCharts) renderCharts();
       }
-      master.onchange = () => { privacy.all = master.checked; savePrivacy(); };
+      master.onchange = () => { privacy.all = master.checked; savePrivacy(); localNote("Settings",privacy.all?"Hid amounts":"Restored page visibility","All pages"); };
       eye.onclick = () => {
         if(privacy.all) { switchTab('export'); master.focus(); return; }
         privacy[activeTab] = !privacy[activeTab];
         savePrivacy();
+        localNote("Settings",privacy[activeTab]?"Hid amounts":"Showed amounts",activeTab==="transactions"?"Activity":activeTab);
       };
       updatePrivacy();
       let activePeriod = 'month';
@@ -1145,7 +1167,7 @@ function doPost(e) {
         setSyncStatus('Syncing…', 'busy');
         const { headers, rows } = getExportDataset('all');
         const syncState = { ...state };
-        delete syncState.syncUrl; // don't overwrite device url
+        delete syncState.history; delete syncState.syncUrl; // don't overwrite device url
         const updatedAt = new Date().toISOString();
         try {
           await fetch(url, {
@@ -1154,6 +1176,7 @@ function doPost(e) {
             body: JSON.stringify({ state: syncState, headers, rows, updatedAt })
           });
           state.lastSyncedAt = updatedAt;
+          if(!silent) localNote('Data','Pushed data','Google Sheets');
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
           const t = new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
           setSyncStatus(`Synced ${t}`, 'ok');
@@ -1178,7 +1201,9 @@ function doPost(e) {
             _isPulling = true;
             const keepUrl = state.syncUrl;
             const keepAuto = state.autoSync !== false;
-            state = { ...data.state, syncUrl: keepUrl, autoSync: keepAuto, lastSyncedAt: data.updatedAt || new Date().toISOString() };
+            state = { ...data.state, history:state.history, syncUrl: keepUrl, autoSync: keepAuto, lastSyncedAt: data.updatedAt || new Date().toISOString() };
+            changes('Sync');
+            if(!silent) note('Data','Pulled latest','Google Sheets');
             
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
             applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F');
@@ -1205,8 +1230,102 @@ function doPost(e) {
         _syncTimer = setTimeout(() => pushToCloud(true), 900);
       }
 
-      function saveState() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      const byId = id => document.getElementById(id);
+      let logLimit = 50;
+      function records(){
+        const map = new Map();
+        function put(key,group,type,name,amount,detail='',done=false){
+          map.set(key,{group,type,name,amount,detail,done});
+        }
+        for(const w of state.wallets||[]) put('w'+w.id,'Money',w.kind==='cash'?'cash wallet':w.kind==='ewallet'?'e-wallet':'bank',w.name,w.balance);
+        for(const t of state.transactions) put('t'+t.id,t.type==='income'?'Income':'Expenses',t.type,t.description,t.amount,[t.date,t.category].filter(Boolean).join(' · '));
+        for(const t of state.tasks||[]) put('b'+t.id,'Tasks','task',t.title,t.amount||null,[t.completed?'Done':'Pending',t.dueDate,t.priority].filter(Boolean).join(' · '),!!t.completed);
+        for(const i of state.incomeStreams||[]) put('s'+i.id,'Money','income source',i.name,i.target,'Target · '+i.kind+' · Earned '+fmtPHP(i.earned));
+        put('budget','Budget','budget','Monthly budget',state.monthlyBudget);
+        const settings = {'Theme':[state.themeColor,state.accentColor].join(' '),'Greeting':state.greetingMode||'auto','Currency':curSym(),'Auto-sync':state.autoSync!==false,
+          'Budget periods':state.prefs?.showPeriod!==false,'Insights':state.prefs?.showInsight!==false,'Charts':!!state.prefs?.showCharts};
+        for(const [name,value] of Object.entries(settings)) put('p'+name,'Settings','setting',name,null,typeof value==='boolean'?(value?'On':'Off'):value);
+        return map;
+      }
+      function note(group,action,name,amount='',detail='',at=Date.now()){
+        state.history.unshift({group,action,name,amount,detail,at});
+      }
+      let previous;
+      function startLog(){
+        previous=records();
+        if(Array.isArray(state.history)) return;
+        state.history=[];
+        for(const r of previous.values()) if(r.group!=='Settings'){
+          note(r.group,'Existing '+r.type,r.name,r.amount==null?'':fmtPHP(r.amount),r.detail,null);
+        }
+        const dateKey=e=>['Income','Expenses'].includes(e.group)?e.detail.slice(0,10):'';
+        state.history.sort((a,b)=>dateKey(b).localeCompare(dateKey(a)));
+      }
+      startLog();
+      function changes(source=''){
+        const next=records();
+        for(const key of new Set([...previous.keys(),...next.keys()])){
+          const old=previous.get(key), now=next.get(key), r=now||old;
+          if(JSON.stringify(old)===JSON.stringify(now)) continue;
+          let action=!old?'Added':!now?'Deleted':'Updated';
+          if(old && now && old.done!==now.done) action=now.done?(source==='Paid'?'Paid':'Completed'):'Reopened';
+          const changed=old && now;
+          const detail=[source==='Sync'?'From sync':'',changed && old.name!==now.name?'Was '+old.name:'',
+            changed && old.detail && old.detail!==now.detail?old.detail+' → '+now.detail:r.detail].filter(Boolean).join(' · ');
+          const money=x=>x.amount==null?'':fmtPHP(x.amount);
+          note(r.group,action+' '+r.type,r.name,changed && old.amount!==now.amount?[money(old),money(now)].filter(Boolean).join(' → '):money(r),detail);
+        }
+        previous=next;
+      }
+      function localNote(group,action,name){
+        note(group,action,name);
+        try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); } catch {showToast('Could not save activity');}
+        renderLog();
+      }
+      const logDate=e=>e.at?new Date(e.at).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'Existing record';
+      function logRows(rows,compact=false){
+        return rows.map(e=>`<div class="log-row"><span class="log-dot" style="background:${e.group==='Expenses'?'var(--accent)':'var(--primary)'}"></span>
+          <div class="min-w-0"><strong>${escapeHtml(e.name)}</strong>
+          <small>${escapeHtml(e.action)}${!compact && e.detail?' · '+escapeHtml(e.detail):''}</small>
+          ${e.at?'<small>'+escapeHtml(logDate(e))+'</small>':''}</div>
+          <b>${escapeHtml(e.amount)}</b></div>`).join('') || '<p class="py-6 text-center text-xs text-slate-500">No matching activity.</p>';
+      }
+      function filteredLog(){
+        const q=byId('log-search').value.trim().toLowerCase(), group=byId('log-filter').value;
+        return state.history.filter(e=>(!group||e.group===group)&&[e.name,e.action,e.group,e.detail,logDate(e)].join(' ').toLowerCase().includes(q));
+      }
+      function renderLog(){
+        const rows=filteredLog();
+        byId('log-list').innerHTML=logRows(rows.slice(0,logLimit));
+        byId('log-more').hidden=rows.length<=logLimit;
+        if(!byId('log-panel').hidden) byId('tx-count-summary').textContent=rows.length+' items';
+        const win=getPeriodWindow(activePeriod,periodOffset);
+        const recent=state.history.filter(e=>{
+          if(!e.at) return ['Income','Expenses'].includes(e.group) && e.detail.slice(0,10)>=win.start && e.detail.slice(0,10)<=win.end;
+          const d=new Date(e.at), day=new Date(e.at-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+          return day>=win.start && day<=win.end;
+        });
+        byId('dash-recent-tx').innerHTML=logRows(recent.slice(0,3),true);
+      }
+      function showLog(on){
+        byId('entries-panel').hidden=on;
+        byId('log-panel').hidden=!on;
+        byId('log-tab').setAttribute('aria-pressed',String(on));
+        byId('entries-tab').setAttribute('aria-pressed',String(!on));
+        renderTransactions();renderLog();
+        if(window.lucide) window.lucide.createIcons();
+      }
+      byId('log-tab').onclick=()=>showLog(true);
+      byId('entries-tab').onclick=()=>showLog(false);
+      byId('log-more').onclick=()=>{logLimit+=50;renderLog()};
+      byId('log-filter').onchange=byId('log-search').oninput=()=>{logLimit=50;renderLog()};
+      byId('dash-recent-tx').parentElement.querySelector('button').onclick=()=>{
+        byId('log-filter').value=byId('log-search').value='';showLog(true);
+      };
+      function saveState(source='') {
+        changes(source);
+        renderLog();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { showToast('Storage full. Download a JSON backup now.','error'); }
         scheduleAutoPush();
       }
 
@@ -1526,24 +1645,8 @@ function doPost(e) {
         }
         insightEl.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5"></i><span>${insightText}</span>`;
 
-        // Recent Preview (filtered to active period!)
-        const recent = [...activeStats.txs].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 3);
-        document.getElementById('dash-recent-tx').innerHTML = recent.length
-          ? recent.map(t => `
-              <div class="py-3 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(t.description)}</div>
-                  <div class="text-[11px] text-slate-400">${escapeHtml(t.category)} · ${fmtDate(t.date)}</div>
-                </div>
-                <span class="text-sm font-semibold tabular-nums shrink-0 ${t.type === 'income' ? 'text-primary' : 'text-slate-900'}">
-                  ${t.type === 'income' ? '+' : '-'}${fmtPHPShort(t.amount)}
-                </span>
-              </div>
-            `).join('')
-          : `<div class="py-6 text-center text-xs text-slate-400">No entries yet.</div>`;
-
         if (showCharts) renderCharts();
-        renderTransactions();
+        renderTransactions();renderLog();
         renderTasks();
         renderWalletsAndStreams();
         renderExportView();
@@ -2242,7 +2345,7 @@ function doPost(e) {
           if (tk && !tk.completed) {
             tk.completed = true;
             state.transactions.unshift({ id: uid(), type: 'expense', description: tk.title, amount: tk.amount, category: tk.category || 'Bills & Utilities', date: TODAY, source: 'ai' });
-            saveState(); renderAll(); showToast(`Paid ${fmtPHPShort(tk.amount)}`);
+            saveState('Paid'); renderAll(); showToast(`Paid ${fmtPHPShort(tk.amount)}`);
           }
           return;
         }
@@ -2331,7 +2434,7 @@ function doPost(e) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = `jk-budget-tracker-${TODAY}.csv`;
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        showToast('CSV downloaded');
+        localNote('Data','Exported','CSV · '+exportScope); showToast('CSV downloaded');
       });
       document.getElementById('export-copy-tsv-btn').addEventListener('click', () => {
         const { headers, rows } = getExportDataset(exportScope);
@@ -2345,7 +2448,7 @@ function doPost(e) {
         copyText(CLOUD_APPS_SCRIPT, 'Apps Script copied!');
       });
       document.getElementById('sync-url-input').addEventListener('change', e => {
-        state.syncUrl = e.target.value.trim();
+        state.syncUrl = e.target.value.trim(); localNote('Settings','Changed connection','Google Sheets');
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         if (state.syncUrl.startsWith('https://script.google.com/')) {
           setSyncStatus('Connected', 'ok');
@@ -2355,7 +2458,7 @@ function doPost(e) {
         }
       });
       document.getElementById('toggle-auto-sync').addEventListener('change', e => {
-        state.autoSync = e.target.checked;
+        state.autoSync = e.target.checked; changes();renderLog();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       });
       document.getElementById('sync-push-btn').addEventListener('click', () => {
@@ -2398,13 +2501,14 @@ function doPost(e) {
         if (showCharts) renderCharts();
       });
       document.getElementById('quick-export-csv-btn').addEventListener('click', () => {
-        const { headers, rows } = getExportDataset('all');
+        const historyMode=!byId('log-panel').hidden;
+        const {headers,rows}=historyMode?{headers:['When','Group','Action','Name','Amount','Details'],rows:filteredLog().map(e=>[logDate(e),e.group,e.action,e.name,e.amount,e.detail].map(v=>/^[=+@-]/.test(v)?"'"+v:v))}:getExportDataset('all');
         const csv = [headers.map(csvEscape).join(','), ...rows.map(r => r.map(csvEscape).join(','))].join('\r\n');
         const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `jk-budget-tracker-all-${TODAY}.csv`;
+        const a = document.createElement('a'); a.href = url; a.download = `jk-budget-tracker-${historyMode?'activity':'all'}-${TODAY}.csv`;
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        showToast('All data CSV downloaded!');
+        localNote('Data','Exported',historyMode?'Activity CSV':'All data CSV');showToast('CSV downloaded!');
       });
 
       document.getElementById('backup-json-btn').addEventListener('click', () => {
@@ -2412,7 +2516,7 @@ function doPost(e) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = `jk-budget-backup-${TODAY}.json`;
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        showToast('Backup downloaded');
+        localNote('Data','Downloaded','JSON backup'); showToast('Backup downloaded');
       });
       document.getElementById('restore-json-input').addEventListener('change', e => {
         const f = e.target.files?.[0]; if (!f) return;
@@ -2421,18 +2525,20 @@ function doPost(e) {
           try {
             const imp = JSON.parse(ev.target.result);
             if (!Array.isArray(imp.transactions) || !Array.isArray(imp.tasks)) throw new Error();
-            state = imp;  saveState(); applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F'); renderAll(); showToast('Restored');
+            state = imp; startLog(); note('Data','Restored','JSON backup'); saveState(); applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F'); renderAll(); showToast('Restored');
           } catch { showToast('Invalid backup', 'error'); }
         };
         r.readAsText(f); e.target.value = '';
       });
       document.getElementById('load-sample-btn').addEventListener('click', () => {
         const keepColor = state.themeColor;
-        state = getSampleState();  state.themeColor = keepColor || '#059669';
+        if (!confirm('Replace your entries and activity history with sample data?')) return;
+        state = getSampleState(); startLog(); note('Data','Loaded','Sample data'); state.themeColor = keepColor || '#059669';
         saveState(); renderAll(); showToast('Sample loaded');
       });
       document.getElementById('reset-data-btn').addEventListener('click', () => {
-        state.transactions = []; state.tasks = []; state.wallets = []; state.incomeStreams = []; saveState(); renderAll(); showToast('Cleared all entries');
+        if (!confirm('Clear all entries and activity history?')) return;
+        state.transactions = []; state.tasks = []; state.wallets = []; state.incomeStreams = []; state.history=[]; previous=records(); note("Data","Cleared","All entries and history"); saveState(); renderAll(); showToast('Cleared all entries');
       });
 
       document.addEventListener('keydown', e => {
