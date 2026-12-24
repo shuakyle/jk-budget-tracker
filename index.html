@@ -126,10 +126,14 @@
 <style>
 html.pending body {visibility:hidden}
 @font-face{font-family:Privacy;src:url(data:font/ttf;base64,AAEAAAAKAIAAAwAgT1MvMkEnQdUAAAEoAAAAYGNtYXAARAClAAABkAAAAEhnbHlmbjJUdgAAAeAAAAAiaGVhZDAUckoAAACsAAAANmhoZWEF3gIoAAAA5AAAACRobXR4Au4AlgAAAYgAAAAGbG9jYQARAAAAAAHYAAAABm1heHAABAAKAAABCAAAACBuYW1lW3KD2AAAAgQAAABgcG9zdHB6A2QAAAJkAAAAKgABAAAAAQAAPJl13V8PPPUAAwPoAAAAAOdTF1cAAAAA51MXVwCWAMgBwgH0AAAAAwACAAAAAAAAAAEAAAOE/zgAAAJYAJYAlgHCAAEAAAAAAAAAAAAAAAAAAAABAAEAAAACAAgAAQAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAwJYAZAABQAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAPz8/PwAAADAAOQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAACWACWAJYAAAAAAAIAAAADAAAAFAADAAEAAAAUAAQANAAAAAQABAABAAAAOf//AAAAMP//AAAAAQAEAAAAAQABAAEAAQABAAEAAQABAAEAAQAAAAAAEQAAAAEAlgDIAcIB9AAHAAABMhUUIyI1NAEslpaWAfSWlpaWAAAAAAAABAA2AAEAAAAAAAEABwAAAAEAAAAAAAIABwAHAAMAAQQJAAEADgAOAAMAAQQJAAIADgAcUHJpdmFjeVJlZ3VsYXIAUAByAGkAdgBhAGMAeQBSAGUAZwB1AGwAYQByAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAQIDZG90AAA=);unicode-range:U+0030-0039}
-.private canvas,.private [id$="progress-bar"]{visibility:hidden!important}
-.private input,.private select{font-family:Privacy,system-ui,sans-serif!important}
-.private input[type=number],.private input[type=url]{-webkit-text-security:disc}
-.private input[type=date]{color:transparent!important}
+.private input[type=number],.private #ai-input-home{font-family:Privacy,system-ui,sans-serif!important}
+.private input[type=number]{-webkit-text-security:disc}
+#balance-details summary{cursor:pointer;padding:9px 0;width:fit-content;font-weight:600}
+#balance-lines{background:rgba(0,0,0,.12);border-radius:14px;padding:12px;line-height:1.5}
+#balance-lines div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;overflow-wrap:anywhere}
+#balance-lines b{font-variant-numeric:tabular-nums;text-align:right}
+#balance-lines .subtotal{border-top:1px solid #ffffff40;font-weight:700;padding-top:8px;margin-top:5px}
+#balance-lines p{margin-top:8px;opacity:.9}
 .tabular-nums,#period-left{overflow-wrap:anywhere}
 #kpi-remaining{font-size:clamp(23px,7.6vw,34px)}
 </style><script>document.documentElement.classList.add('pending')</script></head>
@@ -198,7 +202,10 @@ html.pending body {visibility:hidden}
           </div>
           <div id="kpi-remaining" class="text-[34px] leading-tight font-bold tracking-tight tabular-nums mt-2">₱0.00</div>
 
-          <p class="mt-1 text-xs opacity-85">Starting wallets + income − expenses</p>
+          <details id="balance-details" class="text-xs mt-1">
+            <summary>View balance breakdown</summary>
+            <div id="balance-lines"></div>
+          </details>
           <div class="mt-5 text-xs flex justify-between"><span id="hero-period-label"></span><span>Left <strong id="period-left"></strong></span></div>
           <div class="mt-2 w-full h-1.5 rounded-full bg-white/25 overflow-hidden">
             <div id="kpi-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
@@ -435,8 +442,8 @@ html.pending body {visibility:hidden}
         <div class="card p-4 space-y-3.5">
           <div class="text-xs font-bold text-slate-800">Preferences</div>
 
-          <label class="flex justify-between items-center py-3 text-sm font-semibold">Hide numbers on all pages<input type="checkbox" id="private-all"></label>
-          <p class="text-xs text-slate-500 pb-3">On this device only. Use Hide in the header for one page. Exports and sync keep full values.</p>
+          <label class="flex justify-between items-center py-3 text-sm font-semibold">Hide amounts on all pages<input type="checkbox" id="private-all"></label>
+          <p class="text-xs text-slate-500 pb-3">On this device only. Hide masks amounts on one page. Dates and times stay visible. Exports and sync keep full values.</p>
           <button type="button" id="settings-theme-btn" class="w-full py-2 flex items-center justify-between text-xs text-slate-700 hover:text-slate-900 border-b border-slate-100 focus-ring rounded">
             <span>Color theme</span>
             <span class="flex items-center gap-2 font-medium text-slate-500">
@@ -938,11 +945,35 @@ html.pending body {visibility:hidden}
       }
 
       let state = loadState();
-      function transactionCents() {
-        return state.transactions.reduce((sum,t) => sum + (t.type === 'income' ? 1 : -1) * Math.round(Number(t.amount || 0)*100),0);
+      const cents = value => Math.round(Number(value || 0) * 100);
+      function activityTotals() {
+        let income = 0, expenses = 0;
+        for (const t of state.transactions) {
+          if (t.type === 'income') income += cents(t.amount);
+          else if (t.type === 'expense') expenses += cents(t.amount);
+        }
+        return {income, expenses, net: income - expenses};
+      }
+      function renderBalance() {
+        const wallets = state.wallets || [];
+        const starting = wallets.reduce((sum,w) => sum + cents(w.balance),0);
+        const {income, expenses, net} = activityTotals();
+        const adjustment = -state.openingNetCents;
+        const available = starting + net + adjustment;
+        const row = (label, value, signed=false, bold=false) =>
+          `<div class="${bold ? 'subtotal' : ''}"><span>${escapeHtml(label)}</span><b>${value < 0 ? '−' : signed && value ? '+' : ''}${fmtPHP(Math.abs(value)/100)}</b></div>`;
+        document.getElementById('balance-lines').innerHTML =
+          wallets.map(w => row(w.name,cents(w.balance))).join('') +
+          row('Starting wallets',starting,false,true) +
+          row('All income',income,true) + row('All expenses',-expenses,true) +
+          row('Opening adjustment',adjustment,true) +
+          row('Total available',available,false,true) +
+          '<p>The opening adjustment cancels out the net activity already included in your wallets when you first used this version.</p>' +
+          '<p>This includes every logged transaction across all dates. Pending bills and income targets are excluded. Use starting balances for wallets to avoid counting later transactions twice.</p>';
+        return available/100;
       }
       function initializeBalance() {
-        if (!Number.isSafeInteger(state.openingNetCents)) state.openingNetCents = transactionCents();
+        if (!Number.isSafeInteger(state.openingNetCents)) state.openingNetCents = activityTotals().net;
       }
       initializeBalance();
       let activeTab = 'dashboard';
@@ -962,7 +993,11 @@ html.pending body {visibility:hidden}
           if(original && node.data === original.mask) {
             if(!hidden) { node.data = original.text; originals.delete(node); }
           } else if(hidden && /\d/.test(node.data)) {
-            const text = node.data, mask = text.replace(/\d[\d,.]*/g,'••••');
+            const text = node.data;
+            const mask = node.parentElement.closest('[data-export-money]')
+              ? text.replace(/-?\d+\.\d{2}/g,'••••')
+              : text.replace(/([₱$€£¥₩])[-−]?[\d,]+(?:\.\d+)?/g,'$1••••');
+            if(mask === text) continue;
             originals.set(node,{text,mask});
             node.data = mask;
           }
@@ -974,7 +1009,7 @@ html.pending body {visibility:hidden}
         const hidden = !!(privacy.all || privacy[activeTab]);
         document.documentElement.classList.toggle('private',hidden);
         eye.textContent = privacy.all ? 'Private' : hidden ? 'Show' : 'Hide';
-        eye.title = privacy.all ? 'Manage privacy in Settings' : eye.textContent + ' numbers on this page';
+        eye.title = privacy.all ? 'Manage privacy in Settings' : eye.textContent + ' amounts on this page';
         eye.setAttribute('aria-label',eye.title);
         maskNumbers();
         document.documentElement.classList.remove('pending');
@@ -982,6 +1017,7 @@ html.pending body {visibility:hidden}
       function savePrivacy() {
         try { localStorage.setItem(privacyKey,JSON.stringify(privacy)); } catch {}
         updatePrivacy();
+        if (activeTab === "dashboard" && showCharts) renderCharts();
       }
       master.onchange = () => { privacy.all = master.checked; savePrivacy(); };
       eye.onclick = () => {
@@ -1439,7 +1475,7 @@ function doPost(e) {
         const heroRem = activeStats.target - activeStats.spent;
         const heroLbl = document.getElementById('hero-period-label');
         if (heroLbl) heroLbl.textContent = activeStats.win.label;
-        const available = (Math.round(totalWallets*100) + transactionCents() - state.openingNetCents)/100;
+        const available = renderBalance();
         document.getElementById('kpi-remaining').textContent = fmtPHP(available);
         document.getElementById('period-left').textContent = fmtPHP(heroRem);
         document.getElementById('kpi-spent').textContent = fmtPHPShort(activeStats.spent);
@@ -1545,7 +1581,7 @@ function doPost(e) {
           categoryChart = new Chart(cCat, {
             type: 'doughnut',
             data: { labels: sorted.map(([c]) => c), datasets: [{ data: sorted.map(([, v]) => v), backgroundColor: sorted.map(([c]) => CATEGORY_COLORS[c] || '#64748B'), borderWidth: 2, borderColor: '#FFF' }] },
-            options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { tooltip: { callbacks: { label: c => fmtPHP(c.raw) } }, legend: { display: false } } }
+            options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { tooltip: { callbacks: { label: c => privacy.all || privacy.dashboard ? '••••' : fmtPHP(c.raw) } }, legend: { display: false } } }
           });
           lCat.innerHTML = sorted.slice(0, 6).map(([c, v]) => `
             <div class="flex items-center justify-between gap-1 truncate">
@@ -1617,10 +1653,10 @@ function doPost(e) {
           options: {
             responsive: true, maintainAspectRatio: false,
             scales: {
-              y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 }, color: '#94A3B8', callback: v => fmtCompact(v) } },
+              y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { font: { size: 10 }, color: '#94A3B8', callback: v => privacy.all || privacy.dashboard ? '••••' : fmtCompact(v) } },
               x: { grid: { display: false }, ticks: { font: { size: 10 }, color: '#94A3B8' } }
             },
-            plugins: { tooltip: { callbacks: { label: c => fmtPHP(c.raw) } }, legend: { display: false } }
+            plugins: { tooltip: { callbacks: { label: c => privacy.all || privacy.dashboard ? '••••' : fmtPHP(c.raw) } }, legend: { display: false } }
           }
         });
       }
@@ -1895,7 +1931,7 @@ function doPost(e) {
         if (headEl && bodyEl) {
           headEl.innerHTML = `<tr>${headers.map(h => `<th class="px-3 py-2 font-semibold whitespace-nowrap">${escapeHtml(h)}</th>`).join('')}</tr>`;
           bodyEl.innerHTML = rows.length
-            ? rows.map(r => `<tr>${r.map(c => `<td class="px-3 py-1.5 text-slate-700 whitespace-nowrap">${escapeHtml(c)}</td>`).join('')}</tr>`).join('')
+            ? rows.map(r => `<tr>${r.map((c,i) => `<td ${(/\(PHP\)|Notes/.test(headers[i]) || (headers[i].startsWith('Status /') && r[0] === 'Summary')) ? 'data-export-money' : ''} class="px-3 py-1.5 text-slate-700 whitespace-nowrap">${escapeHtml(c)}</td>`).join('')}</tr>`).join('')
             : `<tr><td colspan="${headers.length}" class="px-3 py-6 text-center text-slate-400">No data yet.</td></tr>`;
         }
       }
