@@ -209,6 +209,78 @@ html.pending body {visibility:hidden}
 #save-original[hidden],#drive-tools[hidden],#drive-setup[hidden],#drive-meter[hidden]{display:none}
 #drive-meter{width:100%;height:8px;accent-color:var(--primary)}
 #file-sheet button{min-height:36px}
+</style><style>
+#budget-modal>div{max-height:94dvh;overflow:auto}
+#plan b{display:block;margin-top:4px;font-size:clamp(11px,3.3vw,15px);letter-spacing:-.3px;overflow-wrap:anywhere}
+#plan .grid>div{min-width:0}
+#plan .grid>div:nth-child(2){text-align:center}
+#plan .grid>div:last-child{text-align:right}
+#fold-categories .limitLine{margin-top:13px}
+.meter{height:5px;border-radius:8px;background:#eef1f3;overflow:hidden;margin-top:6px}
+.meter div{height:100%;border-radius:8px}
+.hero-card>details~*{display:none!important}
+#home-greeting-lang{display:inline-block;color:var(--primary);font-size:11px;vertical-align:middle}
+#home-greeting-lang:before{content:"· ";opacity:.7}
+[data-open-record],[data-plan-cat]{cursor:pointer}
+[data-open-record]:focus-visible,[data-plan-cat]:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+[data-open-record]:active{filter:brightness(.96)}
+#view-dashboard .hero-card{padding:19px 21px;border-radius:21px}
+#view-dashboard .card{border-radius:18px;box-shadow:none}
+#budget-form button:disabled{opacity:.4}
+#global-period-select{min-width:104px}
+</style><style>
+.split{display:grid;grid-template-columns:1.25fr 1fr 1fr;align-items:center;gap:6px;margin:5px 0}
+.split input{min-width:0;width:100%;padding:7px 4px;border-radius:9px;font-size:16px;text-align:right}
+.split.head{font-weight:600;color:var(--primary);background:#eef6f2;padding:8px 5px;border-radius:8px;overflow-wrap:anywhere}
+.split.head span+span{text-align:right}
+#budget-form>div:last-child{position:sticky;bottom:0;background:white;padding:8px 0}
+#budget-form>label:first-child{font-size:11px}
+</style><style>
+#log-detail{width:min(100%,430px);max-width:100%;margin:auto auto 0;max-height:90dvh;border-radius:22px 22px 0 0;background:white;padding:18px 20px max(22px,env(safe-area-inset-bottom));font-size:14px;overflow-wrap:anywhere;color:#172438}
+#log-detail::backdrop{background:#132c3266;backdrop-filter:blur(3px)}
+@media(min-width:600px){#log-detail{margin:auto;border-radius:22px}}
+.pair-info{display:flex;justify-content:space-between;gap:12px;font-size:12px;margin-top:9px}
+.pair-info span{color:#627287;flex-shrink:0}.pair-info strong{text-align:right}
+.log-row,.tx-inspect{position:relative;padding-right:19px;isolation:isolate;cursor:pointer}
+.inspect{position:absolute;inset:0;width:100%;text-align:right;padding-right:3px;font-size:20px;color:#809097;border-radius:10px}
+.inspect:hover{background:#17483706}
+.log-row .file-link,.tx-inspect button:not(.inspect){position:relative;z-index:1}
+#entry-modal .modal-kind-btn:disabled{opacity:.4}
+</style><style>
+.log-row{padding-block:10px;min-height:56px;gap:9px}
+.log-row strong,.log-row small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.log-row small{margin-top:1px}
+.log-row b{flex-shrink:0;max-width:48%}
+.log-row .log-dot{width:6px;height:6px}
+</style><style>
+.brief{display:flex;align-items:center;text-align:left;width:100%;gap:10px;padding:14px 13px;font-size:13px;line-height:1.35;color:#142039;background:white;border-radius:15px;border:1px solid #e7edf2}
+.brief>span{flex:1;min-width:0}
+.brief strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brief small,.log-row time{display:block;color:#64748b;font-size:11px;margin-top:3px}
+.brief b{font-size:13px;font-variant-numeric:tabular-nums;max-width:49%;overflow-wrap:anywhere}
+.brief:after{content:'›';color:#8192a3;font-size:19px}
+.brief:hover,.brief:focus-visible{background:#f6faf8}
+#tx-list-body .brief,#log-detail .brief{border:0;border-radius:0;border-bottom:1px solid #eef1f3;padding-inline:0}
+.log-row time{line-height:1.3}
+#log-detail .extra{display:flex;gap:10px;margin-bottom:12px}
+.extra button{flex:1;background:#eef5f1;color:var(--primary);padding:11px;font-weight:600;border-radius:12px}
+</style><style>
+.task-entry{display:flex;align-items:stretch;background:white;border:1px solid #e7edf2;border-radius:15px}
+.task-entry label{display:grid;place-items:center;width:46px;flex:none;cursor:pointer}
+.task-entry input{appearance:none;border:1.5px solid #acb9c6;border-radius:50%;width:20px;height:20px;cursor:pointer;display:grid;place-items:center}
+.task-entry input:checked{background:var(--primary);border-color:var(--primary)}
+.task-entry input:checked:after{content:"";width:6px;height:10px;transform:translateY(-1px) rotate(45deg);border:solid white;border-width:0 2px 2px 0}
+.task-entry .brief{border:0;min-width:0;padding-left:0}
+.task-entry:has(input:checked) strong{text-decoration:line-through;color:#64748b}
+</style><style>
+#view-dashboard>.home-fold,#view-dashboard>#plan~.card{margin-top:10px;overflow:hidden}
+#view-dashboard>.home-fold[hidden]{display:none}
+.home-fold>summary,#toggle-charts-btn{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 16px;font-size:13px;font-weight:600;color:#334155;cursor:pointer;list-style:none;background:#f8fafc}
+.home-fold>summary::-webkit-details-marker{display:none}
+.home-fold>summary>:first-child{color:var(--primary);width:17px;height:17px}
+.home-fold>summary>:last-child{margin-left:auto;width:16px;height:16px;color:#94a3b8;transition:transform .2s}
+.home-fold[open]>summary>:last-child{transform:rotate(180deg)}
+.fold-body{padding:12px 16px 16px;border-top:1px solid #eef2f7;font-size:12px}
 </style></head>
 <body class="antialiased">
 
@@ -257,7 +329,7 @@ html.pending body {visibility:hidden}
             <select id="global-period-select" aria-label="Filter dashboard by period" class="appearance-none pl-7 pr-6 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-semibold text-slate-800 shadow-xs hover:bg-slate-50 cursor-pointer focus-ring">
               <option value="day">Day</option>
               <option value="week">Week</option>
-              <option value="month" selected>Month</option>
+              <option value="cutoff" selected>Cutoff</option><option value="month">Month</option>
               <option value="quarter">Quarter</option>
               <option value="year">Year</option>
             </select>
@@ -305,8 +377,12 @@ html.pending body {visibility:hidden}
           </button>
         </div>
 
-        <!-- 3. Compact Period Comparison (Driven by Global Filter) -->
-        <div id="home-period-section" class="card p-4 space-y-3">
+        <section class="card p-4 text-xs" id="plan">
+<div class="flex justify-between font-semibold"><span id="flow-label"></span><span id="payday" class="text-primary"></span></div>
+<div class="grid grid-cols-3 gap-1 mt-4"><div>Income<b id="flow-in"></b></div><div>Spent<b id="flow-out"></b></div><div>Budget left<b id="flow-left"></b></div></div>
+</section><details class="card home-fold" id="fold-recent"><summary><i data-lucide="history"></i><span>Recent activity</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div><div class="divide-y divide-slate-100" id="dash-recent-tx"></div><button type="button" data-goto="transactions" class="text-primary font-semibold mt-2">See all activity ›</button></div></div></details><details class="card home-fold" id="fold-insight"><summary><i data-lucide="lightbulb"></i><span>Money insights</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div id="ai-insight-single" class="px-4 py-3.5 rounded-2xl bg-accent-soft text-xs leading-relaxed flex items-start gap-2.5"></div>
+
+        </div></details><details class="card home-fold" id="fold-categories"><summary><i data-lucide="layers"></i><span>Category budgets</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div class="text-right"><button id="edit-plan" class="font-semibold text-primary"><span id="limits-total"></span> · Edit</button></div><div id="limits-list"></div></div></details><details class="card home-fold" id="fold-due"><summary><i data-lucide="calendar-days"></i><span>Due before payday</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div id="due-list" class="text-slate-600"></div><button class="text-primary font-semibold mt-3" data-goto="tasks">View tasks ›</button></div></details><details class="card home-fold" id="fold-period"><summary><i data-lucide="scale"></i><span>Budget comparison</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div id="home-period-section" class="space-y-3">
           <div class="flex items-end justify-between gap-3 pt-1">
             <div>
               <div id="period-label" class="text-[11px] text-slate-500">Monthly target</div>
@@ -323,26 +399,14 @@ html.pending body {visibility:hidden}
           </div>
 
           <button type="button" id="toggle-period-compare-btn" class="w-full flex items-center justify-between text-[11px] font-medium text-slate-500 hover:text-slate-800 pt-1 focus-ring rounded">
-            <span>Compare all 5 periods</span>
+            <span>Compare periods</span>
             <i data-lucide="chevron-down" id="compare-chevron" class="w-3.5 h-3.5 transition-transform"></i>
           </button>
 
           <div id="period-all-rows" class="hidden divide-y divide-slate-100 pt-1"></div>
         </div>
 
-        <!-- 4. Single Quiet AI Insight -->
-        <div id="ai-insight-single" class="px-4 py-3.5 rounded-2xl bg-accent-soft text-xs leading-relaxed flex items-start gap-2.5"></div>
-
-        <!-- 5. Clean Recent Activity Preview -->
-        <div class="space-y-2.5">
-          <div class="flex items-center justify-between px-1">
-            <h2 class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Recent activity</h2>
-            <button type="button" data-goto="transactions" class="text-xs font-medium text-primary hover:underline focus-ring rounded">See all</button>
-          </div>
-          <div class="card px-4 divide-y divide-slate-100" id="dash-recent-tx"></div>
-        </div>
-
-        <!-- Optional Collapsible Insights & Charts -->
+        </div></details>        <!-- Optional Collapsible Insights & Charts -->
         <div class="card overflow-hidden">
           <button type="button" id="toggle-charts-btn" class="w-full px-4 py-3.5 flex items-center justify-between text-xs font-semibold text-slate-700 hover:bg-slate-50 transition focus-ring">
             <span class="flex items-center gap-2">
@@ -407,7 +471,7 @@ html.pending body {visibility:hidden}
           </div>
           <div id="log-list" class="card px-4 divide-y divide-slate-100"></div>
           <button id="log-more" class="text-xs font-semibold text-primary w-full py-2">Show more</button>
-          <p class="text-[11px] text-slate-500">Deleted records stay in Recently Deleted for 30 days. Existing records have no original action time. JSON backups include history.</p>
+          <p class="text-[11px] text-slate-500">Deleted records stay in Recently Deleted for 30 days. Times show when entries were logged. Tap an older entry to fill in missing dates or times. JSON backups include history.</p>
         </div>
         <div id="entries-panel" class="space-y-4" hidden>
         <input id="tx-search" type="search" placeholder="Search..." class="input-clean w-full px-4 py-2.5 rounded-2xl text-sm" />
@@ -457,9 +521,7 @@ html.pending body {visibility:hidden}
       <section id="view-wallets" class="hidden space-y-4 animate-in" aria-label="Banks, cash, and income streams">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <button type="button" data-goto="dashboard" class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-50 focus-ring" aria-label="Back to home">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-            </button>
+
             <h1 class="text-lg font-bold text-slate-900">Money</h1>
           </div>
         </div>
@@ -585,7 +647,7 @@ html.pending body {visibility:hidden}
           <input id="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="input-clean w-full px-3 py-2 rounded-xl text-[11px]" />
 
           <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
-            <span>Auto-sync on every change</span>
+            <span>Auto-sync records and financial history</span>
             <input type="checkbox" id="toggle-auto-sync" class="w-4 h-4 accent-slate-900 rounded" checked />
           </label>
 
@@ -862,7 +924,7 @@ html.pending body {visibility:hidden}
   <dialog id="add-sheet" aria-labelledby="add-title">
     <div class="between"><h2 id="add-title" class="font-bold text-lg">AI quick add</h2><button id="cancel-add">Cancel</button></div>
     <label>What would you like to add?
-      <textarea id="ai-input-home" autofocus rows="2" placeholder="Kape 85.50; sweldo 15k; pay rent bukas"></textarea>
+      <textarea id="ai-input-home" autofocus rows="2" placeholder="Kape 85.50 from GCash"></textarea>
     </label>
     <small id="add-hint" aria-live="polite">Type in English or Taglish. Separate entries with a semicolon or a new line.</small>
     <div id="review" hidden>
@@ -921,7 +983,7 @@ html.pending body {visibility:hidden}
   </div>
 
   <!-- ==================== SHEET: EDIT BUDGET ==================== -->
-  <div id="budget-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
+  <dialog id="log-detail" aria-label="Activity details"></dialog><div id="budget-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40" role="dialog" aria-modal="true" aria-labelledby="budget-modal-title">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl w-full max-w-[430px] p-5 space-y-4 sheet-animate">
       <div class="flex items-center justify-between">
         <h2 id="budget-modal-title" class="text-sm font-bold text-slate-900">Monthly Budget</h2>
@@ -930,9 +992,13 @@ html.pending body {visibility:hidden}
         </button>
       </div>
       <form id="budget-form" class="space-y-4">
+        <input aria-label="Monthly budget" id="budget-amount-input" type="number" inputmode="decimal" step="0.01" min="0.01" required class="input-clean w-full px-4 py-3 rounded-2xl text-2xl font-bold tabular-nums" />
+<div class="text-xs"><b>Category budgets by payday</b><p class="my-2 text-slate-500">Enter different amounts for each cutoff. Use 0 for no spending. Leave both blank for no limit.</p>
+<div class="split head"><span>Category</span><span>15th</span><span>30th*</span></div>
+<div id="category-fields"></div><div class="split head"><span>Allocated</span><span id="sum0"></span><span id="sum1"></span></div>
+<strong id="plan-left"></strong><p class="mt-1 text-slate-500">Only unallocated money is split evenly. *February uses its last day. These amounts repeat each month.</p></div>
         <label class="block text-xs">Attachments (optional) · 20 MB each<input class="block mt-2" id="budget-files" type="file" multiple accept="image/*,.heic,.heif,application/pdf"></label>
         <button type="button" data-files="budget" class="file-link">Budget files</button>
-        <input id="budget-amount-input" type="number" inputmode="decimal" step="0.01" min="0.01" required class="input-clean w-full px-4 py-3 rounded-2xl text-2xl font-bold tabular-nums" />
         <div class="flex gap-2">
           <button type="button" id="cancel-budget-modal-btn" class="flex-1 py-3 text-sm font-medium text-slate-600 bg-slate-100 rounded-2xl">Cancel</button>
           <button type="submit" class="flex-[2] py-3 text-sm font-semibold bg-primary rounded-2xl focus-ring">Save</button>
@@ -1024,7 +1090,7 @@ html.pending body {visibility:hidden}
         'Refund': '#06B6D4', 'Other': '#64748B'
       };
 
-      const PERIOD_META = {
+      const PERIOD_META = {cutoff:{label:'Cutoff target',short:'Cutoff'},
         day:     { label: 'Daily target',     short: 'Day' },
         week:    { label: 'Weekly target',    short: 'Week' },
         month:   { label: 'Monthly target',   short: 'Month' },
@@ -1038,7 +1104,7 @@ html.pending body {visibility:hidden}
 
       function getSampleState() {
         return {
-          monthlyBudget: 25000,
+          monthlyBudget: 25000, paydayLimits:{'Food & Dining':[1800,1200],Groceries:[4500,3700],Transport:[1000,800],'Bills & Utilities':[3000,0],Shopping:[1000,2000],Savings:[2500,3500]}, limits:{'Food & Dining':3000,Groceries:8200,Transport:1800,'Bills & Utilities':3000,Shopping:3000,Savings:6000},
           themeColor: '#1E5641',
           accentColor: '#E07A3F',
           transactions: [
@@ -1089,7 +1155,7 @@ html.pending body {visibility:hidden}
         const opening=cards().reduce((a,c)=>a+cents(c.opening),0);
         const owing=cards().reduce((a,c)=>a+debt(c),0);
         const available = starting + net-opening;
-        byId('available-label').textContent=cards().length?'Total available after card debt':'Total available';
+
         byId('before-debt').textContent=fmtPHP((available+owing)/100);
         byId('debt-total').textContent=(owing>0?'− ':owing<0?'+ ':'')+fmtPHP(Math.abs(owing)/100);
         byId('debt-summary').hidden=!cards().length;
@@ -1155,12 +1221,32 @@ html.pending body {visibility:hidden}
         savePrivacy();
       };
       updatePrivacy();
-      let activePeriod = 'month';
+      let activePeriod = 'cutoff';
       let periodOffset = 0;
       let chartTypeFilter = 'all';
       let activeMoneyTab = 'wallets';
       let showPeriodCompare = false;
-      let showCharts = false;
+      function rememberHome(key,on){
+        try{localStorage.setItem('jk.home.'+key,String(on))}catch{}
+      }
+      function homeOpen(key,fallback=false){
+        try{return (localStorage.getItem('jk.home.'+key)??String(fallback))==='true'}catch{return fallback}
+      }
+      for(const panel of document.querySelectorAll('.home-fold,#balance-details')){
+        const expanded=['fold-recent','fold-insight'].includes(panel.id);
+        const key=expanded?panel.id+'.v2':panel.id;
+        panel.open=homeOpen(key,expanded);
+        panel.addEventListener('toggle',()=>rememberHome(key,panel.open));
+      }
+      let showCharts=homeOpen('charts',!!state.prefs?.showCharts);
+      function displayCharts(){
+        rememberHome('charts',showCharts);
+        document.getElementById('toggle-pref-charts').checked=showCharts;
+        document.getElementById('toggle-charts-btn').setAttribute('aria-expanded',String(showCharts));
+        document.getElementById('charts-panel').classList.toggle('hidden',!showCharts);
+        document.getElementById('charts-chevron').style.transform=showCharts?'rotate(180deg)':'';
+      }
+      displayCharts();
       let taskFilter = 'pending';
       let exportScope = 'all';
       let categoryChart = null;
@@ -1193,6 +1279,8 @@ html.pending body {visibility:hidden}
   }
   var raw = sync.getRange('A1').getValue();
   var updatedAt = sync.getRange('B1').getValue();
+  var count = Number(sync.getRange('C1').getValue());
+  if(count>1 && raw==='jk-chunks-v1')raw=sync.getRange(2,1,count,1).getValues().map(function(r){return r[0].slice(1)}).join('');
   var parsed = null;
   try { parsed = raw ? JSON.parse(raw) : null; } catch (err) {}
   return ContentService.createTextOutput(JSON.stringify({ ok: true, state: parsed, updatedAt: updatedAt || null }))
@@ -1206,8 +1294,20 @@ function doPost(e) {
   // 1. Save full app state in hidden/dedicated _sync tab
   var sync = ss.getSheetByName('_sync') || ss.insertSheet('_sync');
   if (payload.state) {
-    sync.getRange('A1').setValue(JSON.stringify(payload.state));
-    sync.getRange('B1').setValue(payload.updatedAt || new Date().toISOString());
+    var raw=JSON.stringify(payload.state), chunks=[];
+    if(raw.length>44000){
+      for(var i=0;i<raw.length;){
+        var end=Math.min(i+44000,raw.length);
+        if(end<raw.length && (raw.charCodeAt(end-1)&0xfc00)===0xd800) end--;
+        chunks.push(['#'+raw.slice(i,end),'','']);
+        i=end;
+      }
+    }
+    var previous=Number(sync.getRange('C1').getValue())||0;
+    var rows=[[chunks.length?'jk-chunks-v1':raw,payload.updatedAt||new Date().toISOString(),chunks.length]].concat(chunks);
+    while(rows.length<=previous)rows.push(['','','']);
+    if(rows.length>sync.getMaxRows())sync.insertRowsAfter(sync.getMaxRows(),rows.length-sync.getMaxRows());
+    sync.getRange(1,1,rows.length,3).setValues(rows);
   }
 
   // 2. Write clean readable table to the first visible tab
@@ -1246,14 +1346,15 @@ function doPost(e) {
         setSyncStatus('Syncing…', 'busy');
         const { headers, rows } = getExportDataset('all');
         const syncState = { ...state };
-        delete syncState.history; delete syncState.syncUrl; // don't overwrite device url
+        delete syncState.syncUrl; // don't overwrite device url
         const updatedAt = new Date().toISOString();
         try {
-          await fetch(url, {
+          const result=await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify({ state: syncState, headers, rows, updatedAt })
           });
+          if(!result.ok||!(await result.json()).ok)throw Error('Sync failed');
           state.lastSyncedAt = updatedAt;
           
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
@@ -1280,10 +1381,23 @@ function doPost(e) {
             _isPulling = true;
             const keepUrl = state.syncUrl;
             const keepAuto = state.autoSync !== false;
-            state = { ...data.state, history:state.history, syncUrl: keepUrl, autoSync: keepAuto, lastSyncedAt: data.updatedAt || new Date().toISOString() };
-            changes('Sync');state.history=state.history.filter(e=>!expiredKeys().includes(e.key));
-            
-            
+            const localHistory=state.history;
+            state = { ...data.state, syncUrl:keepUrl,autoSync:keepAuto,lastSyncedAt:data.updatedAt||new Date().toISOString() };
+            const cloudHistory=Array.isArray(state.history)?state.history:[];
+            const valid=new Set([...records().keys(),...deletedRows().map(rowKey)]);
+            const events=new Map();
+            for(const e of [...cloudHistory,...localHistory]){
+              if(!e||!valid.has(e.key)||typeof e.action!=='string'||typeof e.detail!=='string'||e.detail.includes('From sync'))continue;
+              const sig=JSON.stringify([e.key,e.action,e.action.startsWith('Existing ')?null:e.at,e.name,e.amount,e.detail]);
+              if(events.has(sig)&&(events.get(sig).correctedAt||0)>=(e.correctedAt||0))continue;
+              events.set(sig,e);
+            }
+            state.history=[...events.values()];
+            const seen=new Set(state.history.map(e=>e.key));
+            for(const [key,r] of records())if(!seen.has(key))note(r.group,'Existing '+r.type,r.name,r.amount==null?'':fmtPHP(r.amount),r.detail,null,key);
+            const recorded=new Set(state.history.filter(e=>e.at&&e.action.startsWith('Added ')).map(e=>e.key));
+            state.history=state.history.filter(e=>!(recorded.has(e.key)&&e.action.startsWith('Existing '))).sort((a,b)=>(eventTime(b)||0)-(eventTime(a)||0));
+            startLog();
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
             applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F');
             renderAll();
@@ -1334,8 +1448,8 @@ function doPost(e) {
         for(const t of state.tasks||[]) if(Number(t.amount)>0) put('b'+t.id,'Tasks','task',t.title,t.amount||null,[t.completed?'Done':'Pending',t.dueDate,t.priority,walletName(t.walletId)].filter(Boolean).join(' · '),!!t.completed);
         for(const i of state.incomeStreams||[]) put('s'+i.id,'Money','income source',i.name,i.target,'Monthly target · '+i.kind);
         for(const c of cards())put('c'+c.id,'Money','credit card',c.name,debt(c)/100,[c.limit?'Limit '+fmtPHP(c.limit):'',c.due?'Due '+c.due:'',c.minimum?'Minimum '+fmtPHP(c.minimum):''].filter(Boolean).join(' · '));
-        for(const p of payments())put('p'+p.id,'Money','card payment',cardName(p.cardId),p.amount,p.date+' · '+walletName(p.walletId));
-        put('budget','Budget','budget','Monthly budget',state.monthlyBudget);
+        for(const p of payments())put('p'+p.id,'Money','card payment',cardName(p.cardId),p.amount,p.date+' · '+walletName(p.walletId)+' · '+p.description);
+        put('budget','Budget','budget','Monthly budget',state.monthlyBudget,EXPENSE_CATEGORIES.filter(k=>splitFor(k)).map(k=>k+' '+splitFor(k).map(n=>fmtPHP(n/100)).join(' / ')).join(' · '));
         return map;
       }
       function note(group,action,name,amount='',detail='',at=Date.now(),key=null){
@@ -1373,13 +1487,165 @@ function doPost(e) {
         }
         previous=next;
       }
-      const logDate=e=>e.at?new Date(e.at).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'Existing record';
-      function logRows(rows,compact=false){
-        return rows.map(e=>`<div class="log-row"><span class="log-dot" style="background:${e.group==='Expenses'?'var(--accent)':'var(--primary)'}"></span>
+      const activityDay=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric'});
+      const activityClock=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',hour12:true});
+      function createdTime(key){
+        const match=/^[twbscp]id_([a-z0-9]{8,9})_[a-z0-9]{1,5}$/.exec(key||'');
+        const ms=match?parseInt(match[1],36):0;
+        return ms>=Date.UTC(2000,0,1)&&ms<=Date.now()?ms:null;
+      }
+      function eventTime(e){
+        if(e.detail?.includes('From sync'))return e.action?.startsWith('Added ')?createdTime(e.key):null;
+        return e.at??e.createdAt??e.timestamp??(/^(Existing|Added) /.test(e.action||'')?createdTime(e.key):null);
+      }
+      function logDate(e){
+        const ms=eventTime(e);
+        if(ms!=null){
+          const date=new Date(ms);
+          if(Number.isFinite(date.getTime()))return activityDay.format(date)+' at '+activityClock.format(date).replace(/\s+/g,' ');
+        }
+        const iso=/^\d{4}-\d{2}-\d{2}/.exec(e.detail||'')?.[0];
+        const date=new Date(iso+'T12:00:00');
+        return Number.isFinite(date.getTime())?activityDay.format(date):'';
+      }
+      function transactionTime(t){
+        const key=(t.type?'t':'p')+t.id;
+        const event=state.history.find(e=>e.key===key&&eventTime(e)&&/^(Added|Existing) /.test(e.action));
+        return logDate({at:event?eventTime(event):createdTime(key),detail:t.date});
+      }
+      const detailPanel=byId('log-detail');
+      function detailTrigger(key,index=''){
+        return `<button type="button" class="inspect" aria-label="View details for ${escapeHtml(recordsName(key,index))}" data-record="${escapeHtml(key||'')}" data-event="${index}">›</button>`;
+      }
+      function recordsName(key,index){
+        return index===''?state.transactions.find(x=>'t'+x.id===key)?.description:state.history[index]?.name;
+      }
+      function tapAttrs(key,name){
+        return `tabindex="0" role="group" aria-label="View details for ${escapeHtml(name)}" data-open-record="${escapeHtml(key)}"`;
+      }
+      function tapRecord(e){
+        if(e.target.closest('button,select,input,a,summary,details details,textarea,label'))return;
+        const row=e.target.closest('[data-open-record],[data-plan-cat]');
+        if(!row)return;
+        if(e.type==='keydown'){
+          if(!['Enter',' '].includes(e.key)||e.target!==row)return;
+          e.preventDefault();
+        }
+        if(row.dataset.openRecord)showRecord(row.dataset.openRecord,null);
+        else{
+          byId('edit-plan').click();
+          const field=byId('category-fields').querySelector('[data-limit="'+row.dataset.planCat+'"][data-half="'+(cutoff(TODAY).start.endsWith('-15')?'0':'1')+'"]');
+          field.focus();field.select();
+        }
+      }
+      document.addEventListener('click',tapRecord);
+      document.addEventListener('keydown',tapRecord);
+      function showRecord(key,event){
+        let current=records().get(key);const kind=key==='budget'?'budget':key[0],id=key.slice(1);
+        const item=state[groups[kind]]?.find(x=>x.id===id);
+        if(kind==='b'&&item&&!current)current={name:item.title,amount:null};
+        const esc=escapeHtml;
+        const latest=current&&(item||kind==='budget');
+        const line=(label,value)=>value==null||value===''?'':`<div class="pair-info"><span>${esc(label)}</span><strong>${esc(value)}</strong></div>`;
+        const old=event&&state.history.find(h=>h.key===key)!==event;
+        let data='';
+        if(latest){
+          data=line('Name',current.name)+line(({w:'Balance',s:'Monthly target',c:'Outstanding',budget:'Monthly budget'})[kind]||'Amount',current.amount==null?null:fmtPHP(current.amount));
+          if(kind==='budget') data+=EXPENSE_CATEGORIES.filter(cat=>splitFor(cat)).map(cat=>line(cat,splitFor(cat).map(n=>fmtPHP(n/100)).join(' / '))).join('');
+          else data+=line('Date',item.date)+line('Category',item.category)+line('Wallet',walletName(item.walletId))+line('Card',cardName(item.cardId))+line('Installments',item.months>1?item.months+' months':'')+
+            line('Due',item.dueDate||item.due)+line('Statement',item.statement)+line('Priority',item.priority);
+          if(kind==='w')data+=line('Starting balance',fmtPHP(item.balance));
+          if(kind==='s')data+=line('Earned',fmtPHP(item.earned));
+          if(kind==='c')data+=line('Opening debt',fmtPHP(item.opening))+line('Limit',item.limit?fmtPHP(item.limit):'')+line('Minimum left',fmtPHP(dueInfo(item).min/100));
+          if(kind==='b')data+=line('Status',item.completed?'Done':'Pending');
+          if(kind==='p')data+=line('Description',item.description);
+          if(!event&&(kind==='t'||kind==='p'))data+=line('Logged',transactionTime(item));
+          if(kind==='c'&&item.limit)data+=line('Available credit',fmtPHP(item.limit-debt(item)/100))+line('Utilization',(Math.max(0,debt(item))/cents(item.limit)*100).toFixed(1)+'%');
+          if(kind==='t'&&item.months>1)data+=plan(item);
+        }
+        const editLabel=({w:'Edit starting balance',budget:'Edit budget',s:'Edit income source',b:item?.amount?'Edit bill':'Edit task',t:'Edit transaction',c:'Edit card',p:'Edit payment'})[kind];
+        detailPanel.innerHTML=`<div class="flex justify-between items-center"><b>${event?'Activity details':({b:item?.amount?'Bill':'Task',w:'Wallet',s:'Income source',c:'Credit card',p:'Payment',t:'Transaction'})[kind]+' details'}</b><button id="end-detail" class="text-primary font-semibold py-2">Done</button></div>
+        <h2 class="text-xl font-bold mt-3">${esc(event?.name||current?.name)}</h2>
+        ${event?`<p class="text-slate-500 text-xs">${esc(event.action)}${logDate(event)?' · '+esc(logDate(event)):''}</p><div class="text-xl font-semibold mt-2">${esc(event.amount)}</div><p class="text-xs mt-1">${esc(event.detail)}</p>`:''}
+        ${event&&(!eventTime(event)||event.manualTime)?`<form id="record-time" class="my-3 text-xs"><b>When logged</b><div class="flex gap-2 my-2"><input required aria-label="Log date" type="date" class="input-clean p-2 min-w-0 flex-1"><input required aria-label="Log time" type="time" class="input-clean p-2 min-w-0 flex-1"></div><button class="text-primary font-semibold">Save date and time</button></form>`:''}
+        ${latest?`<div class="rounded-2xl bg-slate-50 p-4 my-4"><b>${old?'Current record · updated since this event':'Current record'}</b>${kind==='budget'?'<p class="text-xs">Categories · 15th / 30th</p>':''}${data}</div>
+        ${kind==='b'&&!item.completed&&item.amount>0?`<label class="text-xs">Pay from wallet<select id="bill-source" class="block w-full my-2 p-2 rounded-lg">${walletChoices()}</select></label>`:''}
+        ${kind==='s'?`<div class="extra"><button id="source-income" data-log-stream="${esc(id)}">+ Log income</button></div>`:''}
+        ${kind==='c'?`<div class="extra"><button id="new-charge">+ Purchase</button><button id="new-payment">Log payment</button></div><details class="mb-3"><summary class="text-primary font-semibold">Card activity</summary>${[...state.transactions,...payments()].filter(t=>t.cardId===id).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>brief((t.type?'t':'p')+t.id,t.description,transactionTime(t),(t.type?'+':'−')+fmtPHP(t.amount))).join('')||'No card activity yet.'}</details>`:''}
+        ${kind==='b'?`<div class="flex gap-2 mb-3"><button class="flex-1 bg-slate-100 py-3 rounded-xl" id="task-state">${item.completed?'Reopen':'Mark done'}</button>${!item.completed&&item.amount>0?'<button class="flex-1 bg-slate-100 py-3 rounded-xl" id="task-pay">Pay bill</button>':''}</div>`:''}
+        <div class="flex justify-between items-center mb-3">${fileButton(key)}${kind!=='budget'?'<button id="move-bin" class="text-rose-600 py-2">Delete</button>':''}</div>
+        <button id="change-current" class="w-full py-3 rounded-xl font-semibold" style="background:var(--primary);color:white">${editLabel}</button>
+        <p class="text-xs text-slate-500 mt-3">${kind==='b'&&!item.amount?'Tasks without amounts stay out of financial history.':'Edits update the current record and add a history entry.'}</p>`:'<p class="my-4">This history entry has no linked active record.</p>'}`;
+        const stamp=byId('record-time');
+        if(stamp){
+          const [day,clock]=stamp.elements;
+          day.value=event.detail?.slice(0,10)||'';
+          if(event.manualTime){
+            const date=new Date(event.at),iso=new Date(date-date.getTimezoneOffset()*60000).toISOString();
+            day.value=iso.slice(0,10);clock.value=iso.slice(11,16);
+          }
+          stamp.onsubmit=e=>{
+            e.preventDefault();
+            const at=new Date(day.value+'T'+clock.value).getTime();
+            if(!Number.isFinite(at))return;
+            event.at=at;event.manualTime=true;event.correctedAt=Date.now();
+            event.detail=event.detail.replace(/From sync · | · From sync|^From sync$/,'');
+            state.history.sort((a,b)=>(eventTime(b)||0)-(eventTime(a)||0));
+            if(saveState()){detailPanel.close();renderAll()}
+          };
+        }
+        byId('end-detail').onclick=()=>detailPanel.close();
+        if(latest){
+          if(kind==='w'||kind==='s')byId('change-current').setAttribute(kind==='w'?'data-edit-wallet':'data-edit-stream',id);
+          if(kind==='s')byId('source-income').onclick=()=>detailPanel.close();
+          if(kind==='c'){
+            for(const [button,type] of [['new-charge','charge'],['new-payment','payment']]){
+              byId(button).onclick=()=>{detailPanel.close();openAdd({kind:type,cardId:id,description:type==='payment'?'Card payment':''})};
+            }
+          }
+          if(byId('bill-source'))byId('bill-source').value=item.walletId||'';
+          if(kind==='b'){
+            byId('task-state').onclick=()=>{detailPanel.close();item.completed=!item.completed;saveState();renderAll()};
+            if(byId('task-pay'))byId('task-pay').onclick=()=>{
+              const source=byId('bill-source').value;if(confirm('Record payment from '+(walletName(source)||'Unassigned')+'?')){item.walletId=source;detailPanel.close();payBill(item)}
+            };
+          }
+          byId('change-current').onclick=()=>{
+            detailPanel.close();
+            if(kind==='t'||kind==='b')openEntryModal({kind:kind==='b'?'task':item.type,item});
+            
+            if(kind==='budget')byId('edit-plan').click();
+            if(kind==='c')openAdd({...item,description:item.name,amount:item.limit,kind:'card',editing:id});
+            if(kind==='p')openAdd({...item,kind:'payment',editing:id});
+          };
+          if(kind!=='budget')byId('move-bin').onclick=()=>{
+            if(!confirm('Move this record and its files to Recently Deleted for 30 days?'))return;
+            detailPanel.close();
+            if(['w','c'].includes(kind)&&[...state.transactions,...payments(),...state.tasks,...deletedRows().map(d=>d.item)].some(t=>t[kind==='w'?'walletId':'cardId']===id))return showToast('Move linked entries first, including Recently Deleted.','error');
+            recycle(kind,id);
+          };
+        }
+        detailPanel.showModal();detailPanel.scrollTop=0;maskNumbers();
+      }
+      document.addEventListener('click',e=>{
+        const btn=e.target.closest('.inspect');
+        if(btn)showRecord(btn.dataset.record,btn.dataset.event===''?null:state.history[Number(btn.dataset.event)]);
+      });
+
+      function brief(key,name,subtitle,amount){
+        return `<button type="button" class="brief" data-brief="${escapeHtml(key)}"><span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(subtitle)}</small></span><b>${escapeHtml(amount)}</b></button>`;
+      }
+      document.addEventListener('click',e=>{
+        const b=e.target.closest('[data-brief]');
+        if(!b)return;
+        if(detailPanel.open)detailPanel.close();
+        showRecord(b.dataset.brief,null);
+      });
+      function logRows(rows){
+        return rows.map(e=>`<div class="log-row">${detailTrigger(e.key,state.history.indexOf(e))}<span class="log-dot" style="background:${e.group==='Expenses'?'var(--accent)':'var(--primary)'}"></span>
           <div class="min-w-0"><strong>${escapeHtml(e.name)}</strong>
-          <small>${escapeHtml(e.action)}${!compact && e.detail?' · '+escapeHtml(e.detail):''}</small>
-          ${e.at?'<small>'+escapeHtml(logDate(e))+'</small>':''}${!compact&&e.key&&!inBin(e.key)?fileButton(e.key):''}</div>
-          <b>${escapeHtml(e.amount)}</b></div>`).join('') || '<p class="py-6 text-center text-xs text-slate-500">No matching activity.</p>';
+          <small>${escapeHtml(e.action)}</small><time>${escapeHtml(logDate(e))}</time></div>
+          <b>${escapeHtml(String(e.amount||'').split(' → ').pop())}</b></div>`).join('') || '<p class="py-6 text-center text-xs text-slate-500">No matching activity.</p>';
       }
       function filteredLog(){
         const q=byId('log-search').value.trim().toLowerCase(), group=byId('log-filter').value;
@@ -1394,11 +1660,11 @@ function doPost(e) {
         const win=getPeriodWindow(activePeriod,periodOffset);
         const recent=state.history.filter(e=>{
           if(inBin(e.key))return false;
-          if(!e.at) return ['Income','Expenses'].includes(e.group) && e.detail.slice(0,10)>=win.start && e.detail.slice(0,10)<=win.end;
-          const d=new Date(e.at), day=new Date(e.at-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+          const at=eventTime(e);if(!at) return ['Income','Expenses'].includes(e.group) && e.detail.slice(0,10)>=win.start && e.detail.slice(0,10)<=win.end;
+          const d=new Date(at), day=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
           return day>=win.start && day<=win.end;
         });
-        byId('dash-recent-tx').innerHTML=logRows(recent.slice(0,3),true);
+        byId('dash-recent-tx').innerHTML=logRows(recent.slice(0,3));
       }
       function showLog(on){
         byId('entries-panel').hidden=on;
@@ -1610,7 +1876,12 @@ function doPost(e) {
               desc=clause.replace(/\b(utang|debt|owe|owing|outstanding balance|ko|sa|na|credit card|cc|card|add|my|i|have|of|on)\b/gi,' ').replace(/(?:₱|php)?\s*[\d,.]+k?/ig,' ').replace(/\s+/g,' ').trim();
             }
             if(kind==='card'){out.push({kind,description:desc,opening:amount});return}
-            out.push({ kind, cardId:match?.id,description: desc, amount: Number(amount) || 0, category, date, priority: /meralco|rent|bill|urgent/i.test(lower) ? 'high' : 'medium' });
+            const suffix=clause.match(/\b(?:from|sa|via|using|gamit)\s+(.+)$/i);
+            const account=suffix?.[1].trim().toLowerCase();
+            const exact=(state.wallets||[]).filter(w=>account&&(w.name.toLowerCase()===account||w.name.toLowerCase().startsWith(account+' ')));
+            const walletId=exact.length===1?exact[0].id:'';
+            if(walletId)desc=desc.replace(/\b(?:from|sa|via|using|gamit)\s+.+$/i,'').trim()||desc;
+            out.push({ kind, walletId,cardId:match?.id,description: desc, amount: Number(amount) || 0, category, date, priority: /meralco|rent|bill|urgent/i.test(lower) ? 'high' : 'medium' });
           }
         });
         return out;
@@ -1627,7 +1898,90 @@ function doPost(e) {
         return { totalExpense, totalIncome, budget, remaining, spentPct, pendingTasks };
       }
 
-      function getPeriodWindow(period, offset = 0) {
+            function cutoff(today,offset=0){
+        const [y,m,d]=today.split('-').map(Number);
+        const payday=(i)=>{
+          const month=m-1+Math.floor(i/2);
+          const dt=new Date(y,month,i%2===0?15:Math.min(30,new Date(y,month+1,0).getDate()));
+          return [dt.getFullYear(),String(dt.getMonth()+1).padStart(2,'0'),String(dt.getDate()).padStart(2,'0')].join('-');
+        };
+        const i=(d<15?-1:today<payday(1)?0:1)+offset;
+        const start=payday(i),next=payday(i+1),end=addDays(next,-1);
+        return {start,end,next,label:fmtDate(start)+' – '+fmtDate(end)};
+      }
+      function scaledBudget(b,period,win){
+        const v=cents(b);
+        return period==='cutoff'?(win.start.endsWith('-15')?Math.floor(v/2):Math.ceil(v/2)):Math.round(v*({day:1/30,week:12/52,month:1,quarter:3,year:12}[period]||1));
+      }
+      function renderPlan(st){
+        const pay=cutoff(TODAY),due=state.tasks.filter(t=>!t.completed&&t.amount>0&&t.dueDate<pay.next).map(t=>({key:"b"+t.id,title:t.title,date:t.dueDate,amount:t.amount}));
+        for(const c of cards())if(c.due&&c.due<pay.next&&dueInfo(c).min)due.push({key:"c"+c.id,title:c.name+' minimum',date:c.due,amount:dueInfo(c).min/100});
+        due.sort((a,b)=>a.date.localeCompare(b.date));
+        byId('payday').textContent='Next payday · '+fmtDate(pay.next);
+        byId('flow-label').textContent=st.win.label;
+        byId('flow-in').textContent=fmtPHP(st.income);
+        byId('flow-out').textContent=fmtPHP(st.spent);
+        byId('flow-left').textContent=fmtPHP(st.target-st.spent);
+        byId('flow-left').style.color=st.spent>st.target?'#ad4229':'var(--primary)';
+        const sums=new Map();
+        for(const t of st.txs)if(t.type==='expense')sums.set(t.category,(sums.get(t.category)||0)+cents(t.amount));
+        const rows=EXPENSE_CATEGORIES.map(name=>({name,lim:categoryTarget(name,st),used:sums.get(name)||0})).filter(x=>x.lim!=null||x.used);
+        rows.sort((a,b)=>(b.lim?b.used/b.lim:-1)-(a.lim?a.used/a.lim:-1));
+        const blocks=rows.map(({name,lim,used})=>{
+          const over=name!=='Savings'&&lim!=null&&used>lim;
+          return `<div class="limitLine" role="button" tabindex="0" data-plan-cat="${EXPENSE_CATEGORIES.indexOf(name)}"><div class="flex justify-between gap-1"><span>${name}</span><span style="color:${over?'#b3482a':'#526276'}">${fmtPHP(used/100)} / ${lim!=null?fmtPHP(lim/100):'No limit'}</span></div>
+            ${lim?`<div class="meter"><div style="width:${Math.min(100,used*100/lim)}%;background:${over?'#c55a39':'var(--primary)'}"></div></div>`:''}</div>`;
+        });
+        byId('limits-list').innerHTML=blocks.join('')||'Tap Edit to set monthly limits.';
+        byId('limits-total').textContent='Budget '+fmtPHP(st.target);
+        byId('due-list').innerHTML=due.map(x=>`<div ${tapAttrs(x.key,x.title)} class="flex justify-between gap-2 mt-2"><span>${escapeHtml(x.title)} · ${x.date<TODAY?'Overdue':fmtDate(x.date)}</span><b>${fmtPHP(x.amount)}</b></div>`).join('')||'No unpaid bills or card minimums due before payday.';
+      }
+      function splitFor(cat){
+        const pair=state.paydayLimits?.[cat];
+        if(Array.isArray(pair))return pair.map(cents);
+        const v=cents(state.limits?.[cat]);
+        return v?[Math.floor(v/2),Math.ceil(v/2)]:null;
+      }
+      function categoryTarget(cat,st){
+        const pair=splitFor(cat);
+        if(!pair)return null;
+        return st.period==='cutoff'?pair[st.win.start.endsWith('-15')?0:1]:scaledBudget((pair[0]+pair[1])/100,st.period,st.win);
+      }
+      function cutoffTarget(monthly,win){
+        const totals=[0,0];
+        for(const cat of EXPENSE_CATEGORIES)splitFor(cat)?.forEach((n,i)=>totals[i]+=n);
+        const extra=cents(monthly)-totals[0]-totals[1];
+        return win.start.endsWith('-15')?totals[0]+Math.floor(extra/2):totals[1]+Math.ceil(extra/2);
+      }
+      function planInputs(){
+        byId('category-fields').innerHTML=EXPENSE_CATEGORIES.map((cat,i)=>{
+          const pair=splitFor(cat);
+          return `<div class="split"><span>${cat}</span>${[0,1].map(j=>`<input aria-label="${cat} ${j?'30th':'15th'}" class="input-clean" type="number" min="0" step="0.01" inputmode="decimal" placeholder="—" data-limit="${i}" data-half="${j}" value="${pair?(pair[j]/100).toFixed(2):''}">`).join('')}</div>`;
+        }).join('');
+        checkPlan();
+      }
+      function readPlan(){
+        const pairs={},totals=[0,0];
+        EXPENSE_CATEGORIES.forEach((cat,i)=>{
+          const inputs=[...document.querySelectorAll('[data-limit="'+i+'"]')];
+          if(inputs.every(el=>el.value===''))return;
+          pairs[cat]=inputs.map((el,j)=>{const n=cents(el.value);totals[j]+=n;return n/100});
+        });
+        return {pairs,totals};
+      }
+      function checkPlan(){
+        const {totals}=readPlan();
+        const remaining=cents(byId('budget-amount-input').value)-totals[0]-totals[1];
+        totals.forEach((n,i)=>byId('sum'+i).textContent=fmtPHP(n/100));
+        byId('plan-left').textContent=fmtPHP(Math.abs(remaining)/100)+(remaining<0?' above monthly budget':' unallocated');
+        byId('plan-left').style.color=remaining<0?'#b3482a':'var(--primary)';
+        byId('budget-form').querySelector('[type=submit]').disabled=remaining<0;
+        return remaining>=0;
+      }
+      byId('budget-form').oninput=checkPlan;
+      byId('edit-plan').onclick=()=>byId('kpi-edit-budget-btn').click();
+
+      function getPeriodWindow(period, offset = 0) {if(period==='cutoff')return cutoff(TODAY,offset);
         const [y0, m0, d0] = TODAY.split('-').map(Number);
         const base = new Date(y0, m0 - 1, d0);
 
@@ -1685,7 +2039,7 @@ function doPost(e) {
 
       function getPeriodStats(period, monthlyBudget, offset = periodOffset) {
         const b = Number(monthlyBudget) || 0;
-        const target = period === 'day' ? b / 30 : period === 'week' ? (b * 12) / 52 : period === 'quarter' ? b * 3 : period === 'year' ? b * 12 : b;
+        const target=(period==='cutoff'?cutoffTarget(b,getPeriodWindow(period,offset)):scaledBudget(b,period,getPeriodWindow(period,offset)))/100;
         const win = getPeriodWindow(period, offset);
         const txs = getTransactionsInWindow(win);
         const totals = activityTotals(txs);
@@ -1721,7 +2075,9 @@ function doPost(e) {
         const tc = document.getElementById('toggle-pref-charts');
         if (tp) tp.checked = prefs.showPeriod !== false;
         if (ti) ti.checked = prefs.showInsight !== false;
-        if (tc) tc.checked = !!prefs.showCharts;
+        if (tc) tc.checked = showCharts;
+        byId('fold-period').hidden=prefs.showPeriod===false;
+        byId('fold-insight').hidden=prefs.showInsight===false;
 
         const badge = document.getElementById('nav-task-badge');
         badge.textContent = totals.pendingTasks.length;
@@ -1733,7 +2089,7 @@ function doPost(e) {
 
         // Hero Card (synced to single global period filter!)
         const activeStats = getPeriodStats(activePeriod, totals.budget, periodOffset);
-        const heroRem = activeStats.target - activeStats.spent;
+        renderPlan(activeStats);const heroRem = activeStats.target - activeStats.spent;
         const heroLbl = document.getElementById('hero-period-label');
         if (heroLbl) heroLbl.textContent = activeStats.win.label;
         const available = renderBalance();
@@ -1799,7 +2155,7 @@ function doPost(e) {
         const allRows = document.getElementById('period-all-rows');
         allRows.classList.toggle('hidden', !showPeriodCompare);
         document.getElementById('compare-chevron').style.transform = showPeriodCompare ? 'rotate(180deg)' : 'rotate(0deg)';
-        allRows.innerHTML = ['day', 'week', 'month', 'quarter', 'year'].map(p => {
+        allRows.innerHTML = ['day', 'week', 'cutoff', 'month', 'quarter', 'year'].map(p => {
           const s = getPeriodStats(p, totals.budget);
           const on = p === activePeriod;
           return `
@@ -1882,7 +2238,7 @@ function doPost(e) {
           }
         }
         trendTitle.textContent = all ? 'Balance · '+fmtPHP(start/100)+' → '+fmtPHP(end/100)
-          : ({day:'By category',week:'Daily trend',month:'Weekly trend',quarter:'Monthly trend',year:'Monthly trend'})[activePeriod];
+          : ({day:'By category',week:'Daily trend',cutoff:'Daily trend',month:'Weekly trend',quarter:'Monthly trend',year:'Monthly trend'})[activePeriod];
         const cTrend = document.getElementById('trend-chart');
         if (trendChart) { trendChart.destroy(); trendChart = null; }
         trendChart = new Chart(cTrend, {
@@ -1934,21 +2290,8 @@ function doPost(e) {
           body.innerHTML = ''; empty.classList.remove('hidden');
         } else {
           empty.classList.add('hidden');
-          body.innerHTML = rows.map(t => `
-            <div class="py-3 flex items-center justify-between gap-2">
-              <div class="min-w-0 flex-1">
-                <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(t.description)}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(t.category)} · ${fmtDate(t.date)} ${escapeHtml(cardName(t.cardId)||walletName(t.walletId))}</div>${fileButton('t'+t.id)}
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-semibold tabular-nums ${t.type === 'income' ? 'text-primary' : 'text-slate-900'}">${t.type === 'income' ? '+' : '-'}${fmtPHPShort(t.amount)}</span>
-                <button type="button" data-edit-tx="${escapeHtml(t.id)}" class="p-1 text-slate-300 hover:text-slate-700" aria-label="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button type="button" data-delete-tx="${escapeHtml(t.id)}" class="p-1 text-slate-300 hover:text-rose-500" aria-label="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-              </div>
-            </div>
-          `).join('');
+          body.innerHTML=rows.map(t=>brief('t'+t.id,t.description,[transactionTime(t),t.type].filter(Boolean).join(' · '),(t.type==='income'?'+':'−')+fmtPHP(t.amount))).join('');
         }
-
         const outSum = rows.filter(r => r.type === 'expense').reduce((s, r) => s + Number(r.amount || 0), 0);
         const inSum = rows.filter(r => r.type === 'income').reduce((s, r) => s + Number(r.amount || 0), 0);
         document.getElementById('tx-count-summary').textContent = `${rows.length} items`;
@@ -1966,26 +2309,8 @@ function doPost(e) {
           container.innerHTML = ''; empty.classList.remove('hidden');
         } else {
           empty.classList.add('hidden');
-          container.innerHTML = list.map(tk => `
-            <div class="card p-4 flex items-center gap-3 ${tk.completed ? 'opacity-55' : ''}">
-              <button type="button" data-toggle-task="${escapeHtml(tk.id)}" class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 transition focus-ring ${tk.completed ? 'bg-primary border-primary' : 'border-slate-300'}" aria-label="Toggle task">
-                ${tk.completed ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
-              </button>
-              <div class="min-w-0 flex-1">
-                <div class="text-sm font-medium ${tk.completed ? 'line-through text-slate-400' : 'text-slate-900'} truncate">${escapeHtml(tk.title)}</div>
-                <div class="text-[11px] text-slate-400">Due ${fmtDate(tk.dueDate)}${tk.amount > 0 ? ' · ' + fmtPHPShort(tk.amount) : ''}</div>${fileButton('b'+tk.id)}
-                ${!tk.completed&&tk.amount>0?`<select class="block w-full text-xs mt-1" aria-label="Pay from wallet" data-pay-from="${escapeHtml(tk.id)}">${walletChoices()}</select>`:''}
-              </div>
-              ${!tk.completed && tk.amount > 0 ? `<button type="button" data-pay-task="${escapeHtml(tk.id)}" class="text-[11px] font-semibold text-primary bg-primary-soft px-2.5 py-1 rounded-full shrink-0">Pay</button>` : ''}
-              <button type="button" data-delete-task="${escapeHtml(tk.id)}" class="p-1 text-slate-300 hover:text-rose-500 shrink-0" aria-label="Delete task"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-            </div>
-          `).join('');
+          container.innerHTML=list.map(t=>`<div class="task-entry"><label><input type="checkbox" data-toggle-task="${escapeHtml(t.id)}" aria-label="${t.completed?'Reopen':'Mark done'} ${escapeHtml(t.title)}" ${t.completed?'checked':''}></label>${brief('b'+t.id,t.title,(t.completed?'Done':t.dueDate&&t.dueDate<TODAY?'Overdue':'Pending')+(t.dueDate?' · Due '+fmtDate(t.dueDate):''),t.amount?fmtPHP(t.amount):'')} </div>`).join('');
         }
-        container.querySelectorAll('[data-pay-from]').forEach(el=>{
-          const task=state.tasks.find(t=>t.id===el.dataset.payFrom);
-          el.value=task.walletId||'';
-          el.onchange=()=>{task.walletId=el.value;saveState();renderAll()};
-        });
       }
 
       function renderWalletsAndStreams() {
@@ -2030,26 +2355,8 @@ function doPost(e) {
           wEmpty.classList.add('hidden');
           const iconMap = { bank: 'landmark', ewallet: 'smartphone', cash: 'banknote' };
           const labelMap = { bank: 'Bank', ewallet: 'E-wallet', cash: 'On hand' };
-          wList.innerHTML = wallets.map(w => `
-            <div class="card p-4 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-9 h-9 rounded-xl bg-primary-soft flex items-center justify-center shrink-0">
-                  <i data-lucide="${iconMap[w.kind] || 'wallet'}" class="w-4 h-4"></i>
-                </span>
-                <div class="min-w-0">
-                  <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(w.name)}</div>
-                  <div class="text-[11px] text-slate-400">${labelMap[w.kind] || 'Wallet'} · Start ${fmtPHP(w.balance)}</div>${fileButton('w'+w.id)}
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-bold text-slate-900 tabular-nums">${fmtPHPShort(balances.get(w.id)/100)}</span>
-                <button type="button" data-edit-wallet="${escapeHtml(w.id)}" class="p-1 text-slate-300 hover:text-slate-700" aria-label="Edit wallet"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button type="button" data-delete-wallet="${escapeHtml(w.id)}" class="p-1 text-slate-300 hover:text-rose-500" aria-label="Delete wallet"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-              </div>
-            </div>
-          `).join('');
+          wList.innerHTML=wallets.map(w=>brief('w'+w.id,w.name,labelMap[w.kind]||'Wallet',fmtPHP(balances.get(w.id)/100))).join('');
         }
-
         // Render Income Streams
         const sList = document.getElementById('streams-list');
         const sEmpty = document.getElementById('streams-empty');
@@ -2058,33 +2365,7 @@ function doPost(e) {
         } else {
           sEmpty.classList.add('hidden');
           const kindLabel = { work: 'Main work', hustle: 'Side hustle', business: 'Business', other: 'Other' };
-          sList.innerHTML = streams.map(st => {
-            const pct = st.target > 0 ? Math.min(100, Math.round((Number(st.earned || 0) / Number(st.target)) * 100)) : 0;
-            return `
-              <div class="card p-4 space-y-2.5">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(st.name)}</div>
-                    <div class="text-[11px] text-slate-400">${kindLabel[st.kind] || 'Income'} · Target ${fmtPHPShort(st.target)}/mo</div>${fileButton('s'+st.id)}
-                  </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" data-log-stream="${escapeHtml(st.id)}" class="text-[11px] font-semibold text-primary bg-primary-soft px-2.5 py-1 rounded-full">+ Log</button>
-                    <button type="button" data-edit-stream="${escapeHtml(st.id)}" class="p-1 text-slate-300 hover:text-slate-700" aria-label="Edit stream"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                    <button type="button" data-delete-stream="${escapeHtml(st.id)}" class="p-1 text-slate-300 hover:text-rose-500" aria-label="Delete stream"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                  </div>
-                </div>
-                <div class="space-y-1">
-                  <div class="flex items-center justify-between text-[11px] tabular-nums">
-                    <span class="text-slate-500">Earned <strong class="text-slate-900">${fmtPHPShort(st.earned)}</strong></span>
-                    <span class="text-slate-400">${pct}%</span>
-                  </div>
-                  <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                    <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background-color: var(--primary);"></div>
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('');
+          sList.innerHTML=streams.map(st=>brief('s'+st.id,st.name,kindLabel[st.kind]||'Income',fmtPHP(st.earned))).join('');
         }
       }
 
@@ -2146,7 +2427,7 @@ function doPost(e) {
         for(const c of cards())rows.push(['Credit cards',c.due,'Card','Outstanding',c.name,(debt(c)/100).toFixed(2),Number(c.limit).toFixed(2),'Statement '+c.statement+' · Min '+c.minimum]);
         for(const p of payments())rows.push(['Credit cards',p.date,'Transfer','Card payment',cardName(p.cardId),Number(p.amount).toFixed(2),'',walletName(p.walletId)]);
         // 2. Period Breakdown (Day, Week, Month, Quarter, Year)
-        ['day', 'week', 'month', 'quarter', 'year'].forEach(p => {
+        ['day', 'week', 'cutoff', 'month', 'quarter', 'year'].forEach(p => {
           const st = getPeriodStats(p, totals.budget);
           rows.push(['Budget Periods', st.meta.short, 'Period Pace', 'Expense vs Target', st.meta.label, st.spent.toFixed(2), st.target.toFixed(2), `${st.pct.toFixed(1)}% used`]);
         });
@@ -2249,12 +2530,14 @@ function doPost(e) {
         if (field.type === 'number' && field.value && field.validity.valid) field.value = Number(field.value).toFixed(2);
       }
       document.addEventListener('focusout', e => formatField(e.target));
-      function openModal(id) { if(id==='budget-modal') byId('budget-files').value=''; const m = document.getElementById(id); m.querySelectorAll('input').forEach(formatField); m.classList.remove('hidden'); m.classList.add('flex'); }
+      function openModal(id) { if(id==='budget-modal'){byId('budget-files').value='';planInputs()} const m = document.getElementById(id); m.querySelectorAll('input').forEach(formatField); m.classList.remove('hidden'); m.classList.add('flex'); }
       function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
 
       function openEntryModal({ kind = 'expense', item = null } = {}) {
         document.getElementById('entry-edit-id').value = item ? item.id : '';
         document.getElementById('entry-modal-title').textContent = item ? 'Edit Entry' : 'Add Entry';
+        byId('entry-priority').value=item?.priority||'medium';
+        document.querySelectorAll('.modal-kind-btn').forEach(b=>b.disabled=!!item&&(kind==='task'||item.cardId||item.paidTask?b.dataset.kind!==kind:b.dataset.kind==='task'));
         setModalKind(kind);
         document.getElementById('entry-desc').value = item ? (item.description || item.title || '') : '';
         document.getElementById('entry-amount').value = item ? (item.amount || '') : '';
@@ -2346,11 +2629,6 @@ function doPost(e) {
       document.getElementById('global-period-select').addEventListener('change', e => {
         activePeriod = e.target.value;
         periodOffset = 0;
-        if (state.prefs && state.prefs.showCharts) {
-        showCharts = true;
-        document.getElementById('charts-panel').classList.remove('hidden');
-        document.getElementById('charts-chevron').style.transform = 'rotate(180deg)';
-      }
       renderAll();
       });
       document.querySelectorAll('.chart-type-btn').forEach(btn => {
@@ -2371,19 +2649,19 @@ function doPost(e) {
       });
       document.getElementById('toggle-charts-btn').addEventListener('click', () => {
         showCharts = !showCharts;
-        document.getElementById('charts-panel').classList.toggle('hidden', !showCharts);
-        document.getElementById('charts-chevron').style.transform = showCharts ? 'rotate(180deg)' : 'rotate(0deg)';
+        displayCharts();
         if (showCharts) renderCharts();
       });
 
       document.getElementById('budget-form').addEventListener('submit', async e => {
         e.preventDefault();
         const v = parseFloat(document.getElementById('budget-amount-input').value);
+        if(!checkPlan())return;
         if(v>0 && byId('budget-files').files.length){
           try{await storeFiles([...byId('budget-files').files].map(file=>({key:'budget',file})))}
           catch(err){showToast(err.message,'error');return}
         }
-        if (v > 0) { state.monthlyBudget = v; if(!saveState())return; closeModal('budget-modal'); renderAll(); showToast('Budget saved'); }
+        if (v > 0) { state.paydayLimits=readPlan().pairs;state.limits=Object.fromEntries(Object.entries(state.paydayLimits).map(([k,p])=>[k,(cents(p[0])+cents(p[1]))/100]));state.monthlyBudget = v; if(!saveState())return; closeModal('budget-modal'); renderAll(); showToast('Budget saved'); }
       });
 
       document.getElementById('entry-form').addEventListener('submit', e => {
@@ -2396,7 +2674,12 @@ function doPost(e) {
         const category = document.getElementById('entry-category').value;
         if (!desc) return;
         if (kind === 'task') {
-          state.tasks.unshift({ id: uid(), title: desc, amount, dueDate: date, category, priority: document.getElementById('entry-priority').value, completed: false });
+          const fields={title:desc,amount,dueDate:date,category,priority:byId('entry-priority').value,walletId:byId('edit-wallet-link').value};
+          if(editId){
+            const task=state.tasks.find(t=>t.id===editId);
+            if(!task)return;
+            Object.assign(task,fields);
+          }else state.tasks.unshift({id:uid(),...fields,completed:false});
         } else if (editId) {
           const i = state.transactions.findIndex(t => t.id === editId);
           if (i > -1) state.transactions[i] = { ...state.transactions[i], walletId:byId("edit-wallet-link").value, type: kind, description: desc, amount, date, category };
@@ -2446,24 +2729,7 @@ function doPost(e) {
         const urgent=list.filter(c=>dueInfo(c).days<=7&&debt(c)>0&&(dueInfo(c).min||!c.minimum));
         byId('debt-reminder').textContent=urgent.map(c=>c.name+' · '+dueInfo(c).status).join(' · ');
         byId('debt-reminder').hidden=!urgent.length;
-        box.innerHTML=list.map(c=>{
-          const id=escapeHtml(c.id),balance=debt(c),pct=c.limit?Math.max(0,balance/cents(c.limit)*100):0,info=dueInfo(c);
-          const entries=[...state.transactions.filter(t=>t.cardId===c.id),...payments().filter(p=>p.cardId===c.id)].sort((a,b)=>b.date.localeCompare(a.date));
-          return `<section class="rounded-2xl border bg-white overflow-hidden text-xs">
-            <div class="p-4 text-white space-y-2" style="background:linear-gradient(115deg,var(--primary),#122e37)">
-            <div class="flex justify-between"><b class="text-base break-words">${escapeHtml(c.name)}</b><button data-cc="card" data-cid="${id}">Edit card</button></div>
-            <div>${balance<0?'Credit balance':'Outstanding'}<strong class="block text-2xl">${fmtPHP(Math.abs(balance)/100)}</strong></div>
-            <div ${c.limit?"":"hidden"}><div class="flex justify-between"><span>${pct.toFixed(1)}% used</span><span>Limit ${fmtPHP(c.limit)}</span></div>
-            <div class="rounded-full overflow-hidden bg-white/25 h-1.5"><div style="width:${Math.min(100,pct)}%;height:100%;background:#ffd29c"></div></div>
-            <p>Available credit <b>${fmtPHP(c.limit-balance/100)}</b></p></div></div>
-            <div class="p-4 space-y-3">
-            <div class="flex justify-between"><span>Statement<br><b>${c.statement?fmtDate(c.statement):'—'}</b></span><span>Due date<br><b>${c.due?fmtDate(c.due):'—'}</b></span><span>Min. left<br><b>${fmtPHP(info.min/100)}</b></span></div>
-            <p class="font-semibold text-primary">${info.status}</p>
-            <div class="flex gap-2"><button class="flex-1 rounded-xl bg-slate-100 py-3 font-bold" data-cc="charge" data-cid="${id}">+ Purchase</button><button class="flex-1 rounded-xl text-white py-3 font-bold" style="background:var(--primary)" data-cc="payment" data-cid="${id}">Log payment</button></div>
-            <div class="flex justify-between items-center">${fileButton('c'+c.id)}<button data-dropcard="${id}" class="text-slate-500">Remove card</button></div>
-            <details open><summary class="font-semibold">Card activity · ${entries.length}</summary>
-            ${entries.map(t=>`<div class="py-3 border-t"><div class="flex justify-between gap-2"><b>${escapeHtml(t.description)}</b><b>${t.type?'+':'−'}${fmtPHP(t.amount)}</b></div><div class="text-slate-500">${fmtDate(t.date)} · ${escapeHtml(t.type?t.category:walletName(t.walletId))}</div>${plan(t)}<div class="flex items-center justify-between">${fileButton((t.type?'t':'p')+t.id)}<button class="text-rose-600" data-${t.type?'delete-tx':'droppay'}="${escapeHtml(t.id)}">Delete</button></div></div>`).join('')}</details></div></section>`;
-        }).join('')+'<button class="w-full py-3 font-bold text-primary text-sm bg-white border rounded-xl" data-cc="card">+ Add credit card</button><p class="text-xs text-slate-500">Use a nickname only. Update the minimum and dates each statement. Payments are records only. Pay your bank separately.</p>';
+        box.innerHTML=list.map(c=>brief('c'+c.id,c.name,(debt(c)<0?'Credit balance':dueInfo(c).status)+(c.due?' · '+fmtDate(c.due):''),fmtPHP(Math.abs(debt(c))/100))).join('')+'<button class="w-full py-3 font-bold text-primary text-sm bg-white border rounded-xl" data-cc="card">+ Add credit card</button><p class="text-xs text-slate-500">Use a nickname only. Update the minimum and dates each statement. Payments are records only. Pay your bank separately.</p>';
       }
       byId('add-utang').onclick=()=>openAdd({kind:'card'});
       byId('card-alert').onclick=()=>{activeMoneyTab='cards';switchTab('wallets');renderWalletsAndStreams()};
@@ -2541,7 +2807,7 @@ function doPost(e) {
           drafts.append(box);
           const {kind,description,amount,date,category,priority}=box.elements;
           kind.value=item.kind;
-          const controls=box.elements;
+          const controls=box.elements;controls.walletId.value=item.walletId||'';
           if(item.editing){box.dataset.editing=item.editing;kind.disabled=true}
           controls.cardId.value=item.cardId||(cards().length===1?cards()[0].id:'');
           const openingRow=controls.opening.parentElement.parentElement;
@@ -2618,7 +2884,8 @@ function doPost(e) {
             const c=cards().find(x=>x.id===cardId);
             const out=batch.filter(t=>t.kind==='payment'&&t.walletId===f.walletId.value).reduce((n,t)=>n+cents(t.amount),0);
             const paid=batch.filter(t=>t.kind==='payment'&&t.cardId===cardId).reduce((n,t)=>n+cents(t.amount),0);
-            if(cents(f.amount.value)>debt(c)-paid||cents(f.amount.value)>walletBalances().get(f.walletId.value)-out){
+            const prior=payments().find(p=>p.id===newId);
+            if(cents(f.amount.value)>debt(c)-paid+(prior?.cardId===cardId?cents(prior.amount):0)||cents(f.amount.value)>walletBalances().get(f.walletId.value)-out+(prior?.walletId===f.walletId.value?cents(prior.amount):0)){
               hint.textContent='Payment exceeds the outstanding debt or wallet balance.';hint.scrollIntoView();return;
             }
           }
@@ -2636,7 +2903,7 @@ function doPost(e) {
           if(kind==='card'){
             const updated={id,name:description,limit:amount,opening,minimum,statement,due};
             state.cards=[updated,...cards().filter(c=>c.id!==id)];
-          }else if(kind==='payment')(state.payments??=[]).unshift({id,cardId,walletId,description,amount,date});
+          }else if(kind==='payment')state.payments=[{id,cardId,walletId,description,amount,date},...payments().filter(p=>p.id!==id)];
           else if(kind==='charge')state.transactions.unshift({id,cardId,months,description,amount,date,category,type:'expense',walletId:''});
           else
           if(kind==='task') state.tasks.unshift({id,walletId,title:description,amount,category,dueDate:date,priority,completed:false});
@@ -2653,6 +2920,13 @@ function doPost(e) {
         const saved=saveState();renderAll();if(saved)showToast(uploads.length?'Saved with attachments on this device':`Saved ${batch.length} ${batch.length===1?'entry':'entries'}`);
       };
 
+      function payBill(tk){
+          if (tk && !tk.completed) {
+            tk.completed = true;
+            state.transactions.unshift({ id: uid(), paidTask:tk.id, walletId:tk.walletId||'', type: 'expense', description: tk.title, amount: tk.amount, category: tk.category || 'Bills & Utilities', date: TODAY, source: 'ai' });
+            saveState('Paid'); renderAll(); showToast(`Paid ${fmtPHPShort(tk.amount)}`);
+          }
+      }
       // Delegated clicks
       document.addEventListener('click', e => {
         const pBtn = e.target.closest('[data-period]');
@@ -2675,11 +2949,7 @@ function doPost(e) {
         const payTk = e.target.closest('[data-pay-task]');
         if (payTk) {
           const tk = state.tasks.find(t => t.id === payTk.dataset.payTask);
-          if (tk && !tk.completed) {
-            tk.completed = true;
-            state.transactions.unshift({ id: uid(), paidTask:tk.id, walletId:tk.walletId||'', type: 'expense', description: tk.title, amount: tk.amount, category: tk.category || 'Bills & Utilities', date: TODAY, source: 'ai' });
-            saveState('Paid'); renderAll(); showToast(`Paid ${fmtPHPShort(tk.amount)}`);
-          }
+          payBill(tk);
           return;
         }
         const editW = e.target.closest('[data-edit-wallet]');
@@ -2826,8 +3096,7 @@ function doPost(e) {
       document.getElementById('toggle-pref-charts').addEventListener('change', e => {
         state.prefs = { ...(state.prefs || {}), showCharts: e.target.checked };
         showCharts = e.target.checked;
-        document.getElementById('charts-panel').classList.toggle('hidden', !showCharts);
-        document.getElementById('charts-chevron').style.transform = showCharts ? 'rotate(180deg)' : 'rotate(0deg)';
+        displayCharts();
         saveState();
         if (showCharts) renderCharts();
       });
@@ -2878,7 +3147,7 @@ function doPost(e) {
           const count=fileList.filter(f=>f.key===key).length;
           return `<div class="py-3 border-t flex gap-2 items-center"><div class="flex-1 min-w-0 break-words"><strong>${escapeHtml(label)}</strong>
           <div>${escapeHtml(x.type||({c:'Credit card',p:'Payment',w:'Wallet',b:'Task',s:'Income source'}[d.kind]||'Entry'))} ${amount!=null?fmtPHP(amount):''}</div>
-          <div class="text-slate-500">Expires ${new Date(end).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})} · ${Math.ceil((end-Date.now())/86400000)} days left</div>
+          <div class="text-slate-500">Deleted ${logDate({at:d.at})}<br>Expires ${new Date(end).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})} · ${Math.ceil((end-Date.now())/86400000)} days left</div>
           ${count?fileButton(key):''}</div><button data-recover="${escapeHtml(key)}" class="text-primary font-bold px-3 py-2 rounded-xl bg-emerald-50">Restore</button></div>`;
         }).join('')||'<p class="py-3 text-slate-500">No recently deleted items.</p>';
         byId('bin-pending').textContent=fileList.some(f=>expiredKeys().includes(f.key)&&f.driveId)?'Drive cleanup pending. Connect the updated Drive script and retry.':'';
@@ -3268,7 +3537,7 @@ function doPost(e) {
       document.getElementById('reset-data-btn').addEventListener('click', async () => {
         if (!confirm('Clear all entries, attachment files and activity history?')) return;
         try{await fileDB(store=>store.clear());refreshFiles()}catch{showToast('Could not clear attachments','error');return}
-        state.cards=[];state.payments=[];state.deleted=[];state.expiredKeys=[];state.transactions = []; state.tasks = []; state.wallets = []; state.incomeStreams = []; state.history=[]; previous=records();  saveState(); renderAll(); showToast('Cleared all entries');
+        state.paydayLimits={};state.limits={};state.cards=[];state.payments=[];state.deleted=[];state.expiredKeys=[];state.transactions = []; state.tasks = []; state.wallets = []; state.incomeStreams = []; state.history=[]; previous=records();  saveState(); renderAll(); showToast('Cleared all entries');
       });
 
       document.addEventListener('keydown', e => {
@@ -3338,7 +3607,7 @@ function doPost(e) {
 
       applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F');
       renderAll();
-      if(location.hash==='#cards'){activeMoneyTab='cards';switchTab('wallets');renderWalletsAndStreams()}
+      if(['#tasks','#wallets'].includes(location.hash))switchTab(location.hash.slice(1));if(location.hash==='#activity')switchTab('transactions');if(location.hash==='#budgets')byId('edit-plan').click();if(location.hash==='#cards'){activeMoneyTab='cards';switchTab('wallets');renderWalletsAndStreams()}
       if (state.syncUrl && state.syncUrl.startsWith('https://script.google.com/')) {
         pullFromCloud(true).finally(sweepBin);
       }else sweepBin();
