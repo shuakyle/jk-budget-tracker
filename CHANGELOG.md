@@ -4,6 +4,24 @@
 
 The newest changes appear first. See GitHub commit history for the code behind each update. Dates and times use UTC. This log contains software changes only. Keep personal transactions, credentials and receipts out of this file.
 
+## Scheduled reports
+
+[Daily and monthly summaries](https://github.com/shuakyle/jk-budget-tracker/tree/change-logs) · [Visual changelog](https://shuakyle.github.io/jk-budget-tracker/CHANGELOG.html)
+
+GitHub Actions groups main branch commit titles at 12:12 AM Philippine time. The first run of a month also summarizes the previous month. Skipped runs catch up automatically. No app, receipt or financial data is read. Screenshots are curated separately.
+
+## Published · Credit cards
+
+Add a card nickname, opening debt, credit limit and statement terms. Card purchases count once as expenses. Payments reduce both wallet funds and debt. Minimums and dates are updated manually. Installments are estimates based on the full purchase amount.
+
+## Published · Recently Deleted
+
+Under Activity, restore a transaction, task, wallet or income source and its attachments within 30 days. Deletion reverses the balance change immediately. A separate wallet history shows the reversal. After expiry the app removes record details and keeps a record ID for cleanup on other synced devices.
+
+| Deleted purchase | Restored purchase |
+| --- | --- |
+| ![Deleted](mockups/recently-deleted.png) | ![Restored](mockups/restored.png) |
+
 ## Published · 25 December 2026
 
 | Area | What changed | How to check |
