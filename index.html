@@ -189,6 +189,26 @@ html.pending body {visibility:hidden}
 #add-sheet small{display:block;font-size:12px;color:#64748b;margin:8px 0 12px}
 #add-sheet #confirm-add{background:var(--primary);color:white;width:100%;border-radius:14px;padding:12px}
 .private #drafts input[type=text]{font-family:Privacy,system-ui,sans-serif!important}
+</style><style>
+.file-link,#file-status{display:block;font-size:11px;font-weight:600;color:var(--primary);padding:5px 0}
+#file-sheet{margin:auto;width:min(92%,410px);max-height:80dvh;border-radius:22px;padding:20px;color:#243648;font-size:13px;overflow-wrap:anywhere}
+#file-sheet::backdrop{background:#101d3470}
+#file-upload[hidden]{display:none}
+#file-sheet input,#budget-files,#add-sheet input[type=file]{max-width:100%;font-size:12px}
+#drafts fieldset{grid-template-columns:minmax(0,1fr)}
+#saved-files{padding:12px 0}
+#entry-modal>div,#budget-modal>div{max-height:90dvh;overflow:auto}
+</style><style>
+#attachment-viewer{width:min(94vw,650px);margin:auto;border-radius:22px;padding:16px;max-height:93dvh;color:#1e293b;font-size:13px}
+#attachment-viewer::backdrop{background:#10241ed4}
+#preview-stage{display:flex;align-items:center;justify-content:center;overflow:auto;min-height:180px;max-height:64dvh;background:#f1f5f9;border-radius:14px;margin:14px 0}
+#preview-stage img{max-height:64dvh;max-width:100%;object-fit:contain;cursor:zoom-in;image-orientation:from-image}
+#preview-stage img.zoomed{max-height:none;max-width:none;width:180%;flex:none;margin:auto;align-self:flex-start;cursor:zoom-out}
+#preview-stage object{width:100%;height:64dvh}
+#preview-name{overflow-wrap:anywhere}
+#save-original[hidden],#drive-tools[hidden],#drive-setup[hidden],#drive-meter[hidden]{display:none}
+#drive-meter{width:100%;height:8px;accent-color:var(--primary)}
+#file-sheet button{min-height:36px}
 </style></head>
 <body class="antialiased">
 
@@ -370,17 +390,17 @@ html.pending body {visibility:hidden}
         </div>
 
         <div class="flex bg-slate-100 rounded-xl p-1 text-xs font-semibold">
-          <button id="log-tab" class="flex-1 py-2 rounded-lg" aria-pressed="true">All activity</button>
+          <button id="log-tab" class="flex-1 py-2 rounded-lg" aria-pressed="true">Financial history</button>
           <button id="entries-tab" class="flex-1 py-2 rounded-lg" aria-pressed="false">Transactions</button>
         </div>
         <div id="log-panel" class="space-y-3">
           <div class="flex gap-2">
             <input type="search" id="log-search" aria-label="Search activity" placeholder="Search activity…" class="input-clean min-w-0 flex-1 px-3 py-2 rounded-xl text-sm">
-            <select id="log-filter" aria-label="Activity type" class="input-clean rounded-xl text-xs px-2"><option value="">All types</option><option>Money</option><option>Income</option><option>Expenses</option><option>Tasks</option><option>Budget</option><option>Settings</option><option>Data</option></select>
+            <select id="log-filter" aria-label="Activity type" class="input-clean rounded-xl text-xs px-2"><option value="">All types</option><option>Money</option><option>Income</option><option>Expenses</option><option value="Tasks">Bills</option><option>Budget</option></select>
           </div>
           <div id="log-list" class="card px-4 divide-y divide-slate-100"></div>
           <button id="log-more" class="text-xs font-semibold text-primary w-full py-2">Show more</button>
-          <p class="text-[11px] text-slate-500">History on this device includes deleted entries. Existing records have no original action time. JSON backups include history.</p>
+          <p class="text-[11px] text-slate-500">Financial changes on this device include deleted entries. Existing records have no original action time. JSON backups include history.</p>
         </div>
         <div id="entries-panel" class="space-y-4" hidden>
         <input id="tx-search" type="search" placeholder="Search..." class="input-clean w-full px-4 py-2.5 rounded-2xl text-sm" />
@@ -453,7 +473,7 @@ html.pending body {visibility:hidden}
         <!-- List: Banks & Cash on Hand -->
         <div id="wallets-panel" class="space-y-2.5">
           <div id="wallets-list" class="space-y-2.5"></div>
-          <p class="text-xs text-slate-500 py-2">Enter each starting balance before your first logged transaction. Home adds all income and subtracts all expenses.</p>
+          <p class="text-xs text-slate-500 py-2">Choose a wallet when logging income or expenses. Unassigned entries only affect Home. Edit a wallet to correct its starting balance.</p>
           <div id="wallets-empty" class="hidden py-10 text-center text-xs text-slate-400">No wallets added yet. Tap the center + to enter your bank or cash balance.</div>
         </div>
 
@@ -532,7 +552,7 @@ html.pending body {visibility:hidden}
             <input type="checkbox" id="toggle-pref-period" class="w-4 h-4 accent-slate-900 rounded" checked />
           </label>
           <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
-            <span>Show AI insight pill</span>
+            <span>Show money insights</span>
             <input type="checkbox" id="toggle-pref-insight" class="w-4 h-4 accent-slate-900 rounded" checked />
           </label>
           <label class="flex items-center justify-between text-xs text-slate-700 cursor-pointer">
@@ -616,9 +636,38 @@ html.pending body {visibility:hidden}
           </div>
         </div>
 
+        <div class="card p-4 space-y-3 text-xs">
+          <strong>Google Drive · Attachments</strong>
+          <p id="drive-state" role="status" class="text-primary"></p>
+          <div id="drive-setup" class="space-y-2">
+            <details><summary class="font-semibold cursor-pointer">Set up private file backups</summary>
+              <ol class="list-decimal ml-4 space-y-2 my-3">
+                <li>Open <a class="underline" target="_blank" rel="noopener" href="https://script.google.com/home/projects/create">a new Apps Script project</a>. Keep your Sheets project unchanged.</li>
+                <li>Paste the Drive script below, save, then run <b>setupDrive</b> and authorize your own project.</li>
+                <li>In Project Settings → Script Properties, copy the <b>uploadKey</b> value. Keep it private.</li>
+                <li>Deploy → New deployment → Web app. Execute as Me, access Anyone. Paste the /exec URL and key below.</li>
+              </ol>
+              <button id="drive-code" class="text-primary font-semibold py-2">Copy Drive script</button>
+            </details>
+            <input id="drive-url" class="input-clean p-2 rounded-xl w-full" type="url" autocomplete="off" aria-label="Drive web app URL" placeholder="Drive web app URL ending in /exec">
+            <input id="drive-key" class="input-clean p-2 rounded-xl w-full" type="password" autocomplete="off" aria-label="Private upload key" placeholder="Private uploadKey">
+            <p class="text-slate-500">Connecting uploads existing and new attachments. After Drive confirms each upload, only a link stays on your device. Keep your key private. It allows uploads and file access.</p>
+            <button id="drive-connect" class="bg-primary rounded-xl p-3 font-semibold w-full">Connect &amp; back up files</button>
+          </div>
+          <div id="drive-tools" hidden>
+            <progress id="drive-meter" hidden></progress>
+            <p id="drive-quota" class="my-2 text-slate-600"></p>
+            <a target="_blank" rel="noopener" class="text-primary underline" id="drive-folder">Open jk Budget Attachments</a>
+            <div class="flex justify-between mt-3"><button id="drive-retry" class="font-bold text-primary">Retry pending uploads</button><button id="drive-off">Disconnect</button></div>
+            <p class="mt-2 text-slate-500">Drive holds the originals. Previewing requires internet. Keep a JSON backup to transfer your links. 20 MB per upload.</p>
+          </div>
+        </div>
         <!-- Backup & Reset -->
         <div class="card p-4 space-y-2.5">
           <div class="text-xs font-bold text-slate-800">Data</div>
+          <button type="button" id="file-status">View attachments</button>
+          <p class="text-xs text-slate-500">Backup JSON includes records, history, Drive references and any local files. Save it privately in Files or Drive before changing devices or clearing site data. Google Sheets and CSV omit attachments.</p>
+          <p id="backup-status" role="status" class="text-xs text-primary"></p>
           <div class="grid grid-cols-2 gap-2">
             <button id="backup-json-btn" type="button" class="py-2 text-xs font-medium bg-slate-50 hover:bg-slate-100 rounded-xl transition focus-ring">Backup JSON</button>
             <label class="py-2 text-xs font-medium bg-slate-50 hover:bg-slate-100 rounded-xl transition text-center cursor-pointer">
@@ -791,6 +840,18 @@ html.pending body {visibility:hidden}
   </div>
 
   <!-- ==================== SHEET: ADD / EDIT ENTRY ==================== -->
+  <dialog id="attachment-viewer" aria-labelledby="preview-name">
+    <div class="flex items-center justify-between gap-3"><strong id="preview-name"></strong><button type="button" class="text-primary font-semibold py-2" id="viewer-done">Done</button></div>
+    <div id="preview-stage" aria-live="polite"></div>
+    <div class="flex items-center justify-between gap-3"><span class="text-xs text-slate-500" id="preview-info"></span><a id="save-original" class="bg-primary py-2 px-3 rounded-xl text-white" hidden>Download</a></div>
+  </dialog>
+  <dialog id="file-sheet" aria-labelledby="file-title">
+    <div class="flex justify-between gap-3"><strong id="file-title"></strong><button id="close-files" class="text-primary font-semibold">Done</button></div>
+    <div id="saved-files"></div>
+    <label id="file-upload" class="block py-3">Attach photos or PDFs (20 MB each)<input class="block mt-2" type="file" id="choose-files" accept="image/*,.heic,.heif,application/pdf" multiple></label>
+    <p id="file-message" role="status" class="text-primary"></p>
+    <p class="text-xs text-slate-500 mt-2">Tap a filename to preview it. Removing a link leaves the original in Drive.</p>
+  </dialog>
   <dialog id="add-sheet" aria-labelledby="add-title">
     <div class="between"><h2 id="add-title" class="font-bold text-lg">AI quick add</h2><button id="cancel-add">Cancel</button></div>
     <label>What would you like to add?
@@ -834,6 +895,7 @@ html.pending body {visibility:hidden}
             <select id="entry-category" aria-label="Category" class="input-clean w-full px-3 py-2.5 rounded-xl text-xs"></select>
           </div>
 
+          <label class="text-xs block">Wallet (optional)<select id="edit-wallet-link" class="input-clean w-full p-2 rounded-xl"></select></label>
           <div id="entry-priority-wrap" class="hidden">
             <select id="entry-priority" aria-label="Priority" class="input-clean w-full px-3 py-2.5 rounded-xl text-xs">
               <option value="high">High priority</option>
@@ -861,6 +923,8 @@ html.pending body {visibility:hidden}
         </button>
       </div>
       <form id="budget-form" class="space-y-4">
+        <label class="block text-xs">Attachments (optional) · 20 MB each<input class="block mt-2" id="budget-files" type="file" multiple accept="image/*,.heic,.heif,application/pdf"></label>
+        <button type="button" data-files="budget" class="file-link">Budget files</button>
         <input id="budget-amount-input" type="number" inputmode="decimal" step="0.01" min="0.01" required class="input-clean w-full px-4 py-3 rounded-2xl text-2xl font-bold tabular-nums" />
         <div class="flex gap-2">
           <button type="button" id="cancel-budget-modal-btn" class="flex-1 py-3 text-sm font-medium text-slate-600 bg-slate-100 rounded-2xl">Cancel</button>
@@ -1176,7 +1240,7 @@ function doPost(e) {
             body: JSON.stringify({ state: syncState, headers, rows, updatedAt })
           });
           state.lastSyncedAt = updatedAt;
-          if(!silent) localNote('Data','Pushed data','Google Sheets');
+          
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
           const t = new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
           setSyncStatus(`Synced ${t}`, 'ok');
@@ -1203,7 +1267,7 @@ function doPost(e) {
             const keepAuto = state.autoSync !== false;
             state = { ...data.state, history:state.history, syncUrl: keepUrl, autoSync: keepAuto, lastSyncedAt: data.updatedAt || new Date().toISOString() };
             changes('Sync');
-            if(!silent) note('Data','Pulled latest','Google Sheets');
+            
             
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
             applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F');
@@ -1232,35 +1296,43 @@ function doPost(e) {
 
       const byId = id => document.getElementById(id);
       let logLimit = 50;
+      function walletBalances(){
+        const map=new Map((state.wallets||[]).map(w=>[w.id,cents(w.balance)]));
+        for(const t of state.transactions) if(map.has(t.walletId))
+          map.set(t.walletId,map.get(t.walletId)+(t.type==='income'?1:-1)*cents(t.amount));
+        return map;
+      }
+      function walletName(id){return (state.wallets||[]).find(w=>w.id===id)?.name||''}
+      function walletChoices(){
+        const balances=walletBalances();
+        return '<option value="">Unassigned</option>'+(state.wallets||[]).map(w=>`<option value="${escapeHtml(w.id)}">${escapeHtml(w.name)} · ${fmtPHP(balances.get(w.id)/100)}</option>`).join('');
+      }
       function records(){
+        const balances=walletBalances();
         const map = new Map();
         function put(key,group,type,name,amount,detail='',done=false){
           map.set(key,{group,type,name,amount,detail,done});
         }
-        for(const w of state.wallets||[]) put('w'+w.id,'Money',w.kind==='cash'?'cash wallet':w.kind==='ewallet'?'e-wallet':'bank',w.name,w.balance);
-        for(const t of state.transactions) put('t'+t.id,t.type==='income'?'Income':'Expenses',t.type,t.description,t.amount,[t.date,t.category].filter(Boolean).join(' · '));
-        for(const t of state.tasks||[]) put('b'+t.id,'Tasks','task',t.title,t.amount||null,[t.completed?'Done':'Pending',t.dueDate,t.priority].filter(Boolean).join(' · '),!!t.completed);
-        for(const i of state.incomeStreams||[]) put('s'+i.id,'Money','income source',i.name,i.target,'Target · '+i.kind+' · Earned '+fmtPHP(i.earned));
+        for(const w of state.wallets||[]) put('w'+w.id,'Money',w.kind==='cash'?'cash wallet':w.kind==='ewallet'?'e-wallet':'bank',w.name,balances.get(w.id)/100);
+        for(const t of state.transactions) put('t'+t.id,t.type==='income'?'Income':'Expenses',t.type,t.description,t.amount,[t.date,t.category,walletName(t.walletId)].filter(Boolean).join(' · '));
+        for(const t of state.tasks||[]) if(Number(t.amount)>0) put('b'+t.id,'Tasks','task',t.title,t.amount||null,[t.completed?'Done':'Pending',t.dueDate,t.priority,walletName(t.walletId)].filter(Boolean).join(' · '),!!t.completed);
+        for(const i of state.incomeStreams||[]) put('s'+i.id,'Money','income source',i.name,i.target,'Monthly target · '+i.kind);
         put('budget','Budget','budget','Monthly budget',state.monthlyBudget);
-        const settings = {'Theme':[state.themeColor,state.accentColor].join(' '),'Greeting':state.greetingMode||'auto','Currency':curSym(),'Auto-sync':state.autoSync!==false,
-          'Budget periods':state.prefs?.showPeriod!==false,'Insights':state.prefs?.showInsight!==false,'Charts':!!state.prefs?.showCharts};
-        for(const [name,value] of Object.entries(settings)) put('p'+name,'Settings','setting',name,null,typeof value==='boolean'?(value?'On':'Off'):value);
         return map;
       }
-      function note(group,action,name,amount='',detail='',at=Date.now()){
-        state.history.unshift({group,action,name,amount,detail,at});
+      function note(group,action,name,amount='',detail='',at=Date.now(),key=null){
+        state.history.unshift({group,action,name,amount,detail,at,key});
       }
       let previous;
       function startLog(){
         previous=records();
         if(Array.isArray(state.history)) {
-          const visibilityActions = new Set(['Hid amounts','Showed amounts','Restored page visibility']);
-          state.history = state.history.filter(e => e.group !== 'Settings' || !visibilityActions.has(e.action));
+          state.history=state.history.filter(e=>['Money','Income','Expenses','Budget','Tasks'].includes(e.group) && (e.group!=='Tasks'||!!e.amount));
           return;
         }
         state.history=[];
-        for(const r of previous.values()) if(r.group!=='Settings'){
-          note(r.group,'Existing '+r.type,r.name,r.amount==null?'':fmtPHP(r.amount),r.detail,null);
+        for(const [key,r] of previous){
+          note(r.group,'Existing '+r.type,r.name,r.amount==null?'':fmtPHP(r.amount),r.detail,null,key);
         }
         const dateKey=e=>['Income','Expenses'].includes(e.group)?e.detail.slice(0,10):'';
         state.history.sort((a,b)=>dateKey(b).localeCompare(dateKey(a)));
@@ -1274,24 +1346,21 @@ function doPost(e) {
           let action=!old?'Added':!now?'Deleted':'Updated';
           if(old && now && old.done!==now.done) action=now.done?(source==='Paid'?'Paid':'Completed'):'Reopened';
           const changed=old && now;
-          const detail=[source==='Sync'?'From sync':'',changed && old.name!==now.name?'Was '+old.name:'',
+          const delta=changed && key.startsWith('w')? cents(now.amount)-cents(old.amount):0;
+          if(delta) action=delta<0?'Deducted from':'Added to';
+          const detail=[delta?fmtPHP(Math.abs(delta)/100):'',source==='Sync'?'From sync':'',changed && old.name!==now.name?'Was '+old.name:'',
             changed && old.detail && old.detail!==now.detail?old.detail+' → '+now.detail:r.detail].filter(Boolean).join(' · ');
           const money=x=>x.amount==null?'':fmtPHP(x.amount);
-          note(r.group,action+' '+r.type,r.name,changed && old.amount!==now.amount?[money(old),money(now)].filter(Boolean).join(' → '):money(r),detail);
+          note(r.group,action+' '+r.type,r.name,changed && old.amount!==now.amount?[money(old),money(now)].filter(Boolean).join(' → '):money(r),detail,Date.now(),key);
         }
         previous=next;
-      }
-      function localNote(group,action,name){
-        note(group,action,name);
-        try { localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); } catch {showToast('Could not save activity');}
-        renderLog();
       }
       const logDate=e=>e.at?new Date(e.at).toLocaleString('en-PH',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}):'Existing record';
       function logRows(rows,compact=false){
         return rows.map(e=>`<div class="log-row"><span class="log-dot" style="background:${e.group==='Expenses'?'var(--accent)':'var(--primary)'}"></span>
           <div class="min-w-0"><strong>${escapeHtml(e.name)}</strong>
           <small>${escapeHtml(e.action)}${!compact && e.detail?' · '+escapeHtml(e.detail):''}</small>
-          ${e.at?'<small>'+escapeHtml(logDate(e))+'</small>':''}</div>
+          ${e.at?'<small>'+escapeHtml(logDate(e))+'</small>':''}${!compact&&e.key?fileButton(e.key):''}</div>
           <b>${escapeHtml(e.amount)}</b></div>`).join('') || '<p class="py-6 text-center text-xs text-slate-500">No matching activity.</p>';
       }
       function filteredLog(){
@@ -1329,8 +1398,8 @@ function doPost(e) {
       function saveState(source='') {
         changes(source);
         renderLog();
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { showToast('Storage full. Download a JSON backup now.','error'); }
-        scheduleAutoPush();
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { showToast('Storage full. Download a JSON backup now.','error'); return false; }
+        scheduleAutoPush();return true;
       }
 
       // -------------------- Theme Engine --------------------
@@ -1457,7 +1526,7 @@ function doPost(e) {
           if (/\b(kahapon|yesterday)\b/i.test(lower)) date = addDays(TODAY, -1);
           else if (/\b(bukas|tomorrow)\b/i.test(lower)) date = addDays(TODAY, 1);
           else {
-            const mm = lower.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})\b/i);
+            const mm = lower.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|t|tember|ober|ember)?\s+([12]?\d|3[01])\b/i);
             if (mm) {
               const months = { jan:1, feb:2, mar:3, apr:4, may:5, jun:6, jul:7, aug:8, sep:9, oct:10, nov:11, dec:12 };
               const mNum = months[mm[1].slice(0, 3)];
@@ -1468,7 +1537,7 @@ function doPost(e) {
 
           const isoDate=clause.match(/\b\d{4}-\d{2}-\d{2}\b/);
           if(isoDate) date=isoDate[0];
-          clause=clause.replace(/\b\d{4}-\d{2}-\d{2}\b|\b(?:sa\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b/ig,'');
+          clause=clause.replace(/\b\d{4}-\d{2}-\d{2}\b|\b(?:sa\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|t|tember|ober|ember)?\s+\d{1,2}\b/ig,'');
           let amount = 0;
           const kMatch = clause.match(/(?:₱|php|p)?\s*(\d+(?:\.\d+)?)\s*k\b/i);
           const numMatch = clause.match(/(?:₱|php|p)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?:\s*(?:pesos?|php|p))?/i);
@@ -1478,7 +1547,7 @@ function doPost(e) {
           let desc = clause
             .replace(/(?:₱|php|p)?\s*\d+(?:\.\d+)?\s*k\b/gi, '')
             .replace(/(?:₱|php)?\s*(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?(?:\s*(?:pesos?|php))?/gi, '')
-            .replace(/\b(kahapon|yesterday|bukas|tomorrow|today|ngayon|sa\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}|remind me to|reminder:?)\b/gi, '')
+            .replace(/\b(kahapon|yesterday|bukas|tomorrow|today|ngayon|sa\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)(?:uary|ruary|ch|il|e|y|ust|t|tember|ober|ember)?\s+\d{1,2}|remind me to|reminder:?)\b/gi, '')
             .replace(/\s+/g, ' ').replace(/^[\s,-:]+|[\s,-:]+$/g, '').trim();
           if (!desc) desc = isIncome ? 'Income' : isTask ? 'Task' : 'Expense';
           desc = desc.charAt(0).toUpperCase() + desc.slice(1);
@@ -1649,16 +1718,27 @@ function doPost(e) {
         // Single Quiet AI Insight (synced to filtered period!)
         const insightEl = document.getElementById('ai-insight-single');
         const expenses = activeStats.txs.filter(t => t.type === 'expense');
-        let insightText = `No expenses logged for <strong>${escapeHtml(activeStats.win.label)}</strong>.`;
-        if (activeStats.target > 0 && activeStats.pct >= 100) {
-          insightText = `Over budget by <strong>${fmtPHPShort(Math.abs(heroRem))}</strong> in ${escapeHtml(activeStats.win.label)}.`;
-        } else if (expenses.length > 0) {
-          const catMap = {};
-          expenses.forEach(e => { catMap[e.category] = (catMap[e.category] || 0) + Number(e.amount || 0); });
-          const [topCat, topAmt] = Object.entries(catMap).sort((a, b) => b[1] - a[1])[0];
-          insightText = `Top spend (${escapeHtml(activeStats.win.label)}): <strong>${escapeHtml(topCat)}</strong> (${fmtPHPShort(topAmt)}).`;
+        const totalsByCat=new Map();
+        for(const t of expenses) totalsByCat.set(t.category,(totalsByCat.get(t.category)||0)+cents(t.amount));
+        const [top,total]=[...totalsByCat].sort((a,b)=>b[1]-a[1])[0]||[];
+        const days=Math.max(1,1+(Date.parse(activeStats.win.end)-Date.parse(TODAY))/86400000);
+        const net=activeStats.income-activeStats.spent;
+        const tips=[];
+        if(heroRem<0) tips.push(`Budget went into overtime. You're ${fmtPHP(-heroRem)} over for ${activeStats.win.label}.`);
+        else if(activeStats.spent>0) tips.push(`Pace check! ${fmtPHP(heroRem)} left for ${activeStats.win.label}. That's ${fmtPHP(Math.floor(heroRem*100/days+1e-7)/100)} per day across ${days} remaining day${days===1?'':'s'}, including today.`);
+        if(total) tips.push(`${top} took the crown. ${fmtPHP(total/100)} is ${Math.round(total/activeStats.spent)}% of spending. Trimming it by 10% would save ${fmtPHP(total/1000)}.`);
+        if(activeStats.income||activeStats.spent) tips.push(`${net>=0?'Team ipon!':'Expenses won this round.'} ${fmtPHP(activeStats.income)} in, ${fmtPHP(activeStats.spent)} out. Net ${fmtPHP(net)} for ${activeStats.win.label}.`);
+        const due=state.tasks.filter(t=>!t.completed&&t.amount>0&&t.dueDate&&t.dueDate<=activeStats.win.end);
+        if(due.length) tips.push(`Future you says salamat. Set aside ${fmtPHP(due.reduce((n,t)=>n+cents(t.amount),0)/100)} for ${due.length} unpaid bill${due.length===1?'':'s'} due by ${fmtDate(activeStats.win.end)}, including overdue bills.`);
+        if(!tips.length) tips.push(`Quiet wallet or missing receipts? No entries for ${activeStats.win.label}. Tap + to log your first one.`);
+        if(total && heroRem>=0) tips.unshift(tips.splice(1,1)[0]);
+        let tip=0;
+        function displayTip(){
+          insightEl.innerHTML=`<div class="flex-1"><strong>Money insight · ${escapeHtml(activeStats.win.label)}</strong><div class="mt-1">${escapeHtml(tips[tip])}</div></div>`+(tips.length>1?'<button type="button" class="font-semibold shrink-0 py-2">Next →</button>':'');
+          const next=insightEl.querySelector('button');
+          if(next)next.onclick=()=>{tip=(tip+1)%tips.length;displayTip()};
         }
-        insightEl.innerHTML = `<i data-lucide="sparkles" class="w-4 h-4 shrink-0 mt-0.5"></i><span>${insightText}</span>`;
+        displayTip();
 
         if (showCharts) renderCharts();
         renderTransactions();renderLog();
@@ -1827,7 +1907,7 @@ function doPost(e) {
             <div class="py-3 flex items-center justify-between gap-2">
               <div class="min-w-0 flex-1">
                 <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(t.description)}</div>
-                <div class="text-[11px] text-slate-400">${escapeHtml(t.category)} · ${fmtDate(t.date)}</div>
+                <div class="text-[11px] text-slate-400">${escapeHtml(t.category)} · ${fmtDate(t.date)} ${escapeHtml(walletName(t.walletId))}</div>${fileButton('t'+t.id)}
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="text-sm font-semibold tabular-nums ${t.type === 'income' ? 'text-primary' : 'text-slate-900'}">${t.type === 'income' ? '+' : '-'}${fmtPHPShort(t.amount)}</span>
@@ -1862,19 +1942,26 @@ function doPost(e) {
               </button>
               <div class="min-w-0 flex-1">
                 <div class="text-sm font-medium ${tk.completed ? 'line-through text-slate-400' : 'text-slate-900'} truncate">${escapeHtml(tk.title)}</div>
-                <div class="text-[11px] text-slate-400">Due ${fmtDate(tk.dueDate)}${tk.amount > 0 ? ' · ' + fmtPHPShort(tk.amount) : ''}</div>
+                <div class="text-[11px] text-slate-400">Due ${fmtDate(tk.dueDate)}${tk.amount > 0 ? ' · ' + fmtPHPShort(tk.amount) : ''}</div>${fileButton('b'+tk.id)}
+                ${!tk.completed&&tk.amount>0?`<select class="block w-full text-xs mt-1" aria-label="Pay from wallet" data-pay-from="${escapeHtml(tk.id)}">${walletChoices()}</select>`:''}
               </div>
               ${!tk.completed && tk.amount > 0 ? `<button type="button" data-pay-task="${escapeHtml(tk.id)}" class="text-[11px] font-semibold text-primary bg-primary-soft px-2.5 py-1 rounded-full shrink-0">Pay</button>` : ''}
               <button type="button" data-delete-task="${escapeHtml(tk.id)}" class="p-1 text-slate-300 hover:text-rose-500 shrink-0" aria-label="Delete task"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
             </div>
           `).join('');
         }
+        container.querySelectorAll('[data-pay-from]').forEach(el=>{
+          const task=state.tasks.find(t=>t.id===el.dataset.payFrom);
+          el.value=task.walletId||'';
+          el.onchange=()=>{task.walletId=el.value;saveState();renderAll()};
+        });
       }
 
       function renderWalletsAndStreams() {
+        const balances=walletBalances();
         const wallets = state.wallets || [];
         const streams = state.incomeStreams || [];
-        const totalWallets = wallets.reduce((sum, w) => sum + Number(w.balance || 0), 0);
+        const totalWallets = wallets.reduce((sum, w) => sum + balances.get(w.id)/100, 0);
         const totalEarned = streams.reduce((sum, st) => sum + Number(st.earned || 0), 0);
         const totalTarget = streams.reduce((sum, st) => sum + Number(st.target || 0), 0);
 
@@ -1891,9 +1978,9 @@ function doPost(e) {
         });
 
         if (isWallets) {
-          const cashSum = wallets.filter(w => w.kind === 'cash').reduce((s, w) => s + Number(w.balance || 0), 0);
+          const cashSum = wallets.filter(w => w.kind === 'cash').reduce((s, w) => s + balances.get(w.id)/100, 0);
           const bankSum = totalWallets - cashSum;
-          document.getElementById('money-summary-label').textContent = 'Starting wallets';
+          document.getElementById('money-summary-label').textContent = 'Current wallet balances';
           document.getElementById('money-summary-total').textContent = fmtPHP(totalWallets);
           document.getElementById('money-summary-sub').textContent = `On hand ${fmtPHPShort(cashSum)} · Banks & e-wallets ${fmtPHPShort(bankSum)}`;
         } else {
@@ -1919,11 +2006,11 @@ function doPost(e) {
                 </span>
                 <div class="min-w-0">
                   <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(w.name)}</div>
-                  <div class="text-[11px] text-slate-400">${labelMap[w.kind] || 'Wallet'}</div>
+                  <div class="text-[11px] text-slate-400">${labelMap[w.kind] || 'Wallet'} · Start ${fmtPHP(w.balance)}</div>${fileButton('w'+w.id)}
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <span class="text-sm font-bold text-slate-900 tabular-nums">${fmtPHPShort(w.balance)}</span>
+                <span class="text-sm font-bold text-slate-900 tabular-nums">${fmtPHPShort(balances.get(w.id)/100)}</span>
                 <button type="button" data-edit-wallet="${escapeHtml(w.id)}" class="p-1 text-slate-300 hover:text-slate-700" aria-label="Edit wallet"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
                 <button type="button" data-delete-wallet="${escapeHtml(w.id)}" class="p-1 text-slate-300 hover:text-rose-500" aria-label="Delete wallet"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
               </div>
@@ -1946,7 +2033,7 @@ function doPost(e) {
                 <div class="flex items-center justify-between gap-2">
                   <div class="min-w-0">
                     <div class="text-sm font-medium text-slate-900 truncate">${escapeHtml(st.name)}</div>
-                    <div class="text-[11px] text-slate-400">${kindLabel[st.kind] || 'Income'} · Target ${fmtPHPShort(st.target)}/mo</div>
+                    <div class="text-[11px] text-slate-400">${kindLabel[st.kind] || 'Income'} · Target ${fmtPHPShort(st.target)}/mo</div>${fileButton('s'+st.id)}
                   </div>
                   <div class="flex items-center gap-1 shrink-0">
                     <button type="button" data-log-stream="${escapeHtml(st.id)}" class="text-[11px] font-semibold text-primary bg-primary-soft px-2.5 py-1 rounded-full">+ Log</button>
@@ -1970,12 +2057,12 @@ function doPost(e) {
       }
 
       function getExportDataset(scope) {
-        const totals = getTotals();
+        const totals = getTotals(), balances=walletBalances();
         const wallets = state.wallets || [];
         const streams = state.incomeStreams || [];
-        const totalWallets = wallets.reduce((sum, w) => sum + Number(w.balance || 0), 0);
+        const totalWallets = wallets.reduce((sum, w) => sum + (balances.get(w.id)/100), 0);
         const totalEarned = streams.reduce((sum, st) => sum + Number(st.earned || 0), 0);
-        const cashSum = wallets.filter(w => w.kind === 'cash').reduce((s, w) => s + Number(w.balance || 0), 0);
+        const cashSum = wallets.filter(w => w.kind === 'cash').reduce((s, w) => s + (balances.get(w.id)/100), 0);
         const bankSum = totalWallets - cashSum;
 
         if (scope === 'transactions') {
@@ -1983,7 +2070,7 @@ function doPost(e) {
             headers: ['Date', 'Type', 'Category', 'Description', 'Amount (PHP)', 'Source'],
             rows: [...state.transactions]
               .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-              .map(t => [t.date || '', t.type === 'income' ? 'Income' : 'Expense', t.category || 'Other', t.description || '', Number(t.amount || 0).toFixed(2), t.source === 'ai' ? 'AI Parsed' : 'Manual'])
+              .map(t => [t.date || '', t.type === 'income' ? 'Income' : 'Expense', t.category || 'Other', t.description || '', Number(t.amount || 0).toFixed(2), [t.source === 'ai' ? 'AI Parsed' : 'Manual',walletName(t.walletId)].filter(Boolean).join(' · ')])
           };
         }
 
@@ -1991,7 +2078,7 @@ function doPost(e) {
           const headers = ['Section', 'Type', 'Name', 'Current / Earned (PHP)', 'Target (PHP)', 'Progress / Notes'];
           const rows = [];
           wallets.forEach(w => {
-            rows.push(['Banks & Cash', w.kind === 'cash' ? 'Cash on hand' : w.kind === 'ewallet' ? 'E-wallet' : 'Bank', w.name, Number(w.balance || 0).toFixed(2), '', 'Active wallet']);
+            rows.push(['Banks & Cash', w.kind === 'cash' ? 'Cash on hand' : w.kind === 'ewallet' ? 'E-wallet' : 'Bank', w.name, (balances.get(w.id)/100).toFixed(2), '', 'Active wallet']);
           });
           rows.push(['Banks & Cash', 'Total', 'All Cash & Banks', totalWallets.toFixed(2), '', `On hand: ${cashSum.toFixed(2)} | Banks/e-wallets: ${bankSum.toFixed(2)}`]);
           streams.forEach(st => {
@@ -2032,7 +2119,7 @@ function doPost(e) {
 
         // 3. Cash, Banks & E-wallets
         wallets.forEach(w => {
-          rows.push(['Banks & Cash', TODAY, w.kind === 'cash' ? 'Cash on hand' : w.kind === 'ewallet' ? 'E-wallet' : 'Bank', 'Wallet Balance', w.name, Number(w.balance || 0).toFixed(2), '', 'Current balance']);
+          rows.push(['Banks & Cash', TODAY, w.kind === 'cash' ? 'Cash on hand' : w.kind === 'ewallet' ? 'E-wallet' : 'Bank', 'Wallet Balance', w.name, (balances.get(w.id)/100).toFixed(2), '', 'Current balance']);
         });
 
         // 4. Work & Side Hustles
@@ -2043,7 +2130,7 @@ function doPost(e) {
 
         // 5. All Transactions / Activity
         [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(t => {
-          rows.push(['Activity', t.date || '', t.type === 'income' ? 'Income' : 'Expense', t.category || 'Other', t.description || '', Number(t.amount || 0).toFixed(2), '', t.source === 'ai' ? 'AI Parsed' : 'Manual']);
+          rows.push(['Activity', t.date || '', t.type === 'income' ? 'Income' : 'Expense', t.category || 'Other', t.description || '', Number(t.amount || 0).toFixed(2), '', [t.source === 'ai' ? 'AI Parsed' : 'Manual',walletName(t.walletId)].filter(Boolean).join(' · ')]);
         });
 
         // 6. All Tasks & Bills
@@ -2128,7 +2215,7 @@ function doPost(e) {
         if (field.type === 'number' && field.value && field.validity.valid) field.value = Number(field.value).toFixed(2);
       }
       document.addEventListener('focusout', e => formatField(e.target));
-      function openModal(id) { const m = document.getElementById(id); m.querySelectorAll('input').forEach(formatField); m.classList.remove('hidden'); m.classList.add('flex'); }
+      function openModal(id) { if(id==='budget-modal') byId('budget-files').value=''; const m = document.getElementById(id); m.querySelectorAll('input').forEach(formatField); m.classList.remove('hidden'); m.classList.add('flex'); }
       function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
 
       function openEntryModal({ kind = 'expense', item = null } = {}) {
@@ -2138,6 +2225,8 @@ function doPost(e) {
         document.getElementById('entry-desc').value = item ? (item.description || item.title || '') : '';
         document.getElementById('entry-amount').value = item ? (item.amount || '') : '';
         document.getElementById('entry-date').value = item ? (item.date || item.dueDate || TODAY) : TODAY;
+        byId('edit-wallet-link').innerHTML=walletChoices();
+        byId('edit-wallet-link').value=item?.walletId||'';
         if (item) populateCats(kind, item.category);
         openModal('entry-modal');
         setTimeout(() => document.getElementById('entry-amount').focus(), 50);
@@ -2253,10 +2342,14 @@ function doPost(e) {
         if (showCharts) renderCharts();
       });
 
-      document.getElementById('budget-form').addEventListener('submit', e => {
+      document.getElementById('budget-form').addEventListener('submit', async e => {
         e.preventDefault();
         const v = parseFloat(document.getElementById('budget-amount-input').value);
-        if (v > 0) { state.monthlyBudget = v; saveState(); closeModal('budget-modal'); renderAll(); showToast('Budget saved'); }
+        if(v>0 && byId('budget-files').files.length){
+          try{await storeFiles([...byId('budget-files').files].map(file=>({key:'budget',file})))}
+          catch(err){showToast(err.message,'error');return}
+        }
+        if (v > 0) { state.monthlyBudget = v; if(!saveState())return; closeModal('budget-modal'); renderAll(); showToast('Budget saved'); }
       });
 
       document.getElementById('entry-form').addEventListener('submit', e => {
@@ -2272,7 +2365,7 @@ function doPost(e) {
           state.tasks.unshift({ id: uid(), title: desc, amount, dueDate: date, category, priority: document.getElementById('entry-priority').value, completed: false });
         } else if (editId) {
           const i = state.transactions.findIndex(t => t.id === editId);
-          if (i > -1) state.transactions[i] = { ...state.transactions[i], type: kind, description: desc, amount, date, category };
+          if (i > -1) state.transactions[i] = { ...state.transactions[i], walletId:byId("edit-wallet-link").value, type: kind, description: desc, amount, date, category };
         } else {
           state.transactions.unshift({ id: uid(), type: kind, description: desc, amount, date, category, source: 'manual' });
           if (kind === 'income' && Array.isArray(state.incomeStreams)) {
@@ -2309,10 +2402,11 @@ function doPost(e) {
         else promptBox.focus();
       }
       byId('open-quick-add-btn').onclick=()=>openAdd();
-      byId('cancel-add').onclick=()=>sheet.close();
+      byId('cancel-add').onclick=()=>{if(!byId('confirm-add').disabled)sheet.close()};
       sheet.onclose=()=>{resetDraft();promptBox.value=''};
       byId('rewrite').onclick=()=>{resetDraft();promptBox.focus()};
       byId('manual-grid').innerHTML=Object.entries(kinds).map(([k,v])=>`<button data-manual="${k}">${v}</button>`).join('');
+      sheet.addEventListener('cancel',e=>{if(byId('confirm-add').disabled)e.preventDefault()});
       byId('manual-grid').onclick=e=>{
         const kind=e.target.dataset.manual;
         if(kind) review([{kind}],true);
@@ -2333,7 +2427,10 @@ function doPost(e) {
             <div class="pair"><label><span class="amount-label"></span><input name="amount" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></label>
             <label><span class="date-label"></span><input name="date" type="date"></label></div>
             <div class="pair"><label><span class="category-label"></span><select name="category"></select></label>
-            <label>Priority<select name="priority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div>`;
+            <label>Priority<select name="priority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div>
+            <label>Wallet (optional)<select name="walletId">${walletChoices()}</select></label>
+            <label>Attachments (optional)<input name="receipts" type="file" multiple accept="image/*,.heic,.heif,application/pdf"></label>
+            <small>Images or PDFs up to 20 MB each. Saved locally. Optional Drive backup in Settings.</small>`;
           drafts.append(box);
           const {kind,description,amount,date,category,priority}=box.elements;
           kind.value=item.kind;
@@ -2348,6 +2445,7 @@ function doPost(e) {
             amount.required=!task;amount.min=wallet||stream||task?'0':'0.01';
             date.disabled=date.parentElement.hidden=wallet||stream;date.required=!date.disabled;
             box.querySelector('.date-label').textContent=task?'Due date':'Date';
+            box.elements.walletId.parentElement.hidden=wallet||stream;
             priority.parentElement.hidden=!task;
             category.parentElement.parentElement.hidden=wallet;
             box.querySelector('.category-label').textContent=stream?'Source type':'Category';
@@ -2371,27 +2469,35 @@ function doPost(e) {
         hint.textContent='Preparing your draft…';
         timer=setTimeout(()=>review(parseNaturalInput(promptBox.value)),350);
       };
-      byId('confirm-add').onclick=()=>{
-        if(!sheet.open||!drafts.children.length)return;
+      byId('confirm-add').onclick=async()=>{
+        if(byId('confirm-add').disabled||!sheet.open||!drafts.children.length)return;
         const batch=[];
         for(const box of drafts.children){
           for(const field of box.elements) if(!field.reportValidity()) return;
           const f=box.elements;
-          batch.push({kind:f.kind.value,description:f.description.value.trim(),amount:Number(f.amount.value),category:f.category.value,date:f.date.value,priority:f.priority.value});
+          batch.push({id:uid(),files:[...f.receipts.files],walletId:f.walletId.value,kind:f.kind.value,description:f.description.value.trim(),amount:Number(f.amount.value),category:f.category.value,date:f.date.value,priority:f.priority.value});
         }
-        for(const {kind,description,amount,category,date,priority} of batch){
-          const id=uid();
-          if(kind==='task') state.tasks.unshift({id,title:description,amount,category,dueDate:date,priority,completed:false});
+        const uploads=batch.flatMap(it=>it.files.map(file=>({file,key:({task:'b',stream:'s',expense:'t',income:'t'}[it.kind]||'w')+it.id})));
+        if(uploads.length){
+          const btn=byId('confirm-add');
+          btn.disabled=true;sheet.style.pointerEvents="none";
+          try{await storeFiles(uploads)}
+          catch(err){hint.textContent=err.message;hint.scrollIntoView();return}
+          finally{btn.disabled=false;sheet.inert=false}
+        }
+        for(const {id,walletId,kind,description,amount,category,date,priority} of batch){
+          if(kind==='task') state.tasks.unshift({id,walletId,title:description,amount,category,dueDate:date,priority,completed:false});
           else if(kind==='stream') (state.incomeStreams??=[]).push({id,name:description,kind:category,target:amount,earned:0});
           else if(['bank','cash','ewallet'].includes(kind)) (state.wallets??=[]).push({id,name:description,kind,balance:amount});
           else {
-            state.transactions.unshift({id,type:kind,description,amount,category,date,source:promptBox.readOnly?'manual':'ai'});
+            state.transactions.unshift({id,walletId,type:kind,description,amount,category,date,source:promptBox.readOnly?'manual':'ai'});
             const match=kind==='income' && state.incomeStreams?.find(st=>st.name.toLowerCase()===description.toLowerCase());
             if(match)match.earned=(cents(match.earned)+cents(amount))/100;
           }
+          if(batch.length>1)changes();
         }
         sheet.close();
-        saveState();renderAll();showToast(`Saved ${batch.length} ${batch.length===1?'entry':'entries'}`);
+        const saved=saveState();renderAll();if(saved)showToast(uploads.length?'Saved with attachments on this device':`Saved ${batch.length} ${batch.length===1?'entry':'entries'}`);
       };
 
       // Delegated clicks
@@ -2418,7 +2524,7 @@ function doPost(e) {
           const tk = state.tasks.find(t => t.id === payTk.dataset.payTask);
           if (tk && !tk.completed) {
             tk.completed = true;
-            state.transactions.unshift({ id: uid(), type: 'expense', description: tk.title, amount: tk.amount, category: tk.category || 'Bills & Utilities', date: TODAY, source: 'ai' });
+            state.transactions.unshift({ id: uid(), walletId:tk.walletId||'', type: 'expense', description: tk.title, amount: tk.amount, category: tk.category || 'Bills & Utilities', date: TODAY, source: 'ai' });
             saveState('Paid'); renderAll(); showToast(`Paid ${fmtPHPShort(tk.amount)}`);
           }
           return;
@@ -2438,6 +2544,9 @@ function doPost(e) {
         }
         const delW = e.target.closest('[data-delete-wallet]');
         if (delW) {
+          if([...state.transactions,...state.tasks].some(t=>t.walletId===delW.dataset.deleteWallet)){
+            showToast('Move linked entries to another wallet first.','error');return;
+          }
           state.wallets = (state.wallets || []).filter(x => x.id !== delW.dataset.deleteWallet);
           saveState(); renderAll(); showToast('Wallet removed'); return;
         }
@@ -2505,7 +2614,7 @@ function doPost(e) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = `jk-budget-tracker-${TODAY}.csv`;
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        localNote('Data','Exported','CSV · '+exportScope); showToast('CSV downloaded');
+        showToast('CSV downloaded');
       });
       document.getElementById('export-copy-tsv-btn').addEventListener('click', () => {
         const { headers, rows } = getExportDataset(exportScope);
@@ -2519,7 +2628,7 @@ function doPost(e) {
         copyText(CLOUD_APPS_SCRIPT, 'Apps Script copied!');
       });
       document.getElementById('sync-url-input').addEventListener('change', e => {
-        state.syncUrl = e.target.value.trim(); localNote('Settings','Changed connection','Google Sheets');
+        state.syncUrl = e.target.value.trim(); 
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         if (state.syncUrl.startsWith('https://script.google.com/')) {
           setSyncStatus('Connected', 'ok');
@@ -2579,37 +2688,347 @@ function doPost(e) {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = `jk-budget-tracker-${historyMode?'activity':'all'}-${TODAY}.csv`;
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        localNote('Data','Exported',historyMode?'Activity CSV':'All data CSV');showToast('CSV downloaded!');
+        showToast('CSV downloaded!');
       });
 
-      document.getElementById('backup-json-btn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a'); a.href = url; a.download = `jk-budget-backup-${TODAY}.json`;
-        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-        localNote('Data','Downloaded','JSON backup'); showToast('Backup downloaded');
+      // Attachments live in IndexedDB. Only a user-requested JSON backup contains the bytes.
+      const vault=byId('file-sheet');
+      let fileList=[], fileKey='',fileReady=false;
+      const dbReady=new Promise((resolve,reject)=>{
+        const request=indexedDB.open('jk-receipts-v1',1);
+        request.onupgradeneeded=()=>request.result.createObjectStore('files',{keyPath:'id'});
+        request.onsuccess=()=>resolve(request.result);
+        request.onerror=()=>reject(request.error);
       });
-      document.getElementById('restore-json-input').addEventListener('change', e => {
-        const f = e.target.files?.[0]; if (!f) return;
-        const r = new FileReader();
-        r.onload = ev => {
-          try {
-            const imp = JSON.parse(ev.target.result);
-            if (!Array.isArray(imp.transactions) || !Array.isArray(imp.tasks)) throw new Error();
-            state = imp; startLog(); note('Data','Restored','JSON backup'); saveState(); applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F'); renderAll(); showToast('Restored');
-          } catch { showToast('Invalid backup', 'error'); }
-        };
-        r.readAsText(f); e.target.value = '';
+      async function fileDB(write){
+        const db=await dbReady;
+        return new Promise((resolve,reject)=>{
+          const tx=db.transaction('files',write?'readwrite':'readonly');
+          const table=tx.objectStore('files');
+          tx.onabort=()=>reject(new Error('Could not save files. Check device storage.'));
+          try{
+            if(write) write(table);
+            const read=table.getAll();
+            tx.oncomplete=()=>{fileList=read.result;fileReady=true;resolve(fileList)};
+          }catch(err){tx.abort();reject(err)}
+        });
+      }
+      function fileButton(key){
+        const count=fileList.filter(f=>f.key===key).length;
+        return `<button type="button" class="file-link" data-files="${escapeHtml(key)}">${count?'Files ('+count+')':'+ Attach'}</button>`;
+      }
+      function refreshFiles(){
+        document.querySelectorAll('[data-files]').forEach(el=>{
+          const n=fileList.filter(f=>f.key===el.dataset.files).length;
+          el.textContent=n?'Files ('+n+')':'+ Attach';
+        });
+        driveStatus();
+        byId('file-status').textContent=fileReady?fileList.length+' attachments · Tap to preview':'Attachment storage unavailable';
+      }
+      const DRIVE_CODE="// Use in a NEW standalone Apps Script project. Run setupDrive once as the owner.\nfunction setupDrive() {\n  const props = PropertiesService.getScriptProperties();\n  if (!props.getProperty('folder')) {\n    const folder = DriveApp.createFolder('jk Budget Attachments');\n    props.setProperty('folder', folder.getId());\n  }\n  if (!props.getProperty('uploadKey')) props.setProperty('uploadKey', Utilities.getUuid() + Utilities.getUuid());\n}\n\nfunction reply_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction storage_(folder) {\n  return {ok:true,version:2,folder:folder.getId(),used:DriveApp.getStorageUsed(),limit:DriveApp.getStorageLimit()};\n}\n\nfunction doPost(e) {\n  try {\n    const p = JSON.parse(e.postData.contents);\n    const props = PropertiesService.getScriptProperties();\n    const key = props.getProperty('uploadKey');\n    if (!key || p.key !== key) return reply_({ok:false});\n    const folder = DriveApp.getFolderById(props.getProperty('folder'));\n    if (folder.isTrashed() || folder.getSharingAccess() !== DriveApp.Access.PRIVATE) return reply_({ok:false});\n    if (p.action === 'check') return reply_(storage_(folder));\n    if (p.action === 'read') {\n      if (!/^[a-zA-Z0-9_-]{8,100}$/.test(p.id) || !/^[a-zA-Z0-9_-]{8,200}$/.test(p.file)) return reply_({ok:false});\n      const file = DriveApp.getFileById(p.file);\n      const parents = file.getParents();\n      if (!parents.hasNext() || parents.next().getId() !== folder.getId() || file.isTrashed() ||\n          !file.getName().startsWith(p.id + ' - ') || file.getSize()>20971520 ||\n          !/^(image\\/(png|jpeg|webp|gif|heic|heif|bmp|avif)|application\\/pdf)$/.test(file.getMimeType())) return reply_({ok:false});\n      return reply_({ok:true,folder:folder.getId(),file:file.getId(),mime:file.getMimeType(),bytes:Utilities.base64Encode(file.getBlob().getBytes())});\n    }\n    if (p.action !== 'attach' || typeof p.id !== 'string' || !/^[A-Za-z0-9_-]{8,100}$/.test(p.id) ||\n        typeof p.data !== 'string' || p.data.length > 27962200) return reply_({ok:false});\n    const header = p.data.slice(0, p.data.indexOf(','));\n    if (!/^data:(image\\/(png|jpeg|webp|gif|heic|heif|bmp|avif)|application\\/pdf);base64$/.test(header)) return reply_({ok:false});\n    const bytes = Utilities.base64Decode(p.data.slice(header.length + 1));\n    if (!bytes.length || bytes.length > 20971520) return reply_({ok:false});\n    const mime = header.split(';')[0].slice(5);\n    const label = String(p.name || 'file').replace(/[^a-zA-Z0-9 _.-]/g,'_').slice(0,100);\n    const name = p.id + ' - ' + label;\n    const lock = LockService.getScriptLock();\n    lock.waitLock(15000);\n    try {\n      const existing = folder.getFilesByName(name);\n      const quota = storage_(folder);\n      if (!existing.hasNext() && quota.limit > 0 && quota.used + bytes.length > quota.limit)\n        return reply_({ok:false,reason:'full'});\n      const file = existing.hasNext() ? existing.next() : folder.createFile(Utilities.newBlob(bytes,mime,name));\n      if (file.getSize() !== bytes.length) return reply_({ok:false});\n      const response=storage_(folder);\n      response.id=p.id;\n      response.file=file.getId();\n      response.size=file.getSize();\n      return reply_(response);\n    } finally { lock.releaseLock(); }\n  } catch(err) { return reply_({ok:false}); }\n}\n";
+      const drivePrefs='jk.drive.v1';
+      let drive=null, busy=false, driveError='';
+      const validId=id=>typeof id==='string'&&/^[a-zA-Z0-9_-]{8,200}$/.test(id);
+      const validUrl=url=>/^https:\/\/script\.google\.com\/macros\/s\/[a-zA-Z0-9_-]+\/exec$/.test(url);
+      try{const value=JSON.parse(localStorage.getItem(drivePrefs));if(value&&validUrl(value.url)&&validId(value.folder)&&validId(value.key))drive=value}catch{}
+      function sizeLabel(n){
+        const i=n>=1073741824?3:n>=1048576?2:n>=1024?1:0;
+        return Number((n/1024**i).toFixed(2))+' '+['B','KB','MB','GB'][i];
+      }
+      function displayStorage(r){
+        const meter=byId('drive-meter');
+        meter.hidden=!(r.limit>0);
+        if(!meter.hidden){meter.max=r.limit;meter.value=r.used}
+        byId('drive-quota').textContent=r.limit>0?sizeLabel(Math.max(0,r.limit-r.used))+' free of '+sizeLabel(r.limit)+' · Google storage':'Storage limit unavailable. Check your Google account.';
+      }
+      function driveSaved(f){return drive&&f.folder===drive.folder&&validId(f.driveId)}
+      function driveStatus(){
+        const n=fileList.filter(driveSaved).length;
+        byId('drive-setup').hidden=!!drive;
+        byId('drive-tools').hidden=!drive;
+        byId('drive-folder').href=drive?'https://drive.google.com/drive/folders/'+drive.folder:'#';
+        byId('drive-state').textContent=driveError||(drive?(busy?'Uploading… ': 'Connected · ')+n+' of '+fileList.length+' files backed up':'Off · Files stay on this device');
+        byId('drive-retry').disabled=busy||!fileReady;
+        if(vault.open){
+          vault.querySelectorAll('[data-copy]').forEach(el=>{
+            const f=fileList.find(x=>x.id===el.dataset.copy);
+            if(f)el.textContent=locationLabel(f);
+          });
+        }
+      }
+      async function driveRequest(config,body){
+        const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),90000);
+        try{
+          const res=await fetch(config.url,{method:'POST',credentials:'omit',signal:ctrl.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:config.key})});
+          const data=await res.json();
+          if(data.reason==='full')throw Error('full');
+          if(!res.ok||data.ok!==true||!validId(data.folder))throw Error();
+          if(body.action!=='read'){
+            if(data.version!==2)throw Error('upgrade');
+            displayStorage(data);
+          }
+          return data;
+        }finally{clearTimeout(timer)}
+      }
+      const queue=new Set();
+      async function uploadCopies(files){
+        if(!drive || !navigator.onLine){driveStatus();return}
+        for(const f of files) if(f.blob && !driveSaved(f)) queue.add(f.id);
+        if(busy||!queue.size)return;
+        busy=true;driveError='';driveStatus();
+        let failed=false;
+        try{
+          while(queue.size&&drive){
+            const config=drive,id=queue.values().next().value;queue.delete(id);
+            const f=fileList.find(x=>x.id===id);
+            if(!f||driveSaved(f))continue;
+            try{
+              const data=await asData(f.blob);
+              if(config!==drive)break;
+              const result=await driveRequest(config,{action:'attach',id,name:f.name,data});
+              if(config!==drive)break;
+              if(result.size!==f.blob.size||result.folder!==drive.folder||result.id!==id||!validId(result.file))throw Error();
+              await fileDB(store=>{
+                const req=store.get(id);
+                req.onsuccess=()=>{if(req.result?.blob){
+                    const {blob,...meta}=req.result;
+                    store.put({...meta,size:blob.size,mime:blob.type,folder:result.folder,driveId:result.file});
+                  }};
+              });
+              await fileDB();
+              driveStatus();
+            }catch(error){failed=true;
+              if(error.message==='full')driveError='Drive is full. Pending files stay on this device. Free space and retry.';
+              if(error.message==='upgrade')driveError='Update the Drive script and redeploy before retrying.';
+            }
+          }
+        }finally{
+          busy=false;
+          if(failed&&drive&&!driveError)driveError='Some files are local only. Check your connection and retry.';
+          driveStatus();
+          if(vault.open && drive)byId("file-message").textContent=failed?"Drive backup incomplete. Retry in Settings.":"Drive backup complete.";
+          if(drive)showToast(failed?'Drive upload incomplete. Retry in Settings.':'Saved to Google Drive');
+        }
+      }
+      byId('drive-code').onclick=()=>copyText(DRIVE_CODE,'Drive script copied');
+      byId('drive-connect').onclick=async()=>{
+        const url=byId('drive-url').value.trim(),key=byId('drive-key').value.trim();
+        if(!validUrl(url)||!validId(key)||url===state.syncUrl){driveError='Use the separate Drive web app URL and uploadKey.';driveStatus();return}
+        byId('drive-connect').disabled=true;
+        byId('drive-state').textContent='Checking your folder…';
+        try{
+          const {folder}=await driveRequest({url,key},{action:'check'});
+          const config={url,key,folder};
+          localStorage.setItem(drivePrefs,JSON.stringify(config));
+          drive=config;driveError='';byId('drive-key').value='';byId('drive-url').value='';
+          await fileDB();uploadCopies(fileList);
+        }catch{driveError='Could not connect. Check the deployment, authorization and key.'}
+        finally{byId('drive-connect').disabled=false;driveStatus()}
+      };
+      async function checkDrive(){
+        if(!drive)return;
+        try{
+          const r=await driveRequest(drive,{action:'check'});
+          if(r.folder!==drive?.folder)throw Error();
+          driveError='';driveStatus();uploadCopies(fileList);
+        }catch{driveError='Drive unavailable. Check the connection, key and latest script deployment.';driveStatus()}
+      }
+      byId('drive-retry').onclick=checkDrive;
+      byId('drive-off').onclick=()=>{
+        drive=null;queue.clear();localStorage.removeItem(drivePrefs);driveError='';driveStatus();
+      };
+      driveStatus();
+      window.addEventListener('online',checkDrive);
+
+      fileDB().then(()=>{refreshFiles();checkDrive()}).catch(refreshFiles);
+      const allowed=/^(image\/(png|jpeg|gif|webp|heic|heif|avif|bmp)|application\/pdf)$/i;
+      function locationLabel(f){return f.blob?'On device':driveSaved(f)?'Google Drive':'Reconnect Drive'}
+      function checked(file){
+        if(!allowed.test(file.type)&&file.name){
+          const ext=file.name.split('.').pop().toLowerCase();
+          const mime=({heic:'image/heic',heif:'image/heif',jpeg:'image/jpeg',jpg:'image/jpeg',png:'image/png',pdf:'application/pdf'})[ext];
+          if(mime)file=file.slice(0,file.size,mime);
+        }
+        if(!allowed.test(file.type)||!file.size||file.size>20971520) throw new Error('Choose a photo or PDF up to 20 MB per file.');
+        return file;
+      }
+      async function storeFiles(uploads){
+        const batch=uploads.map(({file,key})=>({id:uid(),key,name:file.name,blob:checked(file)}));
+        await fileDB(store=>batch.forEach(f=>store.add(f)));
+        refreshFiles();uploadCopies(batch);
+      }
+      const viewer=byId('attachment-viewer'),stage=byId('preview-stage');
+      let objectUrls=[],viewToken=0,decoder;
+      function forgetPreview(){
+        viewToken++;
+        stage.replaceChildren();
+        byId('save-original').removeAttribute('href');
+        objectUrls.forEach(url=>URL.revokeObjectURL(url));
+        objectUrls=[];
+      }
+      viewer.onclose=forgetPreview;
+      byId('viewer-done').onclick=()=>viewer.close();
+      function objectUrl(blob){const url=URL.createObjectURL(blob);objectUrls.push(url);return url}
+      function loadDecoder(){
+        if(window.HeicTo)return Promise.resolve(window.HeicTo);
+        if(!decoder)decoder=new Promise((resolve,reject)=>{
+          const script=document.createElement('script');
+          script.src='https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js';
+          script.integrity='sha384-f0j56i/85T2+bZ9Y5sSaw7lvxHImEr3LuncAm2tNkfvJdhfcNBPj7ES//QWvXCYC';
+          script.crossOrigin='anonymous';
+          script.onload=()=>resolve(window.HeicTo);
+          script.onerror=()=>{decoder=null;reject(Error())};
+          document.head.append(script);
+        });
+        return decoder;
+      }
+      function fromData(raw,type){
+        if(!allowed.test(type)||typeof raw!=='string')throw Error();
+        const bytes=atob(raw),arr=new Uint8Array(bytes.length);
+        for(let n=0;n<arr.length;n++)arr[n]=bytes.charCodeAt(n);
+        return new Blob([arr],{type});
+      }
+      async function previewFile(f){
+        forgetPreview();
+        const token=viewToken,save=byId('save-original');
+        byId('preview-name').textContent=f.name;
+        byId('preview-info').textContent=(f.blob?'Device':'Google Drive')+' · '+sizeLabel(f.blob?.size||f.size);
+        save.hidden=true;stage.textContent='Opening…';viewer.showModal();
+        try{
+          let blob=f.blob;
+          if(!blob){
+            if(!driveSaved(f)){stage.textContent='Reconnect the original Google Drive in Settings to open this file.';return}
+            const result=await driveRequest(drive,{action:'read',file:f.driveId,id:f.id});
+            if(result.file!==f.driveId||result.folder!==f.folder)throw Error();
+            blob=fromData(result.bytes,result.mime);
+            if(blob.size!==f.size)throw Error();
+          }
+          if(token!==viewToken)return;
+          const src=objectUrl(blob);
+          save.href=src;save.download=f.name;save.hidden=false;
+          if(blob.type==='application/pdf'){
+            const frame=document.createElement('object');
+            frame.type=blob.type;frame.data=src;frame.setAttribute('aria-label',f.name);
+            frame.textContent='This browser needs the Download button to open PDFs.';
+            stage.replaceChildren(frame);
+          }else{
+            const img=new Image();img.alt=f.name;img.src=src;
+            try{await img.decode()}catch{
+              if(!/hei[cf]/i.test(blob.type+f.name))throw Error();
+              if(token!==viewToken)return;
+              stage.textContent='Preparing iPhone photo…';
+              const convert=await loadDecoder();
+              const jpeg=await convert({blob,type:'image/jpeg',quality:.87});
+              if(token!==viewToken)return;
+              img.src=objectUrl(jpeg);await img.decode();
+            }
+            if(token!==viewToken)return;
+            img.onclick=()=>img.classList.toggle('zoomed');
+            stage.replaceChildren(img);
+          }
+        }catch{
+          if(token===viewToken)stage.textContent=save.hidden?'File unavailable. Check your internet connection and Drive folder.':'Preview unavailable. Download the original to open it.';
+        }
+      }
+
+      function showFiles(key){
+        fileKey=key;
+        byId('file-title').textContent=records().get(key)?.name || (key?'Record attachments':'All attachments');
+        byId('file-upload').hidden=!key;
+        byId('file-message').textContent='';
+        const rows=fileList.filter(f=>!key||f.key===key);
+        byId('saved-files').innerHTML=rows.map(f=>`<div class="flex gap-3 items-center border-b py-3">
+          <button class="text-primary flex-1 text-left" data-open-file="${escapeHtml(f.id)}">${escapeHtml(f.name)}<small class="block text-slate-500">Preview · ${sizeLabel(f.blob?.size||f.size)}</small><small class="block" data-copy="${escapeHtml(f.id)}">${locationLabel(f)}</small></button>
+          <button class="text-rose-600" data-remove-file="${escapeHtml(f.id)}">Remove</button></div>`).join('')||'No attachments saved here.';
+        if(!vault.open)vault.showModal();
+      }
+      document.addEventListener('click',async e=>{
+        const el=e.target.closest('[data-files]');
+        if(el){
+          try{await fileDB();showFiles(el.dataset.files)}
+          catch{showToast('Device storage unavailable','error')}
+        }
       });
+      byId('close-files').onclick=()=>vault.close();
+      byId('file-status').onclick=async()=>{try{await fileDB();showFiles('')}catch{showToast('Storage unavailable','error')}};
+      byId('saved-files').onclick=async e=>{
+        const btn=e.target.closest('button');
+        if(!btn)return;
+        const f=fileList.find(x=>x.id===(btn.dataset.openFile||btn.dataset.removeFile));
+        if(!f)return;
+        if(btn.dataset.openFile){
+          previewFile(f);
+        }else if(confirm(f.blob?'Delete this local file?':'Remove this link? The file will stay in Google Drive.')){
+          try{await fileDB(store=>store.delete(f.id));refreshFiles();showFiles(fileKey)}
+          catch{byId('file-message').textContent='Removal failed.'}
+        }
+      };
+      byId('choose-files').onchange=async e=>{
+        const input=e.target, key=fileKey;
+        input.disabled=true;
+        try{
+          await storeFiles([...input.files].map(file=>({key,file})));
+          if(vault.open && fileKey===key){showFiles(key);byId('file-message').textContent='Saved locally.'}
+        }catch(err){byId('file-message').textContent=err.message}
+        finally{input.value='';input.disabled=false}
+      };
+      function asData(blob){
+        return new Promise((resolve,reject)=>{
+          const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);
+        });
+      }
+      byId('backup-json-btn').onclick=async()=>{
+        const btn=byId('backup-json-btn');btn.disabled=true;
+        try{
+          const files=await fileDB();
+          const backup=JSON.parse(JSON.stringify(state));
+          backup.attachments=[];
+          for(const {blob,...meta} of files)backup.attachments.push(blob?{...meta,data:await asData(blob)}:meta);
+          const a=document.createElement('a');
+          a.href=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:'application/json'}));
+          a.download='jk-budget-'+TODAY+'-'+files.length+'-files.json';
+          document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+          byId('backup-status').textContent='Backup prepared with '+files.length+' files. Verify the download in Files.';
+        }catch{byId('backup-status').textContent='Backup failed. Check storage and retry.'}
+        finally{btn.disabled=false}
+      };
+      byId('restore-json-input').onchange=async e=>{
+        const file=e.target.files[0];e.target.value='';if(!file)return;
+        try{
+          const imp=JSON.parse(await file.text());
+          if(!Array.isArray(imp.transactions)||!Array.isArray(imp.tasks))throw Error();
+          for(const key of ['tasks','transactions','wallets','incomeStreams','history']){
+            if(imp[key]!==undefined&&(!Array.isArray(imp[key])||imp[key].some(x=>!x||typeof x!=='object')))throw Error();
+          }
+          const incoming=imp.attachments;
+          delete imp.attachments;
+          const files=(incoming||[]).map(({id,name,key,data,driveId,folder,size,mime})=>{
+            if(!data&&validId(id)&&validId(folder)&&validId(driveId)&&allowed.test(mime)&&Number.isSafeInteger(size)&&typeof name==='string'&&typeof key==='string')return {id,name,key,driveId,folder,size,mime};
+            if(![id,name,key,data].every(x=>typeof x==='string'&&x))throw Error();
+            const [prefix,raw]=data.split(',');
+            const type=prefix.match(/^data:([^;]+);base64$/)?.[1];
+            if(!allowed.test(type))throw Error();
+            return {id,name,key,blob:checked(fromData(raw,type))};
+          });
+          if(!confirm('Replace current records and history? '+(drive&&incoming?'Restored files will back up to Drive. ':'')+(incoming?'This will replace local attachments with '+files.length+' files from the backup.':'This older backup leaves device attachments in place.')))return;
+          const before=localStorage.getItem(STORAGE_KEY);
+          localStorage.setItem(STORAGE_KEY,JSON.stringify(imp));
+          try{if(incoming)await fileDB(store=>{store.clear();files.forEach(f=>store.add(f))})}
+          catch(err){if(before!==null)localStorage.setItem(STORAGE_KEY,before);else localStorage.removeItem(STORAGE_KEY);throw err}
+          state=imp;startLog();saveState();applyTheme(state.themeColor||'#1E5641',state.accentColor||'#E07A3F');renderAll();refreshFiles();uploadCopies(fileList);
+          byId('backup-status').textContent='Restored. '+fileList.length+' attachment records.';
+        }catch{byId('backup-status').textContent='Restore failed. Check the backup and available storage.'}
+      };
       document.getElementById('load-sample-btn').addEventListener('click', () => {
         const keepColor = state.themeColor;
         if (!confirm('Replace your entries and activity history with sample data?')) return;
-        state = getSampleState(); startLog(); note('Data','Loaded','Sample data'); state.themeColor = keepColor || '#059669';
+        state = getSampleState(); startLog(); state.themeColor = keepColor || '#059669';
         saveState(); renderAll(); showToast('Sample loaded');
       });
-      document.getElementById('reset-data-btn').addEventListener('click', () => {
-        if (!confirm('Clear all entries and activity history?')) return;
-        state.transactions = []; state.tasks = []; state.wallets = []; state.incomeStreams = []; state.history=[]; previous=records(); note("Data","Cleared","All entries and history"); saveState(); renderAll(); showToast('Cleared all entries');
+      document.getElementById('reset-data-btn').addEventListener('click', async () => {
+        if (!confirm('Clear all entries, attachment files and activity history?')) return;
+        try{await fileDB(store=>store.clear());refreshFiles()}catch{showToast('Could not clear attachments','error');return}
+        state.transactions = []; state.tasks = []; state.wallets = []; state.incomeStreams = []; state.history=[]; previous=records();  saveState(); renderAll(); showToast('Cleared all entries');
       });
 
       document.addEventListener('keydown', e => {
