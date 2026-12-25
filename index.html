@@ -347,13 +347,11 @@ html.pending body {visibility:hidden}
           </div>
           <div id="kpi-remaining" class="text-[34px] leading-tight font-bold tracking-tight tabular-nums mt-2">₱0.00</div>
 
-          <div id="debt-summary" class="text-xs rounded-xl bg-white/10 p-3 space-y-2 mt-3" hidden>
-<div class="flex justify-between"><span>Before card debt</span><b id="before-debt"></b></div>
-<button id="card-alert" class="flex justify-between w-full text-left"><span>Credit card utang ›</span><b id="debt-total" style="color:#ffdfb8"></b></button>
-<div id="debt-reminder" class="text-[11px]"></div></div>
-<button id="add-utang" type="button" class="text-xs py-2 font-semibold">+ Add credit card debt</button><details id="balance-details" class="text-xs mt-1">
+          <details id="balance-details" class="text-xs mt-1">
             <summary>View balance breakdown</summary>
             <div id="balance-lines"></div>
+            <div id="debt-reminder" class="text-xs mt-2" hidden></div>
+            <button id="card-alert" class="text-xs font-semibold py-2" hidden>View credit cards ›</button>
           </details>
           <div class="mt-5 text-xs flex justify-between"><span id="hero-period-label"></span><span>Left <strong id="period-left"></strong></span></div>
           <div class="mt-2 w-full h-1.5 rounded-full bg-white/25 overflow-hidden">
@@ -1156,10 +1154,7 @@ html.pending body {visibility:hidden}
         const owing=cards().reduce((a,c)=>a+debt(c),0);
         const available = starting + net-opening;
 
-        byId('before-debt').textContent=fmtPHP((available+owing)/100);
-        byId('debt-total').textContent=(owing>0?'− ':owing<0?'+ ':'')+fmtPHP(Math.abs(owing)/100);
-        byId('debt-summary').hidden=!cards().length;
-        byId('add-utang').hidden=!!cards().length;
+        byId('card-alert').hidden=!cards().length;
         const row = (label, value, signed=false, bold=false) =>
           `<div class="${bold ? 'subtotal' : ''}"><span>${escapeHtml(label)}</span><b>${value < 0 ? '−' : signed && value ? '+' : ''}${fmtPHP(Math.abs(value)/100)}</b></div>`;
         document.getElementById('balance-lines').innerHTML =
@@ -2731,7 +2726,7 @@ function doPost(e) {
         byId('debt-reminder').hidden=!urgent.length;
         box.innerHTML=list.map(c=>brief('c'+c.id,c.name,(debt(c)<0?'Credit balance':dueInfo(c).status)+(c.due?' · '+fmtDate(c.due):''),fmtPHP(Math.abs(debt(c))/100))).join('')+'<button class="w-full py-3 font-bold text-primary text-sm bg-white border rounded-xl" data-cc="card">+ Add credit card</button><p class="text-xs text-slate-500">Use a nickname only. Update the minimum and dates each statement. Payments are records only. Pay your bank separately.</p>';
       }
-      byId('add-utang').onclick=()=>openAdd({kind:'card'});
+
       byId('card-alert').onclick=()=>{activeMoneyTab='cards';switchTab('wallets');renderWalletsAndStreams()};
       byId('cards-panel').onclick=e=>{
         const {cc,cid,dropcard,droppay}=e.target.dataset;
