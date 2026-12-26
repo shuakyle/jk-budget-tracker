@@ -39,7 +39,7 @@ An AI draft can suggest why a change might help. Only owner-confirmed decisions 
 <!-- jk:auto:start -->
 ## Financial logic references
 
-Generated from main through [b39c969](https://github.com/shuakyle/jk-budget-tracker/commit/b39c9698f5f4bb68f6a83e5b9a58b5bb734ae6b9). [Workflow](.github/workflows/docs.yml)
+Generated from main through [e2947dd](https://github.com/shuakyle/jk-budget-tracker/commit/e2947dd511f75e38b619c8fcba9d5848d2879098). [Workflow](.github/workflows/docs.yml)
 
 Each link tracks the source section up to the next peer function. Review the diff before inferring a change in policy.
 
@@ -49,4 +49,6 @@ Each link tracks the source section up to the next peer function. Review the dif
 - `getPeriodStats` section last edited in [8945f9f](https://github.com/shuakyle/jk-budget-tracker/commit/8945f9f328e50dedc4c4dd3d90890cbd2f184df9)
 - `interestData` section last edited in [1c97bcd](https://github.com/shuakyle/jk-budget-tracker/commit/1c97bcd31aff3d96478d23c22a4c857c664d9cfb)
 - `goal` section last edited in [b701e08](https://github.com/shuakyle/jk-budget-tracker/commit/b701e0896057a7cf3be7b3b3fd3a5eb887c8c1a9)
+
+> **AI draft · Possible rationale, unconfirmed** — This may reduce errors in the AI guide drafts by ensuring they are complete and accurate.
 <!-- jk:auto:end -->
