@@ -1,0 +1,33 @@
+# Project context
+
+[Feature inventory](README.md) · [Maintenance](MAINTENANCE.md) · [Next steps](ROADMAP.md)
+
+## Product choices
+
+- Plan around the 15th and 30th cutoffs, accounting for shorter months. Category allocations can differ between paydays. Use the app’s getPeriodWindow for date boundaries.
+- Keep the mobile layout compact. Prioritize Total available, insights and recent activity. Group balances by category with account details on demand. Keep chart filters aligned with dashboard periods.
+- Keep amounts at two decimal places. Mask money only. Preserve actual logged timestamps in the style “Dec 25, 2026 at 12:40 AM”. Recover older times from stored event metadata when possible. Never invent a time from a transaction date.
+- Keep financial history meaningful. Include balance changes, additions, edits, payments, deletions and restores. Exclude display preferences. Keep rows concise with actions inside details.
+- Prefer practical, lightly witty insights grounded in real totals. Quick entry uses local parsing and a confirmation step. Avoid sending financial text to external models.
+- Keep hosting and normal use within free allowances. Discuss any new cost, permission or external service before adoption.
+
+## Money rules
+
+**Total available** = current wallet balances + unassigned balance − outstanding card debt. This is an all-time balance. A period filter changes period flow, not account ownership. Include opening debt once. Use integer cents for sums.
+
+**Spendable** excludes positive balances reserved as savings or locked deposits. A goal target, pending bill or estimated interest does not move cash. Goal progress alone creates no transfer. Checking off a task changes status. Use the bill payment action to record spending.
+
+| Example with sample amounts | Expected result |
+| --- | --- |
+| Start with ₱1,000.00 cash and ₱200.00 card debt | ₱800.00 available |
+| Charge a ₱100.00 purchase | ₱700.00 available and ₱300.00 owed. Record one expense. |
+| Pay ₱150.00 from cash | ₱850.00 cash and ₱150.00 owed. Available stays ₱700.00. |
+
+Reconcile against a bank’s displayed balance. Classify real earnings as interest, cashback or other income and fees as expenses. Use a correction for a bookkeeping difference without creating income or spending. Deposit projections use simple interest and actual days over 365 with tax settings. Confirm credited amounts against the bank. There is no direct bank feed.
+
+## Data boundaries
+
+- Browser storage is specific to the origin and browser profile. Installed apps may be isolated. Local saves can precede cloud confirmation.
+- Sheets sync owns the source workbook’s data table and hidden _sync payload. Keep the original Sheet1 and _sync intact. Reports belong in a separate spreadsheet. Never place report tabs back in the source.
+- Drive file storage has its own deployment and upload key. A reference to a file cannot recover deleted file bytes.
+- Keep identifying details, real balances, private URLs and secrets out of this public repository. Preserve manual Apps Script deployment until automation is deliberately enabled and verified.
