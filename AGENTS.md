@@ -20,7 +20,7 @@ Read [README](README.md), [project context](PROJECT_CONTEXT.md), [roadmap](ROADM
 <!-- jk:auto:start -->
 ## Current code entry points
 
-Generated from main through [b9737f4](https://github.com/shuakyle/jk-budget-tracker/commit/b9737f4e796910dec2bed516cc419cba97f7ee40). [Workflow](.github/workflows/docs.yml)
+Generated from main through [66b817e](https://github.com/shuakyle/jk-budget-tracker/commit/66b817ea0c7f4ba135935a153e71c048ca2d8b69). [Workflow](.github/workflows/docs.yml)
 
 Look up these functions in index.html. Keep manual edits outside generated markers.
 

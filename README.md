@@ -46,7 +46,7 @@ The files work with Claude, ChatGPT and other tools that can read Markdown. Expl
 <!-- jk:auto:start -->
 ## Current app inventory
 
-Generated from main through [b9737f4](https://github.com/shuakyle/jk-budget-tracker/commit/b9737f4e796910dec2bed516cc419cba97f7ee40). [Workflow](.github/workflows/docs.yml)
+Generated from main through [66b817e](https://github.com/shuakyle/jk-budget-tracker/commit/66b817ea0c7f4ba135935a153e71c048ca2d8b69). [Workflow](.github/workflows/docs.yml)
 
 Detected areas in [index.html](index.html) include Dashboard, Transactions, Money, Tasks and goals, History and recovery, Cloud and files.
 
