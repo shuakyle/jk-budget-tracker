@@ -53,3 +53,16 @@ Run `python3 -m http.server 8000 --bind 127.0.0.1` from a clean repository root.
 After approval, publish the reviewed commit to main. Verify [Actions](https://github.com/shuakyle/jk-budget-tracker/actions) and the live page. Hard-refresh on desktop or close and reopen the phone app. Avoid clearing storage.
 
 For a regression, find the last working revision in [history](https://github.com/shuakyle/jk-budget-tracker/commits/main/). Review the offending commit and any data migrations. On a clean branch use `git revert <bad-commit>` for a single ordinary commit. Test against a disposable copy and obtain approval before publishing. If a backend changed, restore a compatible Apps Script version through Manage deployments. Verify reading and saving before resuming sync. Reverting code does not restore financial records.
+
+<!-- jk:auto:start -->
+## Source revisions for troubleshooting
+
+Generated from main through [b9737f4](https://github.com/shuakyle/jk-budget-tracker/commit/b9737f4e796910dec2bed516cc419cba97f7ee40). [Workflow](.github/workflows/docs.yml)
+
+- [index.html](index.html) last changed in [c231b0a](https://github.com/shuakyle/jk-budget-tracker/commit/c231b0a0195e7158de76761a213be896be1b9907)
+- [manifest.webmanifest](manifest.webmanifest) last changed in [1075736](https://github.com/shuakyle/jk-budget-tracker/commit/10757364458e08d4c8c194f065e6a46c870d41cd)
+- [SheetsSync.gs](SheetsSync.gs) last changed in [1c97bcd](https://github.com/shuakyle/jk-budget-tracker/commit/1c97bcd31aff3d96478d23c22a4c857c664d9cfb)
+- [DriveAttachments.gs](DriveAttachments.gs) last changed in [df991fc](https://github.com/shuakyle/jk-budget-tracker/commit/df991fc2d4e8dcd0b4a7c026cd78d68b16eaa318)
+
+Compare these revisions with the active deployments before recovery. Git history cannot verify Google deployments.
+<!-- jk:auto:end -->

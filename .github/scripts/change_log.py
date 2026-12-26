@@ -40,5 +40,5 @@ def write(data):
     (folder/'README.md').write_text('\n\n'.join(lines)+'\n')
 
 if __name__=='__main__':
-    raw=subprocess.check_output(['git','log','--first-parent','--format=%ct%x09%H%x09%s'],text=True)
+    raw=subprocess.check_output(['git','log','--first-parent','--invert-grep','--grep=^Refresh generated tracker guides$','--format=%ct%x09%H%x09%s'],text=True)
     write(build((line.split('\t',2) for line in raw.splitlines()),dt.datetime.now(ZONE).date()))

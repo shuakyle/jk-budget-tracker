@@ -31,3 +31,18 @@ Reconcile against a bank’s displayed balance. Classify real earnings as intere
 - Sheets sync owns the source workbook’s data table and hidden _sync payload. Keep the original Sheet1 and _sync intact. Reports belong in a separate spreadsheet. Never place report tabs back in the source.
 - Drive file storage has its own deployment and upload key. A reference to a file cannot recover deleted file bytes.
 - Keep identifying details, real balances, private URLs and secrets out of this public repository. Preserve manual Apps Script deployment until automation is deliberately enabled and verified.
+
+<!-- jk:auto:start -->
+## Financial logic references
+
+Generated from main through [b9737f4](https://github.com/shuakyle/jk-budget-tracker/commit/b9737f4e796910dec2bed516cc419cba97f7ee40). [Workflow](.github/workflows/docs.yml)
+
+Each link tracks the source section up to the next peer function. Review the diff before inferring a change in policy.
+
+- `walletBalances` section last edited in [1c97bcd](https://github.com/shuakyle/jk-budget-tracker/commit/1c97bcd31aff3d96478d23c22a4c857c664d9cfb)
+- `getPeriodWindow` section last edited in [8945f9f](https://github.com/shuakyle/jk-budget-tracker/commit/8945f9f328e50dedc4c4dd3d90890cbd2f184df9)
+- `scaledBudget` section last edited in [8945f9f](https://github.com/shuakyle/jk-budget-tracker/commit/8945f9f328e50dedc4c4dd3d90890cbd2f184df9)
+- `getPeriodStats` section last edited in [8945f9f](https://github.com/shuakyle/jk-budget-tracker/commit/8945f9f328e50dedc4c4dd3d90890cbd2f184df9)
+- `interestData` section last edited in [1c97bcd](https://github.com/shuakyle/jk-budget-tracker/commit/1c97bcd31aff3d96478d23c22a4c857c664d9cfb)
+- `goal` section last edited in [b701e08](https://github.com/shuakyle/jk-budget-tracker/commit/b701e0896057a7cf3be7b3b3fd3a5eb887c8c1a9)
+<!-- jk:auto:end -->

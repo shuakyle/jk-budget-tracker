@@ -1,0 +1,32 @@
+name: Refresh project guides
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: jk-guides
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Refresh generated sections on latest main
+        run: |
+          set -eu
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout --detach FETCH_HEAD
+            python3 .github/scripts/guides.py
+            git add -- README.md PROJECT_CONTEXT.md AGENTS.md ROADMAP.md MAINTENANCE.md
+            git diff --cached --check
+            if git diff --cached --quiet; then exit 0; fi
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh generated tracker guides'
+            if git push origin HEAD:refs/heads/main; then exit 0; fi
+          done
+          exit 1

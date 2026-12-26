@@ -16,3 +16,18 @@ Read [README](README.md), [project context](PROJECT_CONTEXT.md), [roadmap](ROADM
 - Keep CLOUD_APPS_SCRIPT aligned with [SheetsSync.gs](SheetsSync.gs) and DRIVE_CODE with [DriveAttachments.gs](DriveAttachments.gs). Compare decoded strings when editing embedded code. Check syntax with `node --check < SheetsSync.gs` and `node --check < DriveAttachments.gs`. Syntax checks cannot validate Google permissions or service behavior.
 - Serve locally using the [maintenance guide](MAINTENANCE.md). Exercise changed paths and check console errors. Test reload persistence, cents, amount masking, date filters, card purchase/payment arithmetic, checklist versus payment and delete/restore as applicable.
 - For sync changes, test offline edits, concurrent distinct records and conflicting edits using a disposable backend. Verify exports leave the source workbook intact. Record any tests that could not run.
+
+<!-- jk:auto:start -->
+## Current code entry points
+
+Generated from main through [b9737f4](https://github.com/shuakyle/jk-budget-tracker/commit/b9737f4e796910dec2bed516cc419cba97f7ee40). [Workflow](.github/workflows/docs.yml)
+
+Look up these functions in index.html. Keep manual edits outside generated markers.
+
+- **Dashboard** — `renderBalance`, `renderCharts`, `renderPlan`
+- **Transactions** — `renderTransactions`, `openEntryModal`, `parseNaturalInput`
+- **Money** — `renderWalletsAndStreams`, `renderCards`, `interestData`
+- **Tasks and goals** — `renderTasks`, `goal`
+- **History and recovery** — `renderLog`, `renderBin`, `sweepBin`
+- **Cloud and files** — `pushToCloud`, `pullFromCloud`, `openReport`, `showFiles`, `uploadCopies`
+<!-- jk:auto:end -->
