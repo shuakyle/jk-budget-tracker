@@ -32,6 +32,10 @@ Reconcile against a bank’s displayed balance. Classify real earnings as intere
 - Drive file storage has its own deployment and upload key. A reference to a file cannot recover deleted file bytes.
 - Keep identifying details, real balances, private URLs and secrets out of this public repository. Preserve manual Apps Script deployment until automation is deliberately enabled and verified.
 
+## Decision provenance
+
+An AI draft can suggest why a change might help. Only owner-confirmed decisions belong in the permanent product rules. Private discussions are outside the workflow's inputs.
+
 <!-- jk:auto:start -->
 ## Financial logic references
 

@@ -25,6 +25,10 @@ Automatic Apps Script releases are paused. Use manual deployment when script cod
 
 Proposals do not authorize implementation or access to live financial data.
 
+## Documentation automation
+
+The project guides include AI drafts on public main pushes. Proposed ideas remain unapproved until reviewed.
+
 <!-- jk:auto:start -->
 ## Recent changes on main
 

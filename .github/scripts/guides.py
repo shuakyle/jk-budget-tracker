@@ -1,5 +1,8 @@
 """Build bounded source summaries from tracked code and first-parent history."""
 from pathlib import Path
+import base64
+import os
+import notes
 import re
 import subprocess
 
@@ -26,6 +29,8 @@ def link(sha):
 def update(path, heading, body):
     file = Path(path)
     original = file.read_text()
+    if path in drafts:
+        body += f'\n\n> **AI draft · {notes.LABELS[path]}** — {drafts[path]}'
     block = f'{START}\n## {heading}\n\n{stamp}\n\n{body}\n{END}'
     if START in original or END in original:
         if original.count(START) != 1 or original.count(END) != 1 or original.index(START) > original.index(END):
@@ -38,6 +43,14 @@ def update(path, heading, body):
 
 
 head = revision()
+drafts = {}
+sha, _, payload = os.getenv('JK_NOTES', '').partition('.')
+if sha == head and len(payload) < 2000:
+    try:
+        drafts = notes.validate(base64.b64decode(payload, validate=True).decode('ascii'))
+    except ValueError:
+        print('Rejected invalid notes. Continuing with source summaries.')
+
 stamp = f'Generated from main through {link(head)}. [Workflow](.github/workflows/docs.yml)'
 source = Path('index.html').read_text()
 functions = set(re.findall(r'^\s*(?:async )?function (\w+)\(', source, re.M))

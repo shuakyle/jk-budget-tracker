@@ -54,6 +54,12 @@ After approval, publish the reviewed commit to main. Verify [Actions](https://gi
 
 For a regression, find the last working revision in [history](https://github.com/shuakyle/jk-budget-tracker/commits/main/). Review the offending commit and any data migrations. On a clean branch use `git revert <bad-commit>` for a single ordinary commit. Test against a disposable copy and obtain approval before publishing. If a backend changed, restore a compatible Apps Script version through Manage deployments. Verify reading and saving before resuming sync. Reverting code does not restore financial records.
 
+## AI documentation
+
+The read-only draft job downloads checksum-verified Qwen 2.5 1.5B Instruct weights and runs a pinned llama.cpp container without network access. Its prompt uses filtered public commit subjects, optional Decision and Plan trailers and recognized changed file names. Keep all commit metadata public-safe. Never include private records or keys. The model receives no repository mount or Google credentials.
+
+Both jobs require public visibility and use standard Ubuntu runners under GitHub's current free public repository terms. There is no paid inference fallback. If the draft fails, the regular guide refresh can still run. Check Actions → Refresh project guides and rerun on main to retry. To stop both jobs, disable that workflow. Review GitHub pricing before changing visibility or runner type.
+
 <!-- jk:auto:start -->
 ## Source revisions for troubleshooting
 

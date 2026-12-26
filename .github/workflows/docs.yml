@@ -4,15 +4,34 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency: jk-guides
 jobs:
+  draft:
+    if: github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    outputs:
+      notes: ${{ steps.model.outputs.notes }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - id: model
+        run: python3 .github/scripts/notes.py
   refresh:
-    if: github.ref == 'refs/heads/main'
+    needs: draft
+    if: always() && !cancelled() && github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public'
+    permissions:
+      contents: write
+    env:
+      JK_NOTES: ${{ needs.draft.outputs.notes }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: main
           fetch-depth: 0
