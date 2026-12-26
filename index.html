@@ -457,9 +457,9 @@ html.pending body {visibility:hidden}
           <h1 class="text-lg font-bold text-slate-900">Activity</h1>
           <div class="flex items-center gap-2">
             <span id="tx-count-summary" class="text-xs text-slate-500 tabular-nums">0 items</span>
-            <button type="button" id="quick-export-csv-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-soft text-[11px] font-semibold hover:opacity-90 transition focus-ring" title="Download all data for Google Sheets">
+            <button type="button" id="quick-export-csv-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-soft text-[11px] font-semibold hover:opacity-90 transition focus-ring" title="Open dashboard report in Google Sheets">
               <i data-lucide="download" class="w-3 h-3"></i>
-              CSV
+              Sheets ↗
             </button>
           </div>
         </div>
@@ -675,10 +675,22 @@ html.pending body {visibility:hidden}
           </button>
         </div>
 
+        <div class="card p-4 space-y-3 text-xs" id="report-card">
+          <strong class="text-base">Google Sheets report</strong>
+          <div id="report-date" class="text-slate-500"></div>
+          <p>Refresh the dashboard and charts in your connected spreadsheet. Transactions and budgets follow your dashboard period. Money and tasks show current balances and status.</p>
+          <button id="report-open" class="w-full py-3 bg-primary font-semibold rounded-xl">Open in Google Sheets ↗</button>
+          <div id="report-feedback" role="status" class="text-primary font-semibold"></div>
+          <details id="report-preview"><summary class="cursor-pointer font-semibold">Preview report</summary>
+            <div id="report-sample" class="mt-3 bg-primary-soft p-4 rounded-xl"></div>
+            <p class="mt-3 text-slate-500">Report tabs · Dashboard, Budget, Transactions, Money, Tasks and Cash flow. Each export replaces the previous report.</p>
+          </details>
+        </div>
+        <details class="card p-4 text-xs"><summary class="cursor-pointer font-semibold">CSV and copy options</summary>
         <!-- Export to Google Sheets Buttons -->
         <div class="card p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <div class="text-xs font-bold text-slate-800">Export to Google Sheets</div>
+            <div class="text-xs font-bold text-slate-800">Download data</div>
             <span id="export-preview-meta" class="text-[10px] text-slate-400">0 rows ready</span>
           </div>
           <div class="grid grid-cols-4 gap-1 bg-slate-100 p-1 rounded-xl">
@@ -690,7 +702,7 @@ html.pending body {visibility:hidden}
 
           <button id="export-csv-btn" type="button" class="w-full py-2.5 rounded-2xl bg-primary text-xs font-semibold flex items-center justify-center gap-2 transition focus-ring">
             <i data-lucide="download" class="w-4 h-4"></i>
-            Download CSV for GSheet
+            Download CSV
           </button>
 
           <div class="grid grid-cols-2 gap-2">
@@ -703,14 +715,14 @@ html.pending body {visibility:hidden}
               New Sheet
             </a>
           </div>
-          <div id="export-section-summary" class="text-[10px] text-slate-400">Complete data</div>
+          <button id="history-download" class="text-primary text-xs">Download activity CSV</button><div id="export-section-summary" class="text-[10px] text-slate-400">Complete data</div>
           <div class="overflow-x-auto max-h-40 overflow-y-auto border border-slate-100 rounded-xl">
             <table class="w-full text-[10px] text-left">
               <thead id="export-preview-head" class="bg-slate-50 border-b border-slate-100 text-slate-500 sticky top-0"></thead>
               <tbody id="export-preview-body" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
-        </div>
+        </div></details>
 
         <div class="card p-4 space-y-3 text-xs">
           <strong>Google Drive · Attachments</strong>
@@ -1328,6 +1340,7 @@ function writeSheet_(e) {
   var sync = ss.getSheetByName('_sync') || ss.insertSheet('_sync');
   var current=sync.getRange('B1').getValue()||null;
   if(current instanceof Date)current=current.toISOString();
+  if(payload.action==="report")return trackerReport_(ss,payload,current);
   if(!payload.state || payload.expected!==current){
     return ContentService.createTextOutput(JSON.stringify({ok:false,conflict:true})).setMimeType(ContentService.MimeType.JSON);
   }
@@ -1350,7 +1363,8 @@ function writeSheet_(e) {
   }
 
   // 2. Write clean readable table to the first visible tab
-  var main = ss.getSheets().filter(function(sh) { return sh.getName() !== '_sync'; })[0] || ss.insertSheet('Data');
+  var reportIds=PropertiesService.getScriptProperties().getProperties();
+  var main = ss.getSheets().filter(function(sh) { return sh.getName() !== '_sync' && sh.getName().indexOf('JK · ')!==0 && !Object.keys(reportIds).some(function(k){return k.indexOf('jk.report.')===0 && reportIds[k]===String(sh.getSheetId())}); })[0] || ss.insertSheet('Data');
   if (payload.headers && payload.rows) {
     main.clearContents();
     var table = [payload.headers].concat(payload.rows);
@@ -1360,7 +1374,83 @@ function writeSheet_(e) {
   SpreadsheetApp.flush();
   return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: payload.updatedAt || new Date().toISOString() }))
     .setMimeType(ContentService.MimeType.JSON);
-}`;
+}
+
+function trackerTab_(ss,name){
+  var props=PropertiesService.getScriptProperties(), key='jk.report.'+name;
+  var tab=ss.getSheets().find(function(t){return String(t.getSheetId())===props.getProperty(key)});
+  if(!tab){
+    var title='JK · '+name;
+    if(ss.getSheetByName(title))title+=' '+Date.now();
+    tab=ss.insertSheet(title);
+    props.setProperty(key,String(tab.getSheetId()));
+  }
+  return tab;
+}
+
+function trackerReport_(ss,p,current){
+  function reply(x){return ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON)}
+  if(!current||p.expected!==current)return reply({stale:true});
+  var r=p.report, green='#165440', mint='#e6f4ee', orange='#e58348';
+  var fmt='"'+(['₱','$','€','£','¥','₩'].includes(r.currency)?r.currency:'')+'"#,##0.00';
+  function safe(x){return typeof x==='number'?x:("'"+String(x==null?'':x))}
+  function grid(tab,row,data){
+    if(!data.length)return;
+    var more=row+data.length-1-tab.getMaxRows();
+    if(more>0)tab.insertRowsAfter(tab.getMaxRows(),more);
+    tab.getRange(row,1,data.length,data[0].length).setValues(data.map(function(line){return line.map(safe)}))
+      .setFontFamily('Arial').setVerticalAlignment('middle');
+  }
+  function table(name,head,rows,money){
+    var t=trackerTab_(ss,name);
+    if(t.getFilter())t.getFilter().remove();
+    t.getBandings().forEach(function(b){b.remove()});
+    t.clear();t.setHiddenGridlines(true);t.setTabColor(green);
+    grid(t,1,[head].concat(rows));
+    t.setFrozenRows(1);t.setColumnWidths(1,head.length,155);t.setColumnWidth(2,230);
+    if(rows.length){
+      var range=t.getRange(1,1,rows.length+1,head.length);
+      range.applyRowBanding();
+      range.createFilter();
+      money.forEach(function(i){t.getRange(2,i,rows.length,1).setNumberFormat(fmt)});
+    }
+    t.getRange(1,1,1,head.length).setBackground(green).setFontColor('white').setFontWeight('bold');
+    t.setRowHeight(1,36);
+    return t;
+  }
+  var d=trackerTab_(ss,'Dashboard');
+  var cats=table('Budget',['Category','Spent','Budget','Remaining'],r.categories,[2,3,4]);
+  table('Transactions',['Date','Description','Category','Type','Account','Amount'],r.transactions,[6]);
+  table('Money',['Type','Account','Current balance'],r.money,[3]);
+  table('Tasks',['Due','Task or bill','Status','Amount'],r.tasks,[4]);
+  var flow=table('Cash flow',['Period','Income','Expenses'],r.flow,[2,3]);
+  d.getCharts().forEach(function(c){d.removeChart(c)});
+  d.clear();d.setHiddenGridlines(true);d.setTabColor(orange);d.setColumnWidths(1,4,215);
+  d.getRange('A1:D32').setBackground('#f5f8f7');
+  d.getRange('A1:D1').merge().setValue('JK    /    Budget report').setFontSize(18);
+  d.getRange('A2:D2').merge().setValue(safe(r.period+'    •    Snapshot '+new Date().toISOString().slice(0,16)+' UTC'));
+  d.getRange('A1:D2').setFontColor('white').setBackground(green).setVerticalAlignment('middle');
+  d.setRowHeights(1,2,36);
+  grid(d,4,[['Available · all dates','Income','Expenses','Budget left'],r.totals]);
+  d.getRange('A4:D5').setBackground(mint).setFontColor(green).setFontWeight('bold').setHorizontalAlignment('center');
+  d.getRange('A5:D5').setNumberFormat(fmt).setFontSize(15);d.setRowHeights(4,2,34);
+  function chart(type,tab,n,width,col,title,colors){
+    if(!n){d.getRange(8,col).setValue('No data this period');return}
+    var c=d.newChart().setChartType(type).addRange(tab.getRange(1,1,n+1,width)).setNumHeaders(1)
+      .setPosition(7,col,0,0).setOption('title',title).setOption('width',425).setOption('height',310)
+      .setOption('colors',colors).setOption('legend',{position:'bottom'});
+    if(width===2)c.setOption('pieHole',0.62);
+    d.insertChart(c.build());
+  }
+  chart(Charts.ChartType.PIE,cats,r.categories.filter(function(x){return x[1]>0}).length,2,1,'Spending by category',[green,orange,'#65a797','#e5bc6a','#6486b2']);
+  chart(Charts.ChartType.COLUMN,flow,r.flow.length,3,3,'Income and expenses',[green,orange]);
+  grid(d,24,[['Category','Spent','Budget','Remaining']].concat(r.categories));
+  d.getRange('A24:D24').setBackground(green).setFontColor('white').setFontWeight('bold');
+  if(r.categories.length)d.getRange(25,2,r.categories.length,3).setNumberFormat(fmt);
+  SpreadsheetApp.flush();
+  return reply({ok:true,url:ss.getUrl().split('#')[0]+'#gid='+d.getSheetId()});
+}
+`;
 
       let _syncTimer = null;
       let _isPulling = false, pushing=false, revision=0, pullId=0;
@@ -2530,6 +2620,66 @@ function writeSheet_(e) {
         }
       }
 
+      function sheetReport(){
+        const s=getPeriodStats(activePeriod,getTotals().budget), spent=new Map(), flow=new Map();
+        const byMonth=['year','quarter'].includes(activePeriod);
+        const transactions=[...s.txs].sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{
+          const cat=t.category||'Other', amount=cents(t.amount), key=t.date.slice(0,byMonth?7:10);
+          if(!flow.has(key))flow.set(key,[0,0]);
+          flow.get(key)[t.type==='income'?0:1]+=amount;
+          if(t.type==='expense')spent.set(cat,(spent.get(cat)||0)+amount);
+          return [t.date,t.description,cat,t.type,cards().find(c=>c.id===t.cardId)?.name||walletName(t.walletId)||'Unassigned',amount/100];
+        });
+        const categories=[...new Set([...spent.keys(),...Object.keys(state.limits||{}),...Object.keys(state.paydayLimits||{})])].map(cat=>{
+          const amount=spent.get(cat)||0, limit=categoryTarget(cat,s);
+          return [cat,amount/100,limit==null?'':limit/100,limit==null?'':(limit-amount)/100];
+        }).filter(x=>x[1]||x[2]).sort((a,b)=>b[1]-a[1]);
+        const balances=walletBalances(),money=(state.wallets||[]).map(w=>[({bank:'Bank',cash:'Cash',ewallet:'E-wallet'})[w.kind]||'Bank',w.name,balances.get(w.id)/100]);
+        for(const c of cards())money.push(['Credit card',c.name,-debt(c)/100]);
+        const available=(state.wallets||[]).reduce((v,w)=>v+cents(w.balance),activityTotals().net)-cards().reduce((v,c)=>v+cents(c.opening),0);
+        const other=available-money.reduce((v,row)=>v+cents(row[2]),0);
+        if(other)money.push(['Other','Unassigned activity',other/100]);
+        return {currency:curSym(),period:s.win.start+'  –  '+s.win.end,totals:[available/100,s.income,s.spent,(cents(s.target)-cents(s.spent))/100],
+          categories,transactions,money,tasks:state.tasks.map(t=>[t.dueDate||'',t.title,t.completed?'Done':'Pending',t.amount||'']),
+          flow:[...flow].sort(([a],[b])=>a.localeCompare(b)).map(([key,[a,b]])=>[key,a/100,b/100])};
+      }
+      function reportPreview(){
+        const r=sheetReport(), hidden=privacy.all||privacy[activeTab];
+        byId('report-date').textContent=r.period;
+        byId('report-sample').innerHTML=hidden?'Amounts hidden here. Google Sheets displays full values.':
+          '<div class="grid grid-cols-2 gap-3">'+r.totals.map((n,i)=>'<div>'+['Available · all dates','Income','Expenses','Budget left'][i]+'<strong class="block text-sm">'+fmtPHP(n)+'</strong></div>').join('')+'</div>'+
+          '<div class="mt-4 mb-2 font-bold">Top spending categories</div>'+
+          (r.categories.filter(x=>x[1]).slice(0,5).map(([cat,n])=>'<div class="flex justify-between">'+escapeHtml(cat)+'<b>'+fmtPHP(n)+'</b></div><div class="rounded-full bg-white my-2"><div class="rounded-full h-1.5 bg-primary" style="width:'+100*n/r.categories[0][1]+'%"></div></div>').join('')||'No spending this period.');
+      }
+      async function openReport(){
+        const url=state.syncUrl, expected=state.lastSyncedAt;
+        function message(text){byId('report-feedback').textContent=text;showToast(text)}
+        if(!url||!expected)return message('Connect Google Sheets in Settings and sync first.');
+        if(state.syncPending||pushing||!navigator.onLine)return message('Wait for Synced before opening the report.');
+        if((privacy.all||privacy[activeTab])&&!confirm('Google Sheets will display all amounts. Continue?'))return;
+        const popup=window.open('','_blank');
+        if(popup){popup.opener=null;popup.document.body.textContent='Preparing your budget report…'}
+        const buttons=[byId('quick-export-csv-btn'),byId('report-open')];
+        buttons.forEach(b=>b.disabled=true);
+        byId('report-feedback').textContent='Preparing report…';
+        try{
+          const res=await fetch(url,{method:'POST',signal:AbortSignal.timeout(60000),headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'report',expected,report:sheetReport()})});
+          const data=await res.json();
+          if(data.stale)throw Error('Sync the latest changes and try again.');
+          if(data.conflict||!data.url)throw Error('Update the Sheets script to enable reports.');
+          const dest=new URL(data.url);
+          if(!data.ok||dest.origin!=='https://docs.google.com'||!dest.pathname.startsWith('/spreadsheets/d/'))throw Error();
+          const link=document.createElement('a');
+          link.href=dest.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open prepared report ↗';
+          byId('report-feedback').replaceChildren(link);
+          if(popup&&!popup.closed)popup.location.replace(dest.href);
+          else {switchTab('export');link.scrollIntoView({block:'center'})}
+        }catch(e){popup?.close();message(/^(Sync the|Update the)/.test(e.message)?e.message:'Could not open report. Check your connection and Sheets script.')}
+        finally{buttons.forEach(b=>b.disabled=false)}
+      }
+      byId('report-open').onclick=openReport;
+      byId('quick-export-csv-btn').onclick=openReport;
+      byId('report-preview').ontoggle=reportPreview;
       function getExportDataset(scope) {
         const totals = getTotals(), balances=walletBalances();
         const wallets = state.wallets || [];
@@ -2618,8 +2768,9 @@ function writeSheet_(e) {
       }
 
       function renderExportView() {
+        reportPreview();
         const { headers, rows } = getExportDataset(exportScope);
-        document.getElementById('export-preview-meta').textContent = `${rows.length} rows ready for Google Sheets`;
+        document.getElementById('export-preview-meta').textContent = `${rows.length} rows ready`;
         const sumLabel = document.getElementById('export-section-summary');
         if (sumLabel) {
           sumLabel.textContent = exportScope === 'all' ? 'Summary + Periods + Banks + Work + Activity + Tasks'
@@ -3278,8 +3429,8 @@ function writeSheet_(e) {
         saveState();
         if (showCharts) renderCharts();
       });
-      document.getElementById('quick-export-csv-btn').addEventListener('click', () => {
-        const historyMode=!byId('log-panel').hidden;
+      byId('history-download').addEventListener('click', () => {
+        const historyMode=true;
         const {headers,rows}=historyMode?{headers:['When','Group','Action','Name','Amount','Details'],rows:filteredLog().map(e=>[logDate(e),e.group,e.action,e.name,e.amount,e.detail].map(v=>/^[=+@-]/.test(v)?"'"+v:v))}:getExportDataset('all');
         const csv = [headers.map(csvEscape).join(','), ...rows.map(r => r.map(csvEscape).join(','))].join('\r\n');
         const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -3785,6 +3936,7 @@ function writeSheet_(e) {
 
       applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F',false);
       renderAll();
+      if(location.hash==='#report'){switchTab('export');byId('report-preview').open=true;setTimeout(()=>byId('report-card').scrollIntoView({block:'center'}),450)}
       if(['#tasks','#wallets'].includes(location.hash))switchTab(location.hash.slice(1));if(location.hash==='#activity')switchTab('transactions');if(location.hash==='#budgets')byId('edit-plan').click();if(location.hash==='#cards'){activeMoneyTab='cards';switchTab('wallets');renderWalletsAndStreams()}
       if (state.syncUrl && state.syncUrl.startsWith('https://script.google.com/')) {
         if(state.syncPending){
