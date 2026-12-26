@@ -6,6 +6,20 @@ Manila time · Completed days only · [Visual changelog](https://shuakyle.github
 
 ## Daily summaries
 
+### 2026-12-26
+
+- [Keep AI guide summaries concise and prevent midword cutoffs](https://github.com/shuakyle/jk-budget-tracker/commit/3854ed97659ad0db51b58cebb3c55a5c1b98a314)
+- [Validate offline AI guide drafts without the model end marker](https://github.com/shuakyle/jk-budget-tracker/commit/e2947dd511f75e38b619c8fcba9d5848d2879098)
+- [Draft guide updates with an offline AI model on free public GitHub runners](https://github.com/shuakyle/jk-budget-tracker/commit/b39c9698f5f4bb68f6a83e5b9a58b5bb734ae6b9)
+- [Refresh five project guides automatically on pushes to main](https://github.com/shuakyle/jk-budget-tracker/commit/66b817ea0c7f4ba135935a153e71c048ca2d8b69)
+- [Document tracker features\, AI handoff\, maintenance and recovery](https://github.com/shuakyle/jk-budget-tracker/commit/b9737f4e796910dec2bed516cc419cba97f7ee40)
+- [Animate the JK logo and greetings on launch and unify tasks\, bills and goals](https://github.com/shuakyle/jk-budget-tracker/commit/c231b0a0195e7158de76761a213be896be1b9907)
+- [Reconcile account balances\, track interest and export to a separate spreadsheet](https://github.com/shuakyle/jk-budget-tracker/commit/1c97bcd31aff3d96478d23c22a4c857c664d9cfb)
+- [Redesign balance overview\, savings goals\, payment charts and Sheets reports](https://github.com/shuakyle/jk-budget-tracker/commit/b701e0896057a7cf3be7b3b3fd3a5eb887c8c1a9)
+- [Open a filtered dashboard and organized reports directly in Google Sheets](https://github.com/shuakyle/jk-budget-tracker/commit/d5ac53b5fad970a7d94075dfd434b0d6054ecedd)
+- [Automate updates to the existing Sheets deployment on script changes](https://github.com/shuakyle/jk-budget-tracker/commit/976d6c3a3d8d4dbbce67b5e6b6d627b1abc1b60e)
+- [Protect offline and simultaneous saves\, group balances and allow undated tasks](https://github.com/shuakyle/jk-budget-tracker/commit/fe7737ef41cbd5574a84e1d7abcaf01d10ecf079)
+
 ### 2026-12-25
 
 - [Move credit card debt details into the expandable dashboard breakdown](https://github.com/shuakyle/jk-budget-tracker/commit/233bfdbbc3822825ea990f18802d2e58882197b2)

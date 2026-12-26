@@ -1,6 +1,52 @@
 {
   "months": {},
   "days": {
+    "2026-12-26": [
+      {
+        "title": "Keep AI guide summaries concise and prevent midword cutoffs",
+        "sha": "3854ed97659ad0db51b58cebb3c55a5c1b98a314"
+      },
+      {
+        "title": "Validate offline AI guide drafts without the model end marker",
+        "sha": "e2947dd511f75e38b619c8fcba9d5848d2879098"
+      },
+      {
+        "title": "Draft guide updates with an offline AI model on free public GitHub runners",
+        "sha": "b39c9698f5f4bb68f6a83e5b9a58b5bb734ae6b9"
+      },
+      {
+        "title": "Refresh five project guides automatically on pushes to main",
+        "sha": "66b817ea0c7f4ba135935a153e71c048ca2d8b69"
+      },
+      {
+        "title": "Document tracker features, AI handoff, maintenance and recovery",
+        "sha": "b9737f4e796910dec2bed516cc419cba97f7ee40"
+      },
+      {
+        "title": "Animate the JK logo and greetings on launch and unify tasks, bills and goals",
+        "sha": "c231b0a0195e7158de76761a213be896be1b9907"
+      },
+      {
+        "title": "Reconcile account balances, track interest and export to a separate spreadsheet",
+        "sha": "1c97bcd31aff3d96478d23c22a4c857c664d9cfb"
+      },
+      {
+        "title": "Redesign balance overview, savings goals, payment charts and Sheets reports",
+        "sha": "b701e0896057a7cf3be7b3b3fd3a5eb887c8c1a9"
+      },
+      {
+        "title": "Open a filtered dashboard and organized reports directly in Google Sheets",
+        "sha": "d5ac53b5fad970a7d94075dfd434b0d6054ecedd"
+      },
+      {
+        "title": "Automate updates to the existing Sheets deployment on script changes",
+        "sha": "976d6c3a3d8d4dbbce67b5e6b6d627b1abc1b60e"
+      },
+      {
+        "title": "Protect offline and simultaneous saves, group balances and allow undated tasks",
+        "sha": "fe7737ef41cbd5574a84e1d7abcaf01d10ecf079"
+      }
+    ],
     "2026-12-25": [
       {
         "title": "Move credit card debt details into the expandable dashboard breakdown",
