@@ -1,0 +1,25 @@
+name: Deploy Sheets sync
+on:
+  push:
+    branches: [main]
+    paths: [SheetsSync.gs]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: sheets-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node --check < SheetsSync.gs
+      - run: python3 .github/scripts/deploy_sheets.py
+        env:
+          JK_SHEETS_CONFIG: ${{ secrets.JK_SHEETS_CONFIG }}
