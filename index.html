@@ -278,6 +278,7 @@ html.pending body {visibility:hidden}
 .task-entry input{appearance:none;border:1.5px solid #acb9c6;border-radius:50%;width:20px;height:20px;cursor:pointer;display:grid;place-items:center}
 .task-entry input:checked{background:var(--primary);border-color:var(--primary)}
 .task-entry input:checked:after{content:"";width:6px;height:10px;transform:translateY(-1px) rotate(45deg);border:solid white;border-width:0 2px 2px 0}
+.goal-track,.goal-track i{display:block;border-radius:6px;height:5px;background:#e3ede8;margin-top:7px;overflow:hidden}.goal-track i{margin:0;background:var(--primary)}.task-entry .brief b{text-align:right}.task-entry .brief b small{font-weight:400}#goal-list .task-entry+.task-entry{margin-top:8px}
 .task-entry .brief{border:0;min-width:0;padding-left:0}
 .task-entry:has(input:checked) strong{text-decoration:line-through;color:#64748b}
 </style><style>
@@ -297,8 +298,48 @@ html.pending body {visibility:hidden}
 .history-line{display:grid;grid-template-columns:52px 1fr auto;gap:9px;align-items:center;font-size:11px;margin-top:10px}.history-line i{display:block;background:#216450;height:7px;border-radius:5px;margin:7px 0}.history-line i+i{background:#e38a50}.history-line b{text-align:right}
 #sheet-look{width:min(940px,96vw);max-height:90vh;border-radius:22px;padding:22px;margin:auto;color:#18372e;font-size:13px}#sheet-look::backdrop{background:#0c251fa6}.s-columns{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.s-columns section{background:#f4f8f7;padding:14px;border-radius:14px;display:flex;flex-direction:column;gap:10px}.s-columns section p,.s-pair{display:flex;justify-content:space-between;gap:6px}.s-columns section p:last-child{border-top:1px solid #d6e3de;padding-top:10px;margin-top:auto;font-weight:bold}.s-columns section:last-child{color:#924524;background:#fff7ee}.s-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin:15px 0;background:#165440;color:white;padding:18px;border-radius:14px}.s-summary strong{display:block;font-size:20px}.s-charts{display:grid;grid-template-columns:1fr 1fr;gap:28px}.s-charts section>strong{display:block;margin-bottom:12px}@media(max-width:760px){.s-columns,.s-charts{grid-template-columns:1fr}#sheet-look{padding:16px}}
 #bank-dialog{width:min(440px,94vw);max-height:90dvh;margin:auto;border-radius:22px;padding:19px;color:#18352f;font-size:13px}#bank-dialog::backdrop{background:#112d2880}#bank-dialog section{background:#f4f8f7;border-radius:15px;padding:14px;margin:12px 0}#bank-dialog small,.bank-row small{display:block;color:#61746f;margin-top:4px;font-size:11px}#bank-dialog label{display:block;margin:11px 0;font-size:12px;font-weight:600}#bank-dialog input:not([type=checkbox]),#bank-dialog select{display:block;border:1px solid #dce6e2;padding:10px;border-radius:10px;width:100%;font-weight:400;font-size:16px;margin-top:4px;background:white}#bank-dialog input[type=file]{font-size:12px}.bank-row{display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:12px;gap:10px;width:100%;padding:13px 0;border-bottom:1px solid #edf2ef}.bank-row b{color:var(--primary)}#bank-error{color:#b34220}#bank-alert:empty{display:none}
+#jk-intro{position:fixed;inset:0;display:grid;place-items:center;background:#fafafa;z-index:2147483646;cursor:pointer}
+#jk-intro .jk-mark{width:108px;height:108px;position:relative;border-radius:22%;background:#1e5641;box-shadow:0 14px 35px #15473621}
+.jk-mark img{display:block;border-radius:22%;clip-path:polygon(0 0,34% 0,34% 35%,49% 35%,49% 0,100% 0,100% 100%,0 100%)}
+.jk-mark i{position:absolute;left:35.55%;top:23.33%;width:9.45%;height:9.45%;border-radius:50%;background:#e57c38;animation:jk-drop .72s .28s both paused}
+@keyframes jk-drop{0%{opacity:0;transform:translateY(-52px)}15%{opacity:1}52%{transform:translateY(2px) scale(1.16,.8)}76%{transform:translateY(-9px)}100%{opacity:1;transform:none}}
+#jk-intro .jk-caption{position:absolute;top:calc(50% + 74px);font:600 15px Inter,system-ui,sans-serif;color:#20543f;letter-spacing:.04em;animation:jk-name 1.32s .2s both paused}
+#jk-intro .jk-hello{position:absolute;top:calc(50% + 72px);width:94%;text-align:center;color:#194b39;font:700 clamp(21px,6vw,28px)/1.25 Inter,system-ui,sans-serif;letter-spacing:-.03em}
+.jk-hello small{display:block;font:500 12px Inter,system-ui,sans-serif;color:#627b71;margin-top:7px;letter-spacing:.06em}
+@keyframes jk-name{0%{opacity:0;transform:translateY(7px)}35%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+@media(prefers-reduced-motion:reduce){#jk-intro{display:none}}
 </style></head>
-<body class="antialiased"><dialog id="bank-dialog"><form id="bank-form"><div class="s-pair mb-3"><h2 class="text-lg font-bold" id="bank-title"></h2><button id="bank-close" type="button">Cancel</button></div><div id="bank-fields"></div><p id="bank-error" role="alert"></p><button class="w-full py-3 rounded-xl bg-primary font-semibold mt-3" id="bank-save"></button></form></dialog><dialog id="sheet-look"><div class="s-pair mb-5"><strong class="text-lg">Balance overview</strong><button onclick="this.closest('dialog').close()" class="px-3 rounded-xl bg-slate-100">Close</button></div><div id="sheet-content"></div></dialog>
+<body class="antialiased"><div id="jk-intro" aria-hidden="true">
+  <div class="jk-mark"><img src="./jk-180.png" width="108" height="108" alt=""><i></i></div>
+  <div class="jk-caption">budget tracker</div>
+</div>
+<script>
+(()=>{
+  const splash=document.getElementById('jk-intro');
+  const close=()=>splash.remove();
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden){close();return}
+  splash.addEventListener('click',close);
+  window.addEventListener('pagehide',close,{once:true});
+  setTimeout(close,6500);
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(!splash.isConnected)return;
+    const mark=splash.querySelector('.jk-mark'),target=document.querySelector('#brand-home-btn img');
+    if(!target||!mark.animate){close();return}
+    splash.querySelectorAll('i,.jk-caption').forEach(el=>el.style.animationPlayState='running');
+    const a=mark.getBoundingClientRect(),b=target.getBoundingClientRect();
+    const x=b.left+b.width/2-a.left-a.width/2,y=b.top+b.height/2-a.top-a.height/2;
+    const end='translate('+x+'px,'+y+'px) scale('+(b.width/a.width)+')';
+    mark.animate([
+      {opacity:0,transform:'translateY(18px) scale(.76)',easing:'cubic-bezier(.2,.8,.3,1.3)'},
+      {offset:.14,opacity:1,transform:'none'},
+      {offset:.83,transform:'none',easing:'cubic-bezier(.65,0,.22,1)'},
+      {transform:end}
+    ],{duration:5000,fill:'both'}).onfinish=close;
+    splash.animate([{backgroundColor:'#fafafa'},{offset:.83,backgroundColor:'#fafafa'},{backgroundColor:'rgba(250,250,250,0)'}],{duration:5000,fill:'both'});
+  },{once:true});
+})();
+</script>
+<dialog id="bank-dialog"><form id="bank-form"><div class="s-pair mb-3"><h2 class="text-lg font-bold" id="bank-title"></h2><button id="bank-close" type="button">Cancel</button></div><div id="bank-fields"></div><p id="bank-error" role="alert"></p><button class="w-full py-3 rounded-xl bg-primary font-semibold mt-3" id="bank-save"></button></form></dialog><dialog id="sheet-look"><div class="s-pair mb-5"><strong class="text-lg">Balance overview</strong><button onclick="this.closest('dialog').close()" class="px-3 rounded-xl bg-slate-100">Close</button></div><div id="sheet-content"></div></dialog>
 
   <div id="app-shell" class="app-shell">
 
@@ -522,9 +563,9 @@ html.pending body {visibility:hidden}
       </section>
 
       <!-- ==================== TASKS & BILLS ==================== -->
-      <section id="view-tasks" class="hidden space-y-4 animate-in" aria-label="Tasks and bills">
+      <section id="view-tasks" class="hidden space-y-4 animate-in" aria-label="Tasks, bills and savings goals">
         <div class="flex items-center justify-between">
-          <h1 class="text-lg font-bold text-slate-900">Tasks & Bills</h1>
+          <h1 class="text-lg font-bold text-slate-900">Tasks, bills &amp; goals</h1>
         </div>
 
         <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
@@ -533,7 +574,7 @@ html.pending body {visibility:hidden}
           <button type="button" data-task-filter="all" class="task-filter-btn py-1.5 rounded-lg text-xs font-medium text-slate-500 transition">All</button>
         </div>
 
-        <details class="card p-4 text-xs" open><summary class="font-semibold cursor-pointer">Savings goals</summary><p id="goals-notice" class="mt-3 text-slate-500"></p><div id="goal-tasks"></div></details><div id="tasks-list-container" class="space-y-2.5"></div>
+        <div id="tasks-list-container" class="space-y-2.5"></div>
         <div id="tasks-empty-state" class="hidden py-12 text-center text-xs text-slate-400">All clear.</div>
       </section>
 
@@ -1873,14 +1914,14 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           if(kind==='t')data+=line('Notes',item.notes)+line('To',walletName(item.toWallet))+line('Direction',item.type==='correction'?(item.direction>0?'Increase':'Decrease'):'');if(kind==='w')data+=line('Use',role(item))+line('Starting balance',fmtPHP(item.balance));
           if(kind==='t'&&item.category==='Other'&&suggest(item.description)!=='Other')data+=line('Suggested category · edit to apply',suggest(item.description));if(kind==='s')data+=line('Earned',fmtPHP(item.earned));
           if(kind==='c')data+=line('Opening debt',fmtPHP(item.opening))+line('Limit',item.limit?fmtPHP(item.limit):'')+line('Minimum left',fmtPHP(dueInfo(item).min/100));
-          if(kind==='b'&&goal(item))data+=line('Saved',fmtPHP(item.saved))+line('Target',item.amount?fmtPHP(item.amount):'Open goal')+line('Still needed',item.amount?fmtPHP(Math.max(0,item.amount-(item.saved||0))):'—');if(kind==='b')data+=line('Status',item.completed?'Done':'Pending');
+          if(kind==='b'&&goal(item))data+=line('Progress','Tracking only · no money moves')+line('Saved',fmtPHP(item.saved))+line('Target',item.amount?fmtPHP(item.amount):'Open goal')+line('Still needed',item.amount?fmtPHP(Math.max(0,item.amount-(item.saved||0))):'—');if(kind==='b')data+=line('Status',item.completed?'Done':'Pending');
           if(kind==='p')data+=line('Description',item.description);
           if(!event&&(kind==='t'||kind==='p'))data+=line('Logged',transactionTime(item));
           if(kind==='c'&&item.limit)data+=line('Available credit',fmtPHP(item.limit-debt(item)/100))+line('Utilization',(Math.max(0,debt(item))/cents(item.limit)*100).toFixed(1)+'%');
           if(kind==='t'&&item.months>1)data+=plan(item);
         }
-        const editLabel=({w:'Edit starting balance',budget:'Edit budget',s:'Edit income source',b:item?.amount?'Edit bill':'Edit task',t:'Edit transaction',c:'Edit card',p:'Edit payment'})[kind];
-        detailPanel.innerHTML=`<div class="flex justify-between items-center"><b>${event?'Activity details':({b:item?.amount?'Bill':'Task',w:'Wallet',s:'Income source',c:'Credit card',p:'Payment',t:'Transaction'})[kind]+' details'}</b><button id="end-detail" class="text-primary font-semibold py-2">Done</button></div>
+        const editLabel=({w:'Edit starting balance',budget:'Edit budget',s:'Edit income source',b:item&&goal(item)?'Edit savings goal':item?.amount?'Edit bill':'Edit task',t:'Edit transaction',c:'Edit card',p:'Edit payment'})[kind];
+        detailPanel.innerHTML=`<div class="flex justify-between items-center"><b>${event?'Activity details':({b:item&&goal(item)?'Savings goal':item?.amount?'Bill':'Task',w:'Wallet',s:'Income source',c:'Credit card',p:'Payment',t:'Transaction'})[kind]+' details'}</b><button id="end-detail" class="text-primary font-semibold py-2">Done</button></div>
         <h2 class="text-xl font-bold mt-3">${esc(event?.name||current?.name)}</h2>
         ${event?`<p class="text-slate-500 text-xs">${esc(event.action)}${logDate(event)?' · '+esc(logDate(event)):''}</p><div class="text-xl font-semibold mt-2">${esc(event.amount)}</div><p class="text-xs mt-1">${esc(event.detail)}</p>`:''}
         ${event&&(!eventTime(event)||event.manualTime)?`<form id="record-time" class="my-3 text-xs"><b>When logged</b><div class="flex gap-2 my-2"><input required aria-label="Log date" type="date" class="input-clean p-2 min-w-0 flex-1"><input required aria-label="Log time" type="time" class="input-clean p-2 min-w-0 flex-1"></div><button class="text-primary font-semibold">Save date and time</button></form>`:''}
@@ -2408,8 +2449,9 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         byId('fold-insight').hidden=prefs.showInsight===false;
 
         const badge = document.getElementById('nav-task-badge');
-        badge.textContent = totals.pendingTasks.length;
-        badge.classList.toggle('hidden', totals.pendingTasks.length === 0);
+        const pendingCount=state.tasks.filter(t=>!t.completed).length;
+        badge.textContent = pendingCount;
+        badge.classList.toggle('hidden', pendingCount === 0);
 
         // Wallets Total on Hero Card
         const totalWallets = (state.wallets || []).reduce((sum, w) => sum + Number(w.balance || 0), 0);
@@ -2631,17 +2673,29 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         document.getElementById('tx-sum-income').textContent = fmtPHPShort(inSum);
       }
 
+      function checkRow(t){
+        const isGoal=goal(t), saved=Number(t.saved)||0, amount=Number(t.amount)||0;
+        const label=isGoal?'Goal':amount?'Bill':'Task';
+        const date=t.dueDate?(isGoal?'Target ':!t.completed&&t.dueDate<TODAY?'Overdue · ':'Due ')+fmtDate(t.dueDate):'';
+        const sub=[label,date,t.completed?'Done':''].filter(Boolean).join(' · ');
+        const progress=isGoal&&amount>0?Math.min(100,Math.max(0,saved/amount*100)):0;
+        const amountText=isGoal?fmtPHP(saved)+' saved':amount?fmtPHP(amount):'';
+        return `<div class="task-entry"><label><input type="checkbox" data-toggle-task="${escapeHtml(t.id)}" aria-label="${t.completed?'Reopen':'Mark done'} ${escapeHtml(t.title)}" ${t.completed?'checked':''}></label>
+          <button type="button" class="brief" data-brief="${escapeHtml('b'+t.id)}"><span><strong>${escapeHtml(t.title)}</strong><small>${escapeHtml(sub)}</small>
+          ${isGoal&&amount?'<i class="goal-track"><i style="width:'+progress+'%"></i></i>':''}</span>
+          <b>${escapeHtml(amountText)}${isGoal&&amount?'<small>of '+escapeHtml(fmtPHP(amount))+'</small>':''}</b></button></div>`;
+      }
       function renderTasks() {
         const container = document.getElementById('tasks-list-container');
         const empty = document.getElementById('tasks-empty-state');
-        const list = state.tasks.filter(t=>!goal(t)).filter(tk => taskFilter === 'pending' ? !tk.completed : taskFilter === 'completed' ? tk.completed : true)
+        const list = state.tasks.filter(tk => taskFilter === 'pending' ? !tk.completed : taskFilter === 'completed' ? tk.completed : true)
           .sort((a, b) => (a.completed !== b.completed ? (a.completed ? 1 : -1) : (a.dueDate || '9999').localeCompare(b.dueDate || '9999')));
 
         if (list.length === 0) {
           container.innerHTML = ''; empty.classList.remove('hidden');
         } else {
           empty.classList.add('hidden');
-          container.innerHTML=list.map(t=>`<div class="task-entry"><label><input type="checkbox" data-toggle-task="${escapeHtml(t.id)}" aria-label="${t.completed?'Reopen':'Mark done'} ${escapeHtml(t.title)}" ${t.completed?'checked':''}></label>${brief('b'+t.id,t.title,(t.completed?'Done':t.dueDate&&t.dueDate<TODAY?'Overdue':'Pending')+(t.dueDate?' · Due '+fmtDate(t.dueDate):''),t.amount?fmtPHP(t.amount):'')} </div>`).join('');
+          container.innerHTML=list.map(checkRow).join('');
         }
       }
 
@@ -2915,11 +2969,9 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         const max=Math.max(1,...f.history.flatMap(h=>[h[2],h[3]]));
         byId('finance-body').insertAdjacentHTML('beforeend','<strong>Last six periods</strong><small>Income in green · spending in orange · newest first</small>'+f.history.map(([day,end,inc,out])=>
           '<div class="history-line"><span>'+fmtDate(day)+'</span><div><i style="width:'+inc*100/max+'%"></i><i style="width:'+out*100/max+'%"></i></div><b>'+fmtPHP(inc)+'<br>'+fmtPHP(out)+'</b></div>').join(''));
-        const html=f.goals.map(t=>bar(t.title,fmtPHP(t.saved||0)+(t.amount?' / '+fmtPHP(t.amount):' saved'),t.amount?100*(t.saved||0)/t.amount:0,'var(--primary)','b'+t.id)).join('')||'Add a savings goal using +';
-        byId('goal-list').innerHTML=byId('goal-tasks').innerHTML=html;
+        byId('goal-list').innerHTML=f.goals.map(checkRow).join('')||'Add a savings goal using +';
         byId('goal-count').textContent=f.goals.filter(t=>!t.completed).length+' active';
         byId('method-summary').textContent=f.methods.length&&st.spent?f.methods[0][0]+' · '+Math.round(f.methods[0][1]/st.spent)+'%':'';
-        byId('goals-notice').textContent=f.goals.length?'Saved amounts track progress only. Mark an account as Savings in Money to set funds aside.':'';
       }
       function sheetReport(){
         const s=getPeriodStats(activePeriod,getTotals().budget), spent=new Map(), flow=new Map();
@@ -3610,7 +3662,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         if (delTx) { recycle('t',delTx.dataset.deleteTx); return; }
 
         const togTk = e.target.closest('[data-toggle-task]');
-        if (togTk) { const tk = state.tasks.find(t => t.id === togTk.dataset.toggleTask); if (tk) { tk.completed = !tk.completed; saveState(); renderAll(); } return; }
+        if (togTk) { const tk = state.tasks.find(t => t.id === togTk.dataset.toggleTask); if (tk) { const was=tk.completed;tk.completed=togTk.checked;if(!saveState()){tk.completed=was;startLog()}renderAll(); } return; }
 
         const payTk = e.target.closest('[data-pay-task]');
         if (payTk) {
@@ -4271,7 +4323,22 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       if (window._jkClockTimer) clearInterval(window._jkClockTimer);
       if (window._jkGreetTimer) clearInterval(window._jkGreetTimer);
       window._jkClockTimer = setInterval(updateLiveClock, 1000);
-      window._jkGreetTimer = setInterval(nextGreeting, 4000);
+      const welcomeScreen=byId('jk-intro');
+      if(welcomeScreen)document.addEventListener('DOMContentLoaded',()=>{
+        if(!welcomeScreen.isConnected)return;
+        const rotating=!state.greetingMode||state.greetingMode==='auto';
+        function welcome(delay,duration){
+          const line=document.createElement('div'),language=document.createElement('small');
+          line.className='jk-hello';
+          line.textContent=byId('home-greeting-text').textContent;
+          language.textContent=byId('home-greeting-lang').textContent;
+          line.append(language);welcomeScreen.append(line);
+          line.animate([{opacity:0,transform:'translateY(10px)'},{offset:.19,opacity:1,transform:'none'},{offset:.8,opacity:1,transform:'none'},{opacity:0,transform:'translateY(-7px)'}],{delay,duration,fill:'both',easing:'ease-in-out'});
+        }
+        welcome(1480,rotating?1350:2650);
+        if(rotating)setTimeout(()=>{if(welcomeScreen.isConnected){greetingIdx=(greetingIdx+1)%GREETINGS.length;renderGreeting(false);welcome(0,1340)}},2810);
+      },{once:true});
+      window._jkGreetTimer = setInterval(()=>{if(!byId('jk-intro'))nextGreeting()},4000);
 
       applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F',false);
       renderAll();
