@@ -32,7 +32,7 @@ function writeSheet_(e) {
   var current=sync.getRange('B1').getValue()||null;
   if(current instanceof Date)current=current.toISOString();
   if(payload.action==="report" && !payload.report.bank)return replyLegacy_();
-  if(payload.action==="report2"||payload.action==="report")return trackerReport_(ss,payload,current);
+  if(payload.action==="report3"||payload.action==="report2"||payload.action==="report")return trackerReport_(ss,payload,current);
   if(!payload.state || payload.expected!==current){
     return ContentService.createTextOutput(JSON.stringify({ok:false,conflict:true})).setMimeType(ContentService.MimeType.JSON);
   }
@@ -69,7 +69,7 @@ function writeSheet_(e) {
 }
 
 function trackerTab_(ss,name){
-  var props=PropertiesService.getScriptProperties(), key='jk.report.'+name;
+  var props=PropertiesService.getScriptProperties(), key='standalone.tab.'+name;
   var tab=ss.getSheets().find(function(t){return String(t.getSheetId())===props.getProperty(key)});
   if(!tab){
     var title='JK · '+name;
@@ -83,6 +83,19 @@ function trackerTab_(ss,name){
 function trackerReport_(ss,p,current){
   function reply(x){return ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON)}
   if(!current||p.expected!==current)return reply({stale:true});
+  var mainId=ss.getId();
+  var props=PropertiesService.getScriptProperties();
+  var id=props.getProperty('standalone.id');
+  if(id===mainId)throw Error('Report destination must be a separate spreadsheet.');
+  if(!id){
+    ss=SpreadsheetApp.create('JK Budget Tracker · Reports');
+    props.setProperty('standalone.id',ss.getId());
+    var first=ss.getSheets()[0];
+    first.setName('JK · Dashboard');
+    props.setProperty('standalone.tab.Dashboard',String(first.getSheetId()));
+  }else{
+    ss=SpreadsheetApp.openById(id);
+  }
   var r=p.report, green='#165440', mint='#e6f4ee', orange='#e58348';
   var fmt='"'+(['₱','$','€','£','¥','₩'].includes(r.currency)?r.currency:'')+'"#,##0.00';
   function safe(x){return typeof x==='number'?x:("'"+String(x==null?'':x))}
@@ -122,6 +135,11 @@ function trackerReport_(ss,p,current){
   table('Goals',['Goal','Target date','Target','Saved','Still needed','Status'],r.goals,[3,4,5]);
   var history=table('History',['Period start','End','Income','Expenses','Budget','Budget left'],r.history,[3,4,5,6]);
   var methods=table('Methods',['Method','Spent'],r.methods,[2]);
+  if(r.earnings){
+    table('Interest',['Account','Balance','Interest this period','Last checked'],r.earnings.bankRows,[2,3]);
+    table('Deposits',['Time deposit','Principal','Annual rate (%)','Tax (%)','Start','Maturity','Est. net','Est. value','Auto-renew'],r.earnings.terms,[2,7,8]);
+    table('Adjustments',['Date','Description','Type','From','To','Change','Notes'],r.adjustments,[6]);
+  }
   var flow=table('Cash flow',['Period','Income','Expenses'],r.flow,[2,3]);
   d.getCharts().forEach(function(c){d.removeChart(c)});
   d.getRange('A1:F100').breakApart();

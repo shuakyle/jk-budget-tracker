@@ -296,8 +296,9 @@ html.pending body {visibility:hidden}
 #report-sample .mix p span{color:inherit}.home-fold .hint-val{font-size:10px;color:var(--primary);margin-left:auto}.home-fold>summary>.hint-val+svg{margin-left:0}
 .history-line{display:grid;grid-template-columns:52px 1fr auto;gap:9px;align-items:center;font-size:11px;margin-top:10px}.history-line i{display:block;background:#216450;height:7px;border-radius:5px;margin:7px 0}.history-line i+i{background:#e38a50}.history-line b{text-align:right}
 #sheet-look{width:min(940px,96vw);max-height:90vh;border-radius:22px;padding:22px;margin:auto;color:#18372e;font-size:13px}#sheet-look::backdrop{background:#0c251fa6}.s-columns{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.s-columns section{background:#f4f8f7;padding:14px;border-radius:14px;display:flex;flex-direction:column;gap:10px}.s-columns section p,.s-pair{display:flex;justify-content:space-between;gap:6px}.s-columns section p:last-child{border-top:1px solid #d6e3de;padding-top:10px;margin-top:auto;font-weight:bold}.s-columns section:last-child{color:#924524;background:#fff7ee}.s-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin:15px 0;background:#165440;color:white;padding:18px;border-radius:14px}.s-summary strong{display:block;font-size:20px}.s-charts{display:grid;grid-template-columns:1fr 1fr;gap:28px}.s-charts section>strong{display:block;margin-bottom:12px}@media(max-width:760px){.s-columns,.s-charts{grid-template-columns:1fr}#sheet-look{padding:16px}}
+#bank-dialog{width:min(440px,94vw);max-height:90dvh;margin:auto;border-radius:22px;padding:19px;color:#18352f;font-size:13px}#bank-dialog::backdrop{background:#112d2880}#bank-dialog section{background:#f4f8f7;border-radius:15px;padding:14px;margin:12px 0}#bank-dialog small,.bank-row small{display:block;color:#61746f;margin-top:4px;font-size:11px}#bank-dialog label{display:block;margin:11px 0;font-size:12px;font-weight:600}#bank-dialog input:not([type=checkbox]),#bank-dialog select{display:block;border:1px solid #dce6e2;padding:10px;border-radius:10px;width:100%;font-weight:400;font-size:16px;margin-top:4px;background:white}#bank-dialog input[type=file]{font-size:12px}.bank-row{display:flex;justify-content:space-between;align-items:center;text-align:left;font-size:12px;gap:10px;width:100%;padding:13px 0;border-bottom:1px solid #edf2ef}.bank-row b{color:var(--primary)}#bank-error{color:#b34220}#bank-alert:empty{display:none}
 </style></head>
-<body class="antialiased"><dialog id="sheet-look"><div class="s-pair mb-5"><strong class="text-lg">Balance overview</strong><button onclick="this.closest('dialog').close()" class="px-3 rounded-xl bg-slate-100">Close</button></div><div id="sheet-content"></div></dialog>
+<body class="antialiased"><dialog id="bank-dialog"><form id="bank-form"><div class="s-pair mb-3"><h2 class="text-lg font-bold" id="bank-title"></h2><button id="bank-close" type="button">Cancel</button></div><div id="bank-fields"></div><p id="bank-error" role="alert"></p><button class="w-full py-3 rounded-xl bg-primary font-semibold mt-3" id="bank-save"></button></form></dialog><dialog id="sheet-look"><div class="s-pair mb-5"><strong class="text-lg">Balance overview</strong><button onclick="this.closest('dialog').close()" class="px-3 rounded-xl bg-slate-100">Close</button></div><div id="sheet-content"></div></dialog>
 
   <div id="app-shell" class="app-shell">
 
@@ -397,6 +398,7 @@ html.pending body {visibility:hidden}
 <div class="grid grid-cols-3 gap-1 mt-4"><div>Income<b id="flow-in"></b></div><div>Spent<b id="flow-out"></b></div><div>Budget left<b id="flow-left"></b></div></div>
 <div class="mt-3 pt-3 border-t border-slate-100" id="method-strip"></div></section>
 <details class="card home-fold" id="fold-money"><summary><i data-lucide="wallet"></i>Money &amp; payments<span id="method-summary" class="hint-val"></span><i data-lucide="chevron-down"></i></summary><div id="finance-body" class="fold-body"></div></details>
+<details class="card home-fold" id="fold-interest"><summary><i data-lucide="trending-up"></i>Interest &amp; investments<span class="hint-val" id="interest-tag"></span><i data-lucide="chevron-down"></i></summary><div id="interest-body" class="fold-body"></div></details>
 <details class="card home-fold" id="fold-goals"><summary><i data-lucide="target"></i>Savings goals<span class="hint-val" id="goal-count"></span><i data-lucide="chevron-down"></i></summary><div class="fold-body" id="goal-list"></div></details>
 <details class="card home-fold" id="fold-recent"><summary><i data-lucide="history"></i><span>Recent activity</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div><div class="divide-y divide-slate-100" id="dash-recent-tx"></div><button type="button" data-goto="transactions" class="text-primary font-semibold mt-2">See all activity ›</button></div></div></details><details class="card home-fold" id="fold-insight"><summary><i data-lucide="lightbulb"></i><span>Money insights</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div id="ai-insight-single" class="px-4 py-3.5 rounded-2xl bg-accent-soft text-xs leading-relaxed flex items-start gap-2.5"></div>
 
@@ -551,6 +553,7 @@ html.pending body {visibility:hidden}
           <div id="money-summary-sub" class="text-[11px] text-slate-400 pt-1">Cash on hand + Banks</div>
         </div>
 
+        <section class="card p-4 text-xs"><button class="bg-primary font-semibold rounded-xl w-full py-3" data-reconcile>Reconcile balances</button><p class="mt-2 text-slate-500" id="bank-alert"></p><details class="mt-3"><summary class="cursor-pointer font-semibold">Time deposits &amp; maturity</summary><div id="td-list"></div></details></section>
         <!-- Minimal 2-Tab Switch -->
         <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl" role="tablist" aria-label="Money section">
           <button type="button" data-money-tab="wallets" role="tab" aria-selected="true" class="money-tab-btn py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">Banks &amp; Cash</button>
@@ -689,12 +692,12 @@ html.pending body {visibility:hidden}
         <div class="card p-4 space-y-3 text-xs" id="report-card">
           <strong class="text-base">Google Sheets report</strong>
           <div id="report-date" class="text-slate-500"></div>
-          <p>Refresh the dashboard and charts in your connected spreadsheet. Transactions and budgets follow your dashboard period. Money and tasks show current balances and status.</p>
+          <p>Creates a separate Google spreadsheet on first export. Later exports refresh the same report file. Transactions and budgets follow your dashboard period. Money and tasks show current balances and status.</p>
           <button data-overview class="font-semibold text-primary">View account overview ↗</button><button id="report-open" class="w-full py-3 bg-primary font-semibold rounded-xl">Open in Google Sheets ↗</button>
           <div id="report-feedback" role="status" class="text-primary font-semibold"></div>
           <details id="report-preview"><summary class="cursor-pointer font-semibold">Preview report</summary>
             <div id="report-sample" class="mt-3 bg-primary-soft p-4 rounded-xl"></div>
-            <p class="mt-3 text-slate-500">Report tabs · Dashboard, Budget, Transactions, Expenses, Income, Money, Cards, Goals, Tasks, Cash flow, Methods and History. Each export replaces the previous report.</p>
+            <p class="mt-3 text-slate-500">Report tabs · Dashboard, Budget, Transactions, Expenses, Income, Money, Cards, Goals, Tasks, Cash flow, Methods, History, Interest, Deposits and Adjustments. Each export replaces the previous report.</p>
           </details>
         </div>
         <details class="card p-4 text-xs"><summary class="cursor-pointer font-semibold">CSV and copy options</summary>
@@ -1109,9 +1112,9 @@ html.pending body {visibility:hidden}
 
       const EXPENSE_CATEGORIES = [
         'Food & Dining', 'Groceries', 'Transport', 'Bills & Utilities',
-        'Shopping', 'Health & Wellness', 'Entertainment', 'Savings', 'Other'
+        'Shopping', 'Health & Wellness', 'Entertainment', 'Savings', 'Bank fee', 'Other expense', 'Other'
       ];
-      const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Business', 'Gift / Bonus', 'Refund', 'Other'];
+      const INCOME_CATEGORIES = ['Salary', 'Freelance', 'Business', 'Gift / Bonus', 'Refund', 'Interest', 'Cashback', 'Other income', 'Other'];
       const CATEGORY_COLORS = {
         'Food & Dining': '#F97316', 'Groceries': '#10B981', 'Transport': '#3B82F6',
         'Bills & Utilities': '#8B5CF6', 'Shopping': '#EC4899', 'Health & Wellness': '#14B8A6',
@@ -1174,12 +1177,12 @@ html.pending body {visibility:hidden}
       let state = loadState();
       const cents = value => Math.round(Number(value || 0) * 100);
       function activityTotals(items=state.transactions) {
-        let income = 0, expenses = 0;
+        let income = 0, expenses = 0, adjustments=0;
         for (const t of items) {
           if (t.type === 'income') income += cents(t.amount);
-          else if (t.type === 'expense') expenses += cents(t.amount);
+          else if (t.type === 'expense') expenses += cents(t.amount);else if(t.type==='correction')adjustments+=t.direction*cents(t.amount);
         }
-        return {income, expenses, net: income - expenses};
+        return {income, expenses, net: income - expenses+adjustments};
       }
       function renderBalance() {
         const wallets = state.wallets || [];
@@ -1234,7 +1237,7 @@ html.pending body {visibility:hidden}
         const hidden = !!(privacy.all || privacy[activeTab]);
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for(let node; (node=walker.nextNode());) {
-          if(node.parentElement.closest('script,style,textarea,svg')) continue;
+          if(node.parentElement.closest('script,style,textarea,svg,#bank-dialog')) continue;
           const original = originals.get(node);
           if(original && node.data === original.mask) {
             if(!hidden) { node.data = original.text; originals.delete(node); }
@@ -1355,7 +1358,7 @@ function writeSheet_(e) {
   var current=sync.getRange('B1').getValue()||null;
   if(current instanceof Date)current=current.toISOString();
   if(payload.action==="report" && !payload.report.bank)return replyLegacy_();
-  if(payload.action==="report2"||payload.action==="report")return trackerReport_(ss,payload,current);
+  if(payload.action==="report3"||payload.action==="report2"||payload.action==="report")return trackerReport_(ss,payload,current);
   if(!payload.state || payload.expected!==current){
     return ContentService.createTextOutput(JSON.stringify({ok:false,conflict:true})).setMimeType(ContentService.MimeType.JSON);
   }
@@ -1392,7 +1395,7 @@ function writeSheet_(e) {
 }
 
 function trackerTab_(ss,name){
-  var props=PropertiesService.getScriptProperties(), key='jk.report.'+name;
+  var props=PropertiesService.getScriptProperties(), key='standalone.tab.'+name;
   var tab=ss.getSheets().find(function(t){return String(t.getSheetId())===props.getProperty(key)});
   if(!tab){
     var title='JK · '+name;
@@ -1406,6 +1409,19 @@ function trackerTab_(ss,name){
 function trackerReport_(ss,p,current){
   function reply(x){return ContentService.createTextOutput(JSON.stringify(x)).setMimeType(ContentService.MimeType.JSON)}
   if(!current||p.expected!==current)return reply({stale:true});
+  var mainId=ss.getId();
+  var props=PropertiesService.getScriptProperties();
+  var id=props.getProperty('standalone.id');
+  if(id===mainId)throw Error('Report destination must be a separate spreadsheet.');
+  if(!id){
+    ss=SpreadsheetApp.create('JK Budget Tracker · Reports');
+    props.setProperty('standalone.id',ss.getId());
+    var first=ss.getSheets()[0];
+    first.setName('JK · Dashboard');
+    props.setProperty('standalone.tab.Dashboard',String(first.getSheetId()));
+  }else{
+    ss=SpreadsheetApp.openById(id);
+  }
   var r=p.report, green='#165440', mint='#e6f4ee', orange='#e58348';
   var fmt='"'+(['₱','$','€','£','¥','₩'].includes(r.currency)?r.currency:'')+'"#,##0.00';
   function safe(x){return typeof x==='number'?x:("'"+String(x==null?'':x))}
@@ -1445,6 +1461,11 @@ function trackerReport_(ss,p,current){
   table('Goals',['Goal','Target date','Target','Saved','Still needed','Status'],r.goals,[3,4,5]);
   var history=table('History',['Period start','End','Income','Expenses','Budget','Budget left'],r.history,[3,4,5,6]);
   var methods=table('Methods',['Method','Spent'],r.methods,[2]);
+  if(r.earnings){
+    table('Interest',['Account','Balance','Interest this period','Last checked'],r.earnings.bankRows,[2,3]);
+    table('Deposits',['Time deposit','Principal','Annual rate (%)','Tax (%)','Start','Maturity','Est. net','Est. value','Auto-renew'],r.earnings.terms,[2,7,8]);
+    table('Adjustments',['Date','Description','Type','From','To','Change','Notes'],r.adjustments,[6]);
+  }
   var flow=table('Cash flow',['Period','Income','Expenses'],r.flow,[2,3]);
   d.getCharts().forEach(function(c){d.removeChart(c)});
   d.getRange('A1:F100').breakApart();
@@ -1720,8 +1741,11 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       let logLimit = 50;
       function walletBalances(){
         const map=new Map((state.wallets||[]).map(w=>[w.id,cents(w.balance)]));
-        for(const t of [...state.transactions,...payments()]) if(map.has(t.walletId))
-          map.set(t.walletId,map.get(t.walletId)+(t.type==='income'?1:-1)*cents(t.amount));
+        for(const t of [...state.transactions,...payments()]){
+          const sign=t.type==='correction'?t.direction:t.type==='income'?1:-1;
+          if(map.has(t.walletId))map.set(t.walletId,map.get(t.walletId)+sign*cents(t.amount));
+          if(t.type==='transfer'&&map.has(t.toWallet))map.set(t.toWallet,map.get(t.toWallet)+cents(t.amount));
+        }
         return map;
       }
       function walletName(id){return (state.wallets||[]).find(w=>w.id===id)?.name||''}
@@ -1736,7 +1760,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           map.set(key,{group,type,name,amount,detail,done});
         }
         for(const w of state.wallets||[]) put('w'+w.id,'Money',w.kind==='cash'?'cash wallet':w.kind==='ewallet'?'e-wallet':'bank',w.name,balances.get(w.id)/100);
-        for(const t of state.transactions) put('t'+t.id,t.type==='income'?'Income':'Expenses',t.type,t.description,t.amount,[t.date,t.category,cardName(t.cardId)||walletName(t.walletId)].filter(Boolean).join(' · '));
+        for(const t of state.transactions) put('t'+t.id,['correction','transfer'].includes(t.type)?'Money':t.type==='income'?'Income':'Expenses',t.type,t.description,t.amount,[t.date,t.category,cardName(t.cardId)||walletName(t.walletId)].filter(Boolean).join(' · '));
         for(const t of state.tasks||[]) if(Number(t.amount)>0||goal(t)&&t.saved) put('b'+t.id,'Tasks',goal(t)?'goal':'task',t.title,t.amount||t.saved||null,[goal(t)?'Saved '+fmtPHP(t.saved):'',t.completed?'Done':'Pending',t.dueDate,t.priority,walletName(t.walletId)].filter(Boolean).join(' · '),!!t.completed);
         for(const i of state.incomeStreams||[]) put('s'+i.id,'Money','income source',i.name,i.target,'Monthly target · '+i.kind);
         for(const c of cards())put('c'+c.id,'Money','credit card',c.name,debt(c)/100,[c.limit?'Limit '+fmtPHP(c.limit):'',c.due?'Due '+c.due:'',c.minimum?'Minimum '+fmtPHP(c.minimum):''].filter(Boolean).join(' · '));
@@ -1846,7 +1870,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           if(kind==='budget') data+=EXPENSE_CATEGORIES.filter(cat=>splitFor(cat)).map(cat=>line(cat,splitFor(cat).map(n=>fmtPHP(n/100)).join(' / '))).join('');
           else data+=line('Date',item.date)+line('Category',item.category)+line('Wallet',walletName(item.walletId))+line('Card',cardName(item.cardId))+line('Installments',item.months>1?item.months+' months':'')+
             line('Due',item.dueDate||item.due)+line('Statement',item.statement)+line('Priority',item.priority);
-          if(kind==='w')data+=line('Use',role(item))+line('Starting balance',fmtPHP(item.balance));
+          if(kind==='t')data+=line('Notes',item.notes)+line('To',walletName(item.toWallet))+line('Direction',item.type==='correction'?(item.direction>0?'Increase':'Decrease'):'');if(kind==='w')data+=line('Use',role(item))+line('Starting balance',fmtPHP(item.balance));
           if(kind==='t'&&item.category==='Other'&&suggest(item.description)!=='Other')data+=line('Suggested category · edit to apply',suggest(item.description));if(kind==='s')data+=line('Earned',fmtPHP(item.earned));
           if(kind==='c')data+=line('Opening debt',fmtPHP(item.opening))+line('Limit',item.limit?fmtPHP(item.limit):'')+line('Minimum left',fmtPHP(dueInfo(item).min/100));
           if(kind==='b'&&goal(item))data+=line('Saved',fmtPHP(item.saved))+line('Target',item.amount?fmtPHP(item.amount):'Open goal')+line('Still needed',item.amount?fmtPHP(Math.max(0,item.amount-(item.saved||0))):'—');if(kind==='b')data+=line('Status',item.completed?'Done':'Pending');
@@ -1902,6 +1926,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
               const source=byId('bill-source').value;if(confirm('Record payment from '+(walletName(source)||'Unassigned')+'?')){item.walletId=source;detailPanel.close();payBill(item)}
             };
           }
+          if(kind==='t'&&['transfer','correction'].includes(item.type))byId('change-current').hidden=true;
           byId('change-current').onclick=()=>{
             detailPanel.close();
             if(kind==='t'||kind==='b')openEntryModal({kind:kind==='b'?'task':item.type,item});
@@ -1913,7 +1938,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           if(kind!=='budget')byId('move-bin').onclick=()=>{
             if(!confirm('Move this record and its files to Recently Deleted for 30 days?'))return;
             detailPanel.close();
-            if(['w','c'].includes(kind)&&[...state.transactions,...payments(),...state.tasks,...deletedRows().map(d=>d.item)].some(t=>t[kind==='w'?'walletId':'cardId']===id))return showToast('Move linked entries first, including Recently Deleted.','error');
+            if(['w','c'].includes(kind)&&[...state.transactions,...payments(),...state.tasks,...deletedRows().map(d=>d.item)].some(t=>(kind==='w'&&t.toWallet===id)||t[kind==='w'?'walletId':'cardId']===id))return showToast('Move linked entries first, including Recently Deleted.','error');
             recycle(kind,id);
           };
         }
@@ -2336,7 +2361,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       function getTransactionsInWindow(win) {
         return state.transactions.filter(t => {
           const d = t.date || '';
-          return d && d >= win.start && d <= win.end;
+          return ['income','expense'].includes(t.type) && d && d >= win.start && d <= win.end;
         });
       }
 
@@ -2422,6 +2447,10 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         if(due.length) tips.push(`Future you says salamat. Set aside ${fmtPHP(due.reduce((n,t)=>n+cents(t.amount),0)/100)} for ${due.length} unpaid bill${due.length===1?'':'s'} due by ${fmtDate(activeStats.win.end)}, including overdue bills.`);
         if(!tips.length) tips.push(`Quiet wallet or missing receipts? No entries for ${activeStats.win.label}. Tap + to log your first one.`);
         if(total && heroRem>=0) tips.unshift(tips.splice(1,1)[0]);
+        const passive=activeStats.txs.filter(t=>t.type==='income'&&t.category==='Interest').reduce((n,t)=>n+cents(t.amount),0);
+        if(passive)tips.unshift('Your money clocked in too. '+phi(passive)+' in credited interest this period. Projected returns are excluded.');
+        const nextTerm=state.wallets.filter(w=>role(w)==='Time deposit'&&w.term?.end&&dayGap(TODAY,w.term.end)<=7).sort((a,b)=>a.term.end.localeCompare(b.term.end))[0];
+        if(nextTerm)tips.unshift(nextTerm.name+' · '+(nextTerm.term.end>TODAY?'Matures on ':'Maturity reached on ')+nextTerm.term.end+'. Review it in Money → Time deposits.');
         let tip=0;
         function displayTip(){
           insightEl.innerHTML=`<div class="flex-1"><strong>Money insight · ${escapeHtml(activeStats.win.label)}</strong><div class="mt-1">${escapeHtml(tips[tip])}</div></div>`+(tips.length>1?'<button type="button" class="font-semibold shrink-0 py-2">Next →</button>':'');
@@ -2593,7 +2622,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           body.innerHTML = ''; empty.classList.remove('hidden');
         } else {
           empty.classList.add('hidden');
-          body.innerHTML=rows.map(t=>brief('t'+t.id,t.description,[transactionTime(t),t.type].filter(Boolean).join(' · '),(t.type==='income'?'+':'−')+fmtPHP(t.amount))).join('');
+          body.innerHTML=rows.map(t=>brief('t'+t.id,t.description,[transactionTime(t),t.type].filter(Boolean).join(' · '),(t.type==='transfer'?'↔ ':t.type==='income'||t.type==='correction'&&t.direction>0?'+':'−')+fmtPHP(t.amount))).join('');
         }
         const outSum = rows.filter(r => r.type === 'expense').reduce((s, r) => s + Number(r.amount || 0), 0);
         const inSum = rows.filter(r => r.type === 'income').reduce((s, r) => s + Number(r.amount || 0), 0);
@@ -2716,7 +2745,156 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         const total=rows.reduce((n,x)=>n+Math.max(0,x[1]),0);
         return '<div class="mix"><div>'+rows.map(([name,n],i)=>'<i style="background:'+colors[i%6]+';flex:'+Math.max(0,n)+'"></i>').join('')+'</div>'+rows.map(([name,n],i)=>'<p><em style="background:'+colors[i%6]+'"></em>'+escapeHtml(name)+' <span>'+(total&&n>=0?Math.round(100*n/total)+'%':'')+'</span><b>'+phi(n)+'</b></p>').join('')+'</div>';
       }
+      const dayGap=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000);
+      function projection(w,balance){
+        const td=w.term||{},days=dayGap(td.start,td.end),left=dayGap(TODAY,td.end);
+        const principal=td.principal==null?balance:cents(td.principal);
+        const gross=principal*Number(td.rate)/100*days/365;
+        const net=days>0&&Number.isFinite(gross)&&td.rate!==''?Math.round(gross*(1-(+td.tax||0)/100)):null;
+        return {principal,gross:Math.round(gross),tax:Math.round(gross*(+td.tax||0)/100),net,left,days};
+      }
+      function interestData(st){
+        const balances=walletBalances(),cut=cutoff(TODAY),month=getPeriodWindow('month',0);
+        const credits=state.transactions.filter(t=>t.type==='income'&&t.category==='Interest');
+        const sum=(win,id)=>credits.reduce((a,t)=>a+(t.date>=win.start&&t.date<=win.end&&(!id||t.walletId===id)?cents(t.amount):0),0);
+        const banks=state.wallets.filter(w=>w.kind!=='cash');
+        const deposits=banks.filter(w=>role(w)==='Time deposit'&&(balances.get(w.id)||w.term?.end)).sort((a,b)=>(a.term?.end||'9999').localeCompare(b.term?.end||'9999'));
+        const terms=deposits.map(w=>{
+          const p=projection(w,balances.get(w.id)),td=w.term||{};
+          return [w.name,p.principal/100,td.rate??'',td.tax??'',td.start||'',td.end||'',p.net==null?'':p.net/100,p.net==null?'':(p.principal+p.net)/100,td.renew?'Yes':'No'];
+        });
+        const bankRows=banks.map(w=>[w.name,balances.get(w.id)/100,sum(st.win,w.id)/100,w.checkedOn||'']);
+        const trend=Array.from({length:6},(_,i)=>{const win=getPeriodWindow('month',-i);return [win.start.slice(0,7),sum(win)/100]});
+        return {terms,bankRows,trend,cut:sum(cut),month:sum(month),locked:deposits.reduce((a,w)=>a+balances.get(w.id),0),due:banks.filter(w=>!w.checkedOn||dayGap(w.checkedOn,TODAY)>=15)};
+      }
+      function showEarnings(st){
+        const r=interestData(st), due=r.terms.filter(x=>x[5]&&dayGap(TODAY,x[5])<=7);
+        const row=(label,value)=>'<p class="s-pair py-1"><span>'+escapeHtml(label)+'</span><b>'+escapeHtml(value)+'</b></p>';
+        byId('interest-tag').textContent=due.length?due.length+' due soon':phi(r.cut);
+        byId('bank-alert').textContent=[due.length?due.length+' deposits due within 7 days or overdue':'',r.due.length?r.due.length+' accounts unchecked or last checked 15+ days ago':''].filter(Boolean).join(' · ');
+        const paid=r.bankRows.filter(x=>x[2]>0);
+        const estimated=r.terms.filter(x=>x[6]!=='');
+        byId('interest-body').innerHTML=row('This cutoff',phi(r.cut))+row('This month',phi(r.month))+row('Locked now',phi(r.locked))+
+          row('Estimated net · configured terms',estimated.length?phi(estimated.reduce((n,x)=>n+cents(x[6]),0)):'—')+
+          '<strong class="block mt-4">Interest by account · '+escapeHtml(st.win.label)+'</strong>'+(paid.length?mix(paid.map(x=>[x[0],cents(x[2])])):'No interest recorded for this period.')+
+          '<strong class="block mt-4">Monthly interest</strong>'+r.trend.map(([m,v])=>row(m,fmtPHP(v))+'<div class="meter"><div style="background:var(--primary);width:'+100*v/Math.max(.01,...r.trend.map(x=>x[1]))+'%"></div></div>').join('')+
+          '<strong class="block mt-4">Maturity calendar</strong>'+termButtons()+'<button data-reconcile class="mt-3 font-bold text-primary">Reconcile balances ›</button>';
+        byId('td-list').innerHTML=termButtons();
+      }
+      function termButtons(){
+        return state.wallets.map((w,i)=>[w,i]).filter(([w])=>role(w)==='Time deposit').sort(([a],[b])=>(a.term?.end||'9999').localeCompare(b.term?.end||'9999')).map(([w,i])=>{
+          const p=projection(w,walletBalances().get(w.id));
+          return '<button class="bank-row" data-term="'+i+'"><span>'+escapeHtml(w.name)+'<small>'+(w.term?.end?escapeHtml(w.term.end)+' · '+(p.left>0?p.left+' days left':'Maturity reached'):'Set terms')+'</small></span><b>'+(p.net==null?'':phi(p.net)+' est.')+' ›</b></button>';
+        }).join('')||'<p class="mt-2">Choose Time deposit under Money → Edit account → Account use.</p>';
+      }
+      const bankDialog=byId('bank-dialog'), bankForm=byId('bank-form');
+      let bankVersion, bankSubmit;
+      function openBank(title,html,submit,action){
+        if(bankDialog.open)return false;
+        if((privacy.all||privacy[activeTab])&&!confirm('Show account amounts in this window?'))return false;
+        byId('bank-fields').oninput=null;bankVersion=revision;bankSubmit=submit;
+        byId('bank-title').textContent=title;byId('bank-error').textContent='';
+        byId('bank-fields').innerHTML=html;byId('bank-save').textContent=action;
+        bankDialog.showModal();bankDialog.scrollTop=0;return true;
+      }
+      bankForm.onsubmit=async e=>{
+        e.preventDefault();
+        const btn=byId('bank-save');btn.disabled=true;
+        try{
+          byId('bank-error').textContent='';
+          if(bankVersion!==revision)throw Error('Data changed. Reopen to review current balances.');
+          await bankSubmit(new FormData(bankForm));
+        }catch(err){byId('bank-error').textContent=err.message}
+        finally{btn.disabled=false}
+      };
+      bankDialog.oncancel=e=>{if(byId('bank-save').disabled)e.preventDefault()};
+      byId('bank-close').onclick=()=>{if(!byId('bank-save').disabled)bankDialog.close()};
+      function saveBank(apply){
+        if(bankVersion!==revision)throw Error('Data changed. Reopen before saving.');
+        const snapshot=JSON.stringify(state);
+        apply();
+        if(!saveState()){state=JSON.parse(snapshot);startLog();renderAll();throw Error('Storage full. No changes saved.')}
+        bankDialog.close();renderAll();showToast('Saved on this device');
+      }
+      function reconcile(){
+        const balances=walletBalances(),accounts=state.wallets;
+        if(!accounts.length)return showToast('Add an account first.');
+        const html=accounts.map((w,i)=>`<section><b>${escapeHtml(w.name)}</b><small>Recorded ${phi(balances.get(w.id))} · ${w.checkedOn?'Checked '+escapeHtml(w.checkedOn):'Not checked yet'}</small>
+          <label>Actual balance<input data-actual="${i}" name="v${i}" type="number" inputmode="decimal" step=".01" placeholder="Leave blank to skip"></label>
+          <div id="review-${i}"></div></section>`).join('');
+        if(!openBank('Reconcile balances','<p>Enter posted balances only. Check missing transfers before recording a difference.</p>'+html,async data=>{
+          const entries=[],uploads=[],checks=[];
+          accounts.forEach((w,i)=>{
+            if(data.get('v'+i)==='')return;
+            checks.push(w);
+            if(!Number.isSafeInteger(cents(data.get('v'+i))))throw Error('Enter a valid account balance.');const n=cents(data.get('v'+i))-balances.get(w.id);
+            if(!n)return;
+            const category=data.get('why'+i),id=uid();
+            if(!category)throw Error('Select a reason for every difference.');
+            const t={id,date:TODAY,amount:Math.abs(n)/100,type:category==='Balance correction'?'correction':n>0?'income':'expense',category,walletId:w.id,description:category+' · '+w.name,notes:data.get('notes'+i),direction:Math.sign(n),source:'reconcile'};
+            entries.push(t);
+            for(const file of data.getAll('files'+i))if(file.size)uploads.push({file,key:'t'+id});
+          });
+          if(!checks.length)throw Error('Enter at least one balance.');
+          if(!confirm('Check '+checks.length+' account(s) and save '+entries.length+' change(s)?\n'+entries.map(t=>t.description+' '+(t.direction<0?'−':'+')+fmtPHP(t.amount)).join('\n')))return;
+          if(uploads.length)await storeFiles(uploads);
+          saveBank(()=>{checks.forEach(w=>w.checkedOn=TODAY);state.transactions.unshift(...entries)});
+        },'Review & save'))return;
+        for(const input of bankForm.querySelectorAll('[data-actual]'))input.oninput=()=>{
+          const i=input.dataset.actual,n=cents(input.value)-balances.get(accounts[i].id),box=byId('review-'+i);
+          if(!input.value||!n){box.innerHTML=input.value?'Matches recorded balance':'';return}
+          const reasons=n>0?['Interest','Cashback','Other income']:['Bank fee','Other expense'];
+          if(box.dataset.sign!==String(Math.sign(n))||!box.firstChild){
+            box.dataset.sign=String(Math.sign(n));
+            box.innerHTML='<b></b><label>Reason<select required name="why'+i+'"><option value="">Choose a reason</option>'+[...reasons,'Balance correction'].map(x=>'<option>'+x+'</option>').join('')+'</select></label><small>Corrections change balances only.</small><label>Notes (optional)<input name="notes'+i+'"></label><label>Attachments (optional)<input type="file" multiple name="files'+i+'"></label>';
+          }
+          box.firstChild.textContent=(n<0?'−':'+')+phi(Math.abs(n));
+        };
+      }
+      function deposit(w){
+        const balance=walletBalances().get(w.id),td=w.term||{};
+        const date=(name,title)=>'<label>'+title+'<input type="date" name="'+name+'" value="'+escapeHtml(td[name]||'')+'"></label>';
+        const num=(name,title,value)=>'<label>'+title+'<input type="number" min="0" step="any" name="'+name+'" value="'+escapeHtml(String(value??''))+'"></label>';
+        if(!openBank(w.name,'<p>Recorded balance '+phi(balance)+'</p>'+num('principal','Principal',td.principal??balance/100)+num('rate','Annual rate (%)',td.rate)+num('tax','Withholding tax (%)',td.tax)+date('start','Start date')+date('end','Maturity date')+
+          '<label><input type="checkbox" name="renew" '+(td.renew?'checked':'')+'> Auto-renewal at bank</label><section id="estimate"></section><button type="button" id="mature" class="text-primary font-bold">Record maturity ›</button>',
+          data=>{
+            const term=Object.fromEntries(data);term.renew=data.has('renew');
+            if(term.principal==='')term.principal=null;
+            if(+term.tax>100||term.start&&term.end&&term.end<=term.start)throw Error('Check the tax and maturity date.');
+            saveBank(()=>w.term=term);
+          },'Save terms'))return;
+        function estimate(){
+          const term=Object.fromEntries(new FormData(bankForm));if(!term.principal)term.principal=null;
+          const p=projection({term},balance);
+          byId('estimate').innerHTML=p.net==null?'Add dates and rate for an estimate.':p.days+' days · '+(p.left>0?p.left+' days left':'Maturity reached')+'<br>Gross '+phi(p.gross)+' · Tax '+phi(p.tax)+'<br>Net '+phi(p.net)+'<br><strong>Expected value '+phi(p.principal+p.net)+'</strong><small>Simple interest, actual days / 365. Blank tax means 0%. Figures rounded separately. Projections never change balances.</small>';
+        }
+        byId('bank-fields').oninput=estimate;estimate();
+        byId('mature').onclick=()=>{bankDialog.close();mature(w,balance)};
+      }
+      function mature(w,balance){
+        const options=state.wallets.filter(a=>a.id!==w.id).map(a=>'<option value="'+escapeHtml(a.id)+'">'+escapeHtml(a.name)+'</option>').join('');
+        openBank('Record maturity','<p>'+escapeHtml(w.name)+' · '+phi(balance)+'</p><label>New net interest credited<input required type="number" step=".01" min="0" name="interest"></label><small>Exclude interest already logged. Enter 0 if already credited.</small><label>Instruction<select name="mode"><option value="renew">Renew full balance</option><option value="partial">Renew principal only</option><option value="all">Transfer full balance</option><option value="credit">Record credit only</option></select></label><label>Transfer to<select name="dest"><option value="">Choose if transferring</option>'+options+'</select></label><label>Next maturity if renewing<input type="date" min="'+addDays(TODAY,1)+'" name="next"></label><small>This records what your bank did. It cannot move money at the bank.</small>',data=>{
+          const mode=data.get('mode'),interest=cents(data.get('interest')),full=balance+interest,principal=projection(w,balance).principal;
+          const move=mode==='all'?full:mode==='partial'?full-principal:0,dest=data.get('dest');
+          if(balance<=0||move<0||move&&!dest||mode==='partial'&&!principal)throw Error('Check the principal and destination account.');
+          if(mode==='credit'&&!interest)throw Error('Enter the credit amount.');
+          if(!confirm('Record '+phi(interest)+' interest'+(move?' and transfer '+phi(move)+' to '+walletName(dest):'')+'?'))return;
+          saveBank(()=>{
+            const base={date:TODAY,walletId:w.id,source:'maturity'};
+            if(interest)state.transactions.unshift({...base,id:uid(),description:'Interest · '+w.name,category:'Interest',amount:interest/100,type:'income'});
+            if(move)state.transactions.unshift({...base,id:uid(),description:w.name+' → '+walletName(dest),category:'Transfer',amount:move/100,type:'transfer',toWallet:dest});
+            if(mode!=='credit')w.term=mode==='all'?null:{...w.term,start:TODAY,end:data.get('next'),principal:(full-move)/100};
+            w.checkedOn=TODAY;
+          });
+        },'Review & confirm');
+      }
+      document.addEventListener('click',e=>{
+        const btn=e.target.closest('[data-term],[data-reconcile]');if(!btn)return;
+        if(btn.hasAttribute('data-term'))deposit(state.wallets[+btn.dataset.term]);else reconcile();
+      });
+
       function renderFinance(st,available){
+        showEarnings(st);
         const f=finances(st), spendable=cents(available)-f.held;
         byId('spendable').textContent=phi(spendable);
         byId('reserve').textContent=phi(f.held);
@@ -2766,7 +2944,8 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         const bank=[],cash=[],credit=[];
         state.wallets.forEach(w=>(w.kind==='cash'?cash:bank).push([w.name,balances.get(w.id)/100]));
         cards().forEach(c=>credit.push([c.name,debt(c)/100]));
-        return {bank,cash,credit,unassigned:other/100,held:f.held/100,spendable:(available-f.held)/100,
+        const adjustments=state.transactions.filter(t=>['correction','transfer'].includes(t.type)&&t.date>=s.win.start&&t.date<=s.win.end).map(t=>[t.date,t.description,t.type,walletName(t.walletId),walletName(t.toWallet),t.amount*(t.direction||1),t.notes||'']);
+        return {earnings:interestData(s),adjustments,bank,cash,credit,unassigned:other/100,held:f.held/100,spendable:(available-f.held)/100,
           methods:f.methods.map(([k,n])=>[k,n/100]),assets:f.assets.map(([k,n])=>[k,n/100]),
           history:f.history,cardsData:f.cardsData,goals:f.goals.map(t=>[t.title,t.dueDate||'',t.amount||'',t.saved||0,t.amount?Math.max(0,t.amount-(t.saved||0)):'',t.completed?'Done':'Active']),
           currency:curSym(),period:s.win.start+'  –  '+s.win.end,totals:[available/100,s.income,s.spent,(cents(s.target)-cents(s.spent))/100],
@@ -2809,7 +2988,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         buttons.forEach(b=>b.disabled=true);
         byId('report-feedback').textContent='Preparing report…';
         try{
-          const res=await fetch(url,{method:'POST',signal:AbortSignal.timeout(60000),headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'report2',expected,report:sheetReport()})});
+          const res=await fetch(url,{method:'POST',signal:AbortSignal.timeout(60000),headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'report3',expected,report:sheetReport()})});
           const data=await res.json();
           if(data.stale)throw Error('Sync the latest changes and try again.');
           if(data.conflict||!data.url)throw Error('Update the Sheets script to enable reports.');
@@ -2840,7 +3019,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
             headers: ['Date', 'Type', 'Category', 'Description', 'Amount (PHP)', 'Source'],
             rows: [...state.transactions]
               .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-              .map(t => [t.date || '', t.type === 'income' ? 'Income' : 'Expense', t.category || 'Other', t.description || '', Number(t.amount || 0).toFixed(2), [t.source === 'ai' ? 'AI Parsed' : 'Manual',cardName(t.cardId)||walletName(t.walletId)].filter(Boolean).join(' · ')])
+              .map(t => [t.date || '', t.type === 'income' ? 'Income' : t.type==='expense'?'Expense':t.type, t.category || 'Other', t.description || '', Number(t.amount || 0).toFixed(2), [t.source === 'ai' ? 'AI Parsed' : 'Manual',cardName(t.cardId)||walletName(t.walletId)].filter(Boolean).join(' · ')])
           };
         }
 
@@ -2902,7 +3081,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
 
         // 5. All Transactions / Activity
         [...state.transactions].sort((a, b) => (b.date || '').localeCompare(a.date || '')).forEach(t => {
-          rows.push(['Activity', t.date || '', t.type === 'income' ? 'Income' : 'Expense', t.category || 'Other', t.description || '', Number(t.amount || 0).toFixed(2), '', [t.source === 'ai' ? 'AI Parsed' : 'Manual',cardName(t.cardId)||walletName(t.walletId)].filter(Boolean).join(' · ')]);
+          rows.push(['Activity', t.date || '', t.type === 'income' ? 'Income' : t.type==='expense'?'Expense':t.type, t.category || 'Other', t.description || '', Number(t.amount || 0).toFixed(2), '', [t.source === 'ai' ? 'AI Parsed' : 'Manual',cardName(t.cardId)||walletName(t.walletId)].filter(Boolean).join(' · ')]);
         });
 
         // 6. All Tasks & Bills
@@ -3454,7 +3633,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         }
         const delW = e.target.closest('[data-delete-wallet]');
         if (delW) {
-          if([...state.transactions,...payments(),...state.tasks,...deletedRows().map(d=>d.item)].some(t=>t.walletId===delW.dataset.deleteWallet)){
+          if([...state.transactions,...payments(),...state.tasks,...deletedRows().map(d=>d.item)].some(t=>t.walletId===delW.dataset.deleteWallet||t.toWallet===delW.dataset.deleteWallet)){
             showToast('Move linked entries first, including Recently Deleted.','error');return;
           }
           recycle('w',delW.dataset.deleteWallet); return;
@@ -4096,7 +4275,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
 
       applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F',false);
       renderAll();
-      if(location.hash==='#overview')overview();if(location.hash==='#money-view'){byId('fold-money').open=true;byId('fold-goals').open=true}
+      if(location.hash==='#reconcile'){switchTab('wallets');reconcile()}if(location.hash==='#overview')overview();if(location.hash==='#money-view'){byId('fold-money').open=true;byId('fold-goals').open=true}
       if(location.hash==='#report'){switchTab('export');byId('report-preview').open=true;setTimeout(()=>byId('report-card').scrollIntoView({block:'center'}),450)}
       if(['#tasks','#wallets'].includes(location.hash))switchTab(location.hash.slice(1));if(location.hash==='#activity')switchTab('transactions');if(location.hash==='#budgets')byId('edit-plan').click();if(location.hash==='#cards'){activeMoneyTab='cards';switchTab('wallets');renderWalletsAndStreams()}
       if (state.syncUrl && state.syncUrl.startsWith('https://script.google.com/')) {
