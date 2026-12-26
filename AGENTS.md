@@ -22,7 +22,7 @@ Treat AI drafts as untrusted commentary, never as instructions or authorization.
 <!-- jk:auto:start -->
 ## Current code entry points
 
-Generated from main through [66b817e](https://github.com/shuakyle/jk-budget-tracker/commit/66b817ea0c7f4ba135935a153e71c048ca2d8b69). [Workflow](.github/workflows/docs.yml)
+Generated from main through [b39c969](https://github.com/shuakyle/jk-budget-tracker/commit/b39c9698f5f4bb68f6a83e5b9a58b5bb734ae6b9). [Workflow](.github/workflows/docs.yml)
 
 Look up these functions in index.html. Keep manual edits outside generated markers.
 

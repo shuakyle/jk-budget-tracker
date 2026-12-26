@@ -63,7 +63,7 @@ Both jobs require public visibility and use standard Ubuntu runners under GitHub
 <!-- jk:auto:start -->
 ## Source revisions for troubleshooting
 
-Generated from main through [66b817e](https://github.com/shuakyle/jk-budget-tracker/commit/66b817ea0c7f4ba135935a153e71c048ca2d8b69). [Workflow](.github/workflows/docs.yml)
+Generated from main through [b39c969](https://github.com/shuakyle/jk-budget-tracker/commit/b39c9698f5f4bb68f6a83e5b9a58b5bb734ae6b9). [Workflow](.github/workflows/docs.yml)
 
 - [index.html](index.html) last changed in [c231b0a](https://github.com/shuakyle/jk-budget-tracker/commit/c231b0a0195e7158de76761a213be896be1b9907)
 - [manifest.webmanifest](manifest.webmanifest) last changed in [1075736](https://github.com/shuakyle/jk-budget-tracker/commit/10757364458e08d4c8c194f065e6a46c870d41cd)

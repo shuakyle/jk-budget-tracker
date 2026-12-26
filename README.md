@@ -48,7 +48,7 @@ The [guide workflow](.github/workflows/docs.yml) also drafts five short notes on
 <!-- jk:auto:start -->
 ## Current app inventory
 
-Generated from main through [66b817e](https://github.com/shuakyle/jk-budget-tracker/commit/66b817ea0c7f4ba135935a153e71c048ca2d8b69). [Workflow](.github/workflows/docs.yml)
+Generated from main through [b39c969](https://github.com/shuakyle/jk-budget-tracker/commit/b39c9698f5f4bb68f6a83e5b9a58b5bb734ae6b9). [Workflow](.github/workflows/docs.yml)
 
 Detected areas in [index.html](index.html) include Dashboard, Transactions, Money, Tasks and goals, History and recovery, Cloud and files.
 
