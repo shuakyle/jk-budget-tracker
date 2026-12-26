@@ -33,7 +33,7 @@ def context():
     def git(*args):
         return subprocess.check_output(['git', *args], text=True)
     commits = git('log', '--first-parent', '--invert-grep',
-                  '--grep=^Refresh generated tracker guides$', '-3', '--format=%H').split()
+                  '--grep=^Refresh generated tracker guides$', '-1', '--format=%H').split()
     facts = []
     for sha in commits:
         # No raw code, file contents, author details or arbitrary commit bodies.
@@ -45,7 +45,7 @@ def context():
     areas = [p for p in known if p in paths]
     if any(p.startswith('.github/') for p in paths):
         areas.append('GitHub automation')
-    return commits[0], 'Latest files: ' + ', '.join(areas) + '\nChanges newest first:\n' + '\n'.join(facts)
+    return commits[0], 'Latest files: ' + ', '.join(areas) + '\nLatest change:\n' + '\n'.join(facts)
 
 
 def generate(model, facts):
@@ -61,8 +61,8 @@ Fifth suggest a read only check of the result.
 """ + facts + """<|im_end|>
 <|im_start|>assistant
 """
-    grammar = r"""root ::= line "\n" line "\n" line "\n" line "\n" line
-line ::= [A-Z] [a-zA-Z ,'-]{11,150} "."
+    grammar = r"""root ::= "The update " line "\nThis may " line "\nConsider " line "\nTest " line "\nVerify " line
+line ::= [a-z] [a-zA-Z ,'-]{11,140} "."
 """
     cmd = ['docker', 'run', '--rm', '--network=none', '--read-only', '--cap-drop=ALL',
            '--security-opt=no-new-privileges', '--user=65534:65534', '--memory=5g',
@@ -70,6 +70,7 @@ line ::= [A-Z] [a-zA-Z ,'-]{11,150} "."
            IMAGE, '-m', '/model.gguf', '-t', '4', '-c', '2048', '-n', '300',
            '-no-cnv', '--temp', '0', '--no-display-prompt', '--grammar', grammar, '-p', prompt]
     output = subprocess.check_output(cmd, text=True, timeout=240)
+    output = output.strip().removesuffix(' [end of text]').strip()
     validate(output)
     return base64.b64encode(output.strip().encode()).decode()
 
