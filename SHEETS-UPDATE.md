@@ -1,8 +1,11 @@
-# Update Google Sheets sync
+# Enable simultaneous saves
 
-1. Save a private **Settings → Backup JSON** on each device before updating. Close older versions of the tracker. Use the device with your most complete current data first.
-2. Open the Google Sheet used for sync. Go to **Extensions → Apps Script**. Save a copy of the existing sync code. Replace the tracker sync code with [SheetsSync.gs](SheetsSync.gs) and save. Leave the separate Drive attachment project alone.
-3. Choose **Deploy → Manage deployments → Edit → New version → Deploy** for the existing Sheets web app. Keep the same URL and reserve the hidden _sync sheet for the tracker.
-4. Refresh the tracker on each device. Check the records on the first device before using **Push Now**. On the second device, choose **Pull Latest** and compare a known activity time. The new script supports longer histories by dividing large snapshots across cells.
+Wait until the new app version is published before upgrading your live sheet. For a preview, use a separate test spreadsheet and deployment.
 
-The Sheets web app accepts reads and writes from anyone with its URL if deployed for Anyone. Keep the URL and backups private. The synced data includes financial history. Update all devices before editing because older versions can overwrite history. Entries without a saved timestamp can be corrected in Activity.
+1. Save a private **Settings → Backup JSON** on each device. Check that your latest entries are present. If the devices have different unsynced entries, reconcile them before selecting a starting version. Close all old tracker tabs and the installed app.
+2. Open the sync spreadsheet and choose **Extensions → Apps Script**. Back up the existing script, then replace the tracker sync code with [SheetsSync.gs](SheetsSync.gs). Leave the separate Drive attachment project and upload key unchanged.
+3. Save and select **Deploy → Manage deployments → Edit → New version → Deploy** on the existing web app. Keep the same URL private. Anyone with this URL can read and modify financial data if access is set to Anyone.
+4. Refresh both clients. Check that **Auto-sync** is enabled and both use the same Sheets URL. If asked to initialize sync, use **Pull Latest** when the sheet is the complete version. Use **Push Now** only if the device should replace the sheet. Pull that baseline on the other device before entering data.
+5. Verify the status on each dashboard. While visible the app checks every 15 seconds and on return. Checks can wait until an editor closes. Pending entries are stored in this browser. Leave the app open online until synced before clearing browser data or reinstalling.
+
+Separate records merge by ID. Retrying an upload preserves IDs. Entering a purchase twice creates two records. If both devices change the same record differently, automatic sync pauses. Back up both versions and reconcile them before choosing a manual push or pull. The new script rejects uploads from older app versions.

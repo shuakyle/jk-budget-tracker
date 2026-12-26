@@ -1,8 +1,15 @@
-function doGet() {
+function locked_(action) {
+  var lock=LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return action(); }
+  finally { lock.releaseLock(); }
+}
+function doGet(){return locked_(readSheet_);}
+function readSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sync = ss.getSheetByName('_sync');
   if (!sync) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, state: null, updatedAt: null }))
+    return ContentService.createTextOutput(JSON.stringify({ protocol:2, ok: true, state: null, updatedAt: null }))
       .setMimeType(ContentService.MimeType.JSON);
   }
   var raw = sync.getRange('A1').getValue();
@@ -11,16 +18,23 @@ function doGet() {
   if(count>1 && raw==='jk-chunks-v1')raw=sync.getRange(2,1,count,1).getValues().map(function(r){return r[0].slice(1)}).join('');
   var parsed = null;
   try { parsed = raw ? JSON.parse(raw) : null; } catch (err) {}
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, state: parsed, updatedAt: updatedAt || null }))
+  return ContentService.createTextOutput(JSON.stringify({ protocol:2, ok: !raw || !!parsed, state: parsed, updatedAt: updatedAt || null }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function doPost(e) {
+function doPost(e){return locked_(function(){return writeSheet_(e);});}
+function writeSheet_(e) {
   var payload = JSON.parse(e.postData.contents);
   var ss = SpreadsheetApp.getActiveSpreadsheet();
 
   // 1. Save full app state in hidden/dedicated _sync tab
   var sync = ss.getSheetByName('_sync') || ss.insertSheet('_sync');
+  var current=sync.getRange('B1').getValue()||null;
+  if(current instanceof Date)current=current.toISOString();
+  if(!payload.state || payload.expected!==current){
+    return ContentService.createTextOutput(JSON.stringify({ok:false,conflict:true})).setMimeType(ContentService.MimeType.JSON);
+  }
+  payload.updatedAt=new Date(Math.max(Date.now(),(Date.parse(current)||0)+1)).toISOString();
   if (payload.state) {
     var raw=JSON.stringify(payload.state), chunks=[];
     if(raw.length>44000){
@@ -46,6 +60,7 @@ function doPost(e) {
     main.getRange(1, 1, table.length, payload.headers.length).setValues(table);
   }
 
+  SpreadsheetApp.flush();
   return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: payload.updatedAt || new Date().toISOString() }))
     .setMimeType(ContentService.MimeType.JSON);
 }

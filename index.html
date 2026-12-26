@@ -161,6 +161,14 @@ html.pending body {visibility:hidden}
 #balance-lines div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;overflow-wrap:anywhere}
 #balance-lines b{font-variant-numeric:tabular-nums;text-align:right}
 #balance-lines .subtotal{border-top:1px solid #ffffff40;font-weight:700;padding-top:8px;margin-top:5px}
+#balance-lines details+details{border-top:1px solid #ffffff29}
+#balance-lines summary{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;font-size:14px;list-style:none}
+#balance-lines summary::-webkit-details-marker{display:none}
+#balance-lines summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);opacity:.8}
+#balance-lines details[open]>summary::before{transform:rotate(45deg)}
+#balance-lines summary b{margin-left:auto}
+#balance-lines details div{padding:4px 0 8px 17px;opacity:.92}
+#balance-lines b{white-space:nowrap}
 #balance-lines p{margin-top:8px;opacity:.9}
 .tabular-nums,#period-left{overflow-wrap:anywhere}
 #kpi-remaining{font-size:clamp(23px,7.6vw,34px)}
@@ -321,6 +329,7 @@ html.pending body {visibility:hidden}
               <span id="home-greeting-lang" class="ml-1.5 text-[10px] font-medium text-slate-400 align-middle">Tagalog</span>
             </button>
             <div id="home-live-datetime" class="text-[11px] font-medium text-slate-500 tabular-nums">Loading date &amp; time...</div>
+            <div hidden id="live-sync" role="status" class="text-[11px] font-medium mt-1"></div>
           </div>
 
           <!-- Compact Icon Dropdown Global Filter -->
@@ -639,7 +648,7 @@ html.pending body {visibility:hidden}
           </div>
 
           <p class="text-[11px] text-slate-500 leading-relaxed">
-            Connect your own Google Sheet so phone and laptop stay in sync automatically — and your Sheet updates live on every change.
+            Checks every 15 seconds while active and when you return. For simultaneous saves, copy the latest Sheets script below and update your existing web app deployment. If edits conflict, back up both devices before choosing a version.
           </p>
 
           <input id="sync-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="input-clean w-full px-3 py-2 rounded-xl text-[11px]" />
@@ -958,7 +967,7 @@ html.pending body {visibility:hidden}
           <input id="entry-desc" type="text" required placeholder="Ano ang ginastos?" class="input-clean w-full px-4 py-3 rounded-2xl text-sm" />
 
           <div class="grid grid-cols-2 gap-2.5">
-            <input id="entry-date" type="date" required class="input-clean w-full px-3 py-2.5 rounded-xl text-xs" />
+            <label><span id="edit-date-label" class="text-xs text-slate-500"></span><input id="entry-date" type="date" required class="input-clean w-full px-3 py-2.5 rounded-xl text-xs" /></label>
             <select id="entry-category" aria-label="Category" class="input-clean w-full px-3 py-2.5 rounded-xl text-xs"></select>
           </div>
 
@@ -1154,16 +1163,37 @@ html.pending body {visibility:hidden}
         const owing=cards().reduce((a,c)=>a+debt(c),0);
         const available = starting + net-opening;
 
-        byId('card-alert').hidden=!cards().length;
-        const row = (label, value, signed=false, bold=false) =>
-          `<div class="${bold ? 'subtotal' : ''}"><span>${escapeHtml(label)}</span><b>${value < 0 ? '−' : signed && value ? '+' : ''}${fmtPHP(Math.abs(value)/100)}</b></div>`;
-        document.getElementById('balance-lines').innerHTML =
-          wallets.map(w => row(w.name,cents(w.balance))).join('') +
-          row('Starting wallets',starting,false,true) +
-          row('All income',income,true) + row('All expenses',-expenses,true) +
-          (cards().length?row('Opening card debt',-opening,true)+row('Funds before card debt',available+owing,false,true)+row('Outstanding card debt',-owing,true):'')+
-          row('Total available',available,false,true) +
-          '<p>This includes every logged transaction across all dates. Pending bills and income targets are excluded. Use starting balances for wallets to avoid counting later transactions twice.</p>';
+        const lines=byId('balance-lines');
+        const expanded=new Set([...lines.querySelectorAll('details[open]')].map(d=>d.dataset.group));
+        const reminder=byId('debt-reminder'), cardLink=byId('card-alert');
+        const money=n=>(n<0?'−':'')+fmtPHP(Math.abs(n)/100);
+        function group(key,title,items){
+          if(!items.length)return '';
+          const total=items.reduce((sum,[,amount])=>sum+amount,0);
+          return `<details data-group="${key}" ${expanded.has(key)?'open':''}>
+            <summary>${title}<b>${money(total)}</b></summary>
+            ${items.map(([name,n])=>`<div><span>${escapeHtml(name)}</span><b>${money(n)}</b></div>`).join('')}
+          </details>`;
+        }
+        const balances=walletBalances();
+        const groups={bank:[],ewallet:[],cash:[]};
+        for(const w of wallets){
+          const kind=['ewallet','cash'].includes(w.kind)?w.kind:'bank';
+          groups[kind].push([w.name,balances.get(w.id)]);
+        }
+        const free=activityTotals(state.transactions.filter(t=>!balances.has(t.walletId)&&!cards().some(c=>c.id===t.cardId)));
+        const unlinked=[['Income',free.income],['Expenses',-free.expenses]];
+        const paid=payments().filter(t=>!balances.has(t.walletId)).reduce((sum,t)=>sum+cents(t.amount),0);
+        unlinked.push(['Card payments',-paid]);
+        const difference=available+owing-[...balances.values()].reduce((a,b)=>a+b,0)-free.net+paid;
+        if(difference)unlinked.push(['Other account activity',difference]);
+        lines.innerHTML=group('bank','Banks',groups.bank)+group('ewallet','E-wallets',groups.ewallet)+
+          group('cash','Cash on hand',groups.cash)+group('free','Unassigned activity',unlinked.filter(([,n])=>n))+
+          group('cards','Credit cards',cards().map(c=>[c.name,-debt(c)]))+
+          '<p>Balances include all dates. Pending bills and income targets are excluded.</p>';
+        const cardGroup=lines.querySelector('[data-group="cards"]');
+        (cardGroup||lines.parentElement).append(reminder,cardLink);
+        cardLink.hidden=!cardGroup;
         return available/100;
       }
       let activeTab = 'dashboard';
@@ -1265,11 +1295,18 @@ html.pending body {visibility:hidden}
         return getSampleState();
       }
 
-      const CLOUD_APPS_SCRIPT = `function doGet() {
+      const CLOUD_APPS_SCRIPT = `function locked_(action) {
+  var lock=LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return action(); }
+  finally { lock.releaseLock(); }
+}
+function doGet(){return locked_(readSheet_);}
+function readSheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sync = ss.getSheetByName('_sync');
   if (!sync) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, state: null, updatedAt: null }))
+    return ContentService.createTextOutput(JSON.stringify({ protocol:2, ok: true, state: null, updatedAt: null }))
       .setMimeType(ContentService.MimeType.JSON);
   }
   var raw = sync.getRange('A1').getValue();
@@ -1278,16 +1315,23 @@ html.pending body {visibility:hidden}
   if(count>1 && raw==='jk-chunks-v1')raw=sync.getRange(2,1,count,1).getValues().map(function(r){return r[0].slice(1)}).join('');
   var parsed = null;
   try { parsed = raw ? JSON.parse(raw) : null; } catch (err) {}
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, state: parsed, updatedAt: updatedAt || null }))
+  return ContentService.createTextOutput(JSON.stringify({ protocol:2, ok: !raw || !!parsed, state: parsed, updatedAt: updatedAt || null }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function doPost(e) {
+function doPost(e){return locked_(function(){return writeSheet_(e);});}
+function writeSheet_(e) {
   var payload = JSON.parse(e.postData.contents);
   var ss = SpreadsheetApp.getActiveSpreadsheet();
 
   // 1. Save full app state in hidden/dedicated _sync tab
   var sync = ss.getSheetByName('_sync') || ss.insertSheet('_sync');
+  var current=sync.getRange('B1').getValue()||null;
+  if(current instanceof Date)current=current.toISOString();
+  if(!payload.state || payload.expected!==current){
+    return ContentService.createTextOutput(JSON.stringify({ok:false,conflict:true})).setMimeType(ContentService.MimeType.JSON);
+  }
+  payload.updatedAt=new Date(Math.max(Date.now(),(Date.parse(current)||0)+1)).toISOString();
   if (payload.state) {
     var raw=JSON.stringify(payload.state), chunks=[];
     if(raw.length>44000){
@@ -1313,16 +1357,77 @@ function doPost(e) {
     main.getRange(1, 1, table.length, payload.headers.length).setValues(table);
   }
 
+  SpreadsheetApp.flush();
   return ContentService.createTextOutput(JSON.stringify({ ok: true, updatedAt: payload.updatedAt || new Date().toISOString() }))
     .setMimeType(ContentService.MimeType.JSON);
 }`;
 
       let _syncTimer = null;
-      let _isPulling = false;
+      let _isPulling = false, pushing=false, revision=0, pullId=0;
+      const pendingLabel=()=>state.autoSync===false?'Saved locally · Auto-sync off':'Saved locally · Sync pending';
+      function retryPending(){
+        if(state.syncPending && state.syncUrl && state.autoSync!==false && !pushing) scheduleAutoPush();
+      }
+      const baseKey=STORAGE_KEY+'.mergeBase';
+      function shared(data){
+        const {syncUrl,syncPending,autoSync,lastSyncedAt,...rest}=data;
+        return rest;
+      }
+      function mergeVersions(base,local,remote){
+        const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+        const choose=(a,b,c)=>{
+          if(same(b,c)||same(c,a))return b;
+          if(same(b,a))return c;
+          throw Error('conflict');
+        };
+        const result={};
+        for(const k of new Set([...Object.keys(local),...Object.keys(remote)])){
+          const a=base[k],b=local[k],c=remote[k];
+          if([...Object.values(groups),'deleted','history','expiredKeys'].includes(k)){
+            const key=x=>k==='deleted'?rowKey(x):k==='history'?JSON.stringify([x.key,x.action,x.at,x.name,x.detail,x.amount]):k==='expiredKeys'?x:x.id;
+            const map=rows=>new Map((rows||[]).map(x=>[key(x),x]));
+            const [old,mine,theirs]=[a,b,c].map(map);
+            result[k]=[];
+            for(const id of new Set([...mine.keys(),...theirs.keys()])){
+              if(!id)throw Error('conflict');
+              const value=choose(old.get(id),mine.get(id),theirs.get(id));
+              if(value!==undefined)result[k].push(value);
+            }
+            if(k==='history')result[k].sort((a,b)=>(b.at||0)-(a.at||0));
+          }else result[k]=choose(a,b,c);
+        }
+        return result;
+      }
+      let checking=false;
+      function editing(){return !!document.querySelector('dialog[open],[role=dialog]:not(.hidden):not([hidden]),input:focus,textarea:focus,select:focus')}
+      async function checkNow(){
+        if(document.hidden||!state.syncUrl||state.autoSync===false||checking||pushing)return;
+        if(!navigator.onLine)return setSyncStatus('Offline · Saved locally','err');
+        if(state.syncPending)return retryPending();
+        if(editing()||!state.lastSyncedAt)return;
+        checking=true;
+        try{await pullFromCloud(true)}finally{checking=false}
+      }
+      window.addEventListener('online',checkNow);
+      window.addEventListener('offline',()=>{if(state.syncUrl)setSyncStatus('Offline · Saved locally','err')});
+      window.addEventListener('focus',checkNow);
+      document.addEventListener('visibilitychange',checkNow);
+      setInterval(checkNow,15000);
+      window.addEventListener('storage',e=>{
+        if(e.key!==STORAGE_KEY||!e.newValue||e.newValue!==localStorage.getItem(STORAGE_KEY))return;
+        const next=JSON.parse(e.newValue);
+        if(next.syncUrl!==state.syncUrl||!Array.isArray(next.transactions))return;
+        revision++;state=next;startLog();renderAll();
+        if(state.syncUrl)setSyncStatus(state.syncPending?pendingLabel():'Synced',state.syncPending?'busy':'ok');
+      });
 
       function setSyncStatus(text, tone = 'idle') {
         const b = document.getElementById('sync-status-badge');
         if (!b) return;
+        const live=byId('live-sync');
+        live.hidden=!state.syncUrl;
+        live.textContent='● '+text;
+        live.style.color=({ok:'#166534',busy:'#92400e',err:'#b91c1c'})[tone]||'#475569';
         b.textContent = text;
         b.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full ' + (
           tone === 'ok' ? 'bg-emerald-50 text-emerald-700'
@@ -1338,27 +1443,63 @@ function doPost(e) {
           if (!silent) showToast('Paste your Apps Script URL first.', 'error');
           return;
         }
+        if(!navigator.onLine)return setSyncStatus('Offline · Saved locally','err');
+        if(pushing||silent&&(!state.syncPending||state.autoSync===false))return;
+        clearTimeout(_syncTimer);
+        pushing=true;
+        pullId++;
+        const version=revision;
         setSyncStatus('Syncing…', 'busy');
-        const { headers, rows } = getExportDataset('all');
-        const syncState = { ...state };
-        delete syncState.syncUrl; // don't overwrite device url
-        const updatedAt = new Date().toISOString();
         try {
+          const check=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(30000)});
+          const remote=await check.json();
+          if(!check.ok||!remote.ok)throw Error('Cannot verify sheet');
+          if(version!==revision||url!==state.syncUrl||silent&&state.autoSync===false)return;
+          if(remote.protocol!==2)return setSyncStatus('Update Sheets script · Saved locally','err');
+          let syncState=shared(state);
+          if(remote.state&&(!remote.updatedAt||remote.updatedAt!==state.lastSyncedAt)){
+            if(!Array.isArray(remote.state.transactions)||!Array.isArray(remote.state.tasks))throw Error('Invalid sheet');
+            try{
+              const base=JSON.parse(localStorage.getItem(baseKey));
+              if(!state.syncPending||!base||base.syncUrl!==url||!base.lastSyncedAt||base.lastSyncedAt!==state.lastSyncedAt)throw Error('conflict');
+              syncState=mergeVersions(shared(base),syncState,shared(remote.state));
+            }catch{
+              if(silent||!confirm('Conflicting changes. Push Now replaces the sheet with this device’s version. Back up both versions first. Continue?')){
+                setSyncStatus('Conflict · Review in Settings','err');return;
+              }
+            }
+          }
+          const original=state;
+          let headers,rows;
+          try{state=syncState;({headers,rows}=getExportDataset('all'))}finally{state=original}
           const result=await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ state: syncState, headers, rows, updatedAt })
+            body: JSON.stringify({state:syncState,headers,rows,expected:remote.updatedAt||null})
           });
-          if(!result.ok||!(await result.json()).ok)throw Error('Sync failed');
-          state.lastSyncedAt = updatedAt;
-          
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+          const ack=await result.json();
+          if(url!==state.syncUrl)return;
+          if(ack.conflict){
+            setSyncStatus('Changes detected · Retrying','busy');
+            if(state.syncPending&&state.autoSync!==false)_syncTimer=setTimeout(retryPending,250);
+            return;
+          }
+          if(!result.ok||!ack.ok||!ack.updatedAt)throw Error('Sync failed');
+          if(version!==revision)return;
+          const next={...syncState,syncUrl:url,autoSync:state.autoSync,lastSyncedAt:ack.updatedAt};
+          localStorage.setItem(STORAGE_KEY,JSON.stringify(next));
+          localStorage.removeItem(baseKey);
+          state=next;startLog();renderAll();refreshFiles();
           const t = new Date().toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' });
           setSyncStatus(`Synced ${t}`, 'ok');
           if (!silent) showToast('Synced to Google Sheet!');
         } catch (err) {
-          setSyncStatus('Sync error', 'err');
+          setSyncStatus(state.syncPending?pendingLabel():'Sync error', 'err');
+          if(state.syncPending&&state.autoSync!==false) _syncTimer=setTimeout(retryPending,30000);
           if (!silent) showToast('Could not sync. Check Web App URL & access.', 'error');
+        } finally {
+          pushing=false;
+          if(version!==revision)retryPending();
         }
       }
 
@@ -1368,16 +1509,29 @@ function doPost(e) {
           if (!silent) showToast('Paste your Apps Script URL first.', 'error');
           return;
         }
-        setSyncStatus('Loading…', 'busy');
+        if(pushing){if(!silent)showToast('Upload in progress. Try again shortly.');return}
+        if(state.syncPending && (silent||!confirm('Pull Latest replaces unsynced changes on this device. Discard them?')))return;
+        const version=revision,id=++pullId;
+        const before=state;
+        if(!silent||!state.lastSyncedAt)setSyncStatus('Loading…', 'busy');
         try {
-          const res = await fetch(url, { method: 'GET' });
+          const res = await fetch(url, { method: 'GET', cache:'no-store',signal:AbortSignal.timeout(30000) });
           const data = await res.json();
-          if (data && data.ok && data.state && Array.isArray(data.state.transactions)) {
+          if(id!==pullId||version!==revision||url!==state.syncUrl)return;
+          if(!res.ok||!data?.ok)throw Error('Sheet read failed');
+          if(silent&&data.protocol!==2)return setSyncStatus('Update Sheets script · Saved locally','err');
+          if(silent&&(editing()||state.autoSync===false))return;
+          if(silent&&data.updatedAt&&data.updatedAt===state.lastSyncedAt)return setSyncStatus('Synced','ok');
+          if(res.ok && data?.ok && Array.isArray(data.state?.transactions)&&Array.isArray(data.state.tasks)) {
+            if(silent&&state.lastSyncedAt&&(!data.updatedAt||data.updatedAt<state.lastSyncedAt)){
+              setSyncStatus('Older sheet · Local data kept','err');return;
+            }
             _isPulling = true;
             const keepUrl = state.syncUrl;
             const keepAuto = state.autoSync !== false;
             const localHistory=state.history;
             state = { ...data.state, syncUrl:keepUrl,autoSync:keepAuto,lastSyncedAt:data.updatedAt||new Date().toISOString() };
+            delete state.syncPending;
             const cloudHistory=Array.isArray(state.history)?state.history:[];
             const valid=new Set([...records().keys(),...deletedRows().map(rowKey)]);
             const events=new Map();
@@ -1392,9 +1546,9 @@ function doPost(e) {
             for(const [key,r] of records())if(!seen.has(key))note(r.group,'Existing '+r.type,r.name,r.amount==null?'':fmtPHP(r.amount),r.detail,null,key);
             const recorded=new Set(state.history.filter(e=>e.at&&e.action.startsWith('Added ')).map(e=>e.key));
             state.history=state.history.filter(e=>!(recorded.has(e.key)&&e.action.startsWith('Existing '))).sort((a,b)=>(eventTime(b)||0)-(eventTime(a)||0));
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             startLog();
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-            applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F');
+            applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F',false);
             renderAll();
             _isPulling = false;
             sweepBin();refreshFiles();
@@ -1406,7 +1560,9 @@ function doPost(e) {
             if (!silent) showToast('Sheet is empty. Tap Push Now first.');
           }
         } catch (err) {
+          if(_isPulling){state=before;startLog()}
           _isPulling = false;
+          if(id!==pullId||version!==revision)return;
           setSyncStatus('Offline / error', 'err');
           if (!silent) showToast('Could not pull. Check Web App URL & access.', 'error');
         }
@@ -1677,10 +1833,20 @@ function doPost(e) {
         byId('log-filter').value=byId('log-search').value='';showLog(true);
       };
       function saveState(source='') {
+        revision++;
+        if(state.syncUrl&&!state.syncPending){
+          try{
+            localStorage.removeItem(baseKey);
+            const prior=localStorage.getItem(STORAGE_KEY);
+            if(prior&&state.lastSyncedAt)localStorage.setItem(baseKey,prior);
+          }catch{}
+          state.syncPending=true;
+        }
         changes(source);
         state.history=state.history.filter(e=>!expiredKeys().includes(e.key));
         renderLog();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { showToast('Storage full. Download a JSON backup now.','error'); return false; }
+        if(state.syncPending)setSyncStatus(pendingLabel(),'busy');
         scheduleAutoPush();return true;
       }
 
@@ -1703,7 +1869,7 @@ function doPost(e) {
         return lum > 0.65 ? '#0F172A' : '#FFFFFF';
       }
 
-      function applyTheme(hex, accentHex) {
+      function applyTheme(hex, accentHex, persist=true) {
         if (!/^#[0-9A-Fa-f]{6}$/.test(hex)) hex = '#1E5641';
         if (!/^#[0-9A-Fa-f]{6}$/.test(accentHex)) accentHex = state.accentColor || '#E07A3F';
         const { r, g, b } = hexToRgb(hex);
@@ -1755,7 +1921,7 @@ function doPost(e) {
 
         state.themeColor = hex;
         state.accentColor = accentHex;
-        saveState();
+        if(persist)saveState();
         if (showCharts && activeTab === 'dashboard') renderCharts();
       }
 
@@ -1804,7 +1970,7 @@ function doPost(e) {
           const isTask = /\b(bayaran|pay|remind|reminder|due|bill|bills|task|todo|magbayad|set aside|renew|pabili|utang)\b/i.test(lower);
           const isIncome = !isTask && /\b(sweldo|salary|sahod|income|earned|received|nakatanggap|bonus|freelance|refund|kita|padala|allowance)\b/i.test(lower);
 
-          let date = TODAY;
+          let date = /\b(today|ngayon)\b/i.test(lower) ? TODAY : '';
           if (/\b(kahapon|yesterday)\b/i.test(lower)) date = addDays(TODAY, -1);
           else if (/\b(bukas|tomorrow)\b/i.test(lower)) date = addDays(TODAY, 1);
           else {
@@ -1909,7 +2075,7 @@ function doPost(e) {
         return period==='cutoff'?(win.start.endsWith('-15')?Math.floor(v/2):Math.ceil(v/2)):Math.round(v*({day:1/30,week:12/52,month:1,quarter:3,year:12}[period]||1));
       }
       function renderPlan(st){
-        const pay=cutoff(TODAY),due=state.tasks.filter(t=>!t.completed&&t.amount>0&&t.dueDate<pay.next).map(t=>({key:"b"+t.id,title:t.title,date:t.dueDate,amount:t.amount}));
+        const pay=cutoff(TODAY),due=state.tasks.filter(t=>!t.completed&&t.amount>0&&t.dueDate&&t.dueDate<pay.next).map(t=>({key:"b"+t.id,title:t.title,date:t.dueDate,amount:t.amount}));
         for(const c of cards())if(c.due&&c.due<pay.next&&dueInfo(c).min)due.push({key:"c"+c.id,title:c.name+' minimum',date:c.due,amount:dueInfo(c).min/100});
         due.sort((a,b)=>a.date.localeCompare(b.date));
         byId('payday').textContent='Next payday · '+fmtDate(pay.next);
@@ -2058,7 +2224,7 @@ function doPost(e) {
         if (suEl && document.activeElement !== suEl) suEl.value = state.syncUrl || '';
         const asEl = document.getElementById('toggle-auto-sync');
         if (asEl) asEl.checked = state.autoSync !== false;
-        if (state.syncUrl && !document.getElementById('sync-status-badge').textContent.startsWith('Sync')) {
+        if (state.syncUrl && byId('sync-status-badge').textContent.trim()==='Not connected') {
           setSyncStatus('Connected', 'ok');
         }
         const csEl = document.getElementById('settings-currency-select');
@@ -2509,6 +2675,10 @@ function doPost(e) {
       }
 
       function setModalKind(kind) {
+        const taskDate=kind==='task';
+        byId('edit-date-label').textContent=taskDate?'Due date (optional)':'';
+        byId('entry-date').required=!taskDate;
+        if(byId('entry-kind').value!==kind)byId('entry-date').value=taskDate?'':TODAY;
         document.getElementById('entry-kind').value = kind;
         document.querySelectorAll('.modal-kind-btn').forEach(b => {
           b.className = b.dataset.kind === kind
@@ -2536,7 +2706,7 @@ function doPost(e) {
         setModalKind(kind);
         document.getElementById('entry-desc').value = item ? (item.description || item.title || '') : '';
         document.getElementById('entry-amount').value = item ? (item.amount || '') : '';
-        document.getElementById('entry-date').value = item ? (item.date || item.dueDate || TODAY) : TODAY;
+        document.getElementById('entry-date').value = kind==='task' ? (item?.dueDate||'') : (item?.date||TODAY);
         byId('edit-wallet-link').parentElement.hidden=!!item?.cardId;byId('edit-wallet-link').innerHTML=walletChoices();
         byId('edit-wallet-link').value=item?.walletId||'';
         if (item) populateCats(kind, item.category);
@@ -2665,7 +2835,7 @@ function doPost(e) {
         const kind = document.getElementById('entry-kind').value;
         const desc = document.getElementById('entry-desc').value.trim();
         const amount = parseFloat(document.getElementById('entry-amount').value) || 0;
-        const date = document.getElementById('entry-date').value || TODAY;
+        const date = document.getElementById('entry-date').value;
         const category = document.getElementById('entry-category').value;
         if (!desc) return;
         if (kind === 'task') {
@@ -2813,15 +2983,20 @@ function doPost(e) {
           controls.minimum.value=Number(item.minimum||0).toFixed(2);
           description.value=item.description||'';
           amount.value=item.amount?Number(item.amount).toFixed(2):'';
-          date.value=item.date||TODAY;
+          date.value=item.date||(kind.value==='task'?'':TODAY);
+          let previousKind=kind.value;
+          let customDate=!!item.date;
+          date.oninput=()=>{customDate=true};
           priority.value=item.priority||'medium';
           function configure(){
             const k=kind.value,task=k==='task',stream=k==='stream',wallet=['bank','cash','ewallet'].includes(k);
             box.querySelector('.name-label').textContent=wallet||stream?'Name':'Description';
             box.querySelector('.amount-label').textContent=wallet?'Starting balance':stream?'Monthly target':task?'Amount (optional)':'Amount';
             amount.required=!task;amount.min=wallet||stream||task?'0':'0.01';
-            date.disabled=date.parentElement.hidden=wallet||stream;date.required=!date.disabled;
-            box.querySelector('.date-label').textContent=task?'Due date':'Date';
+            date.disabled=date.parentElement.hidden=wallet||stream;date.required=!date.disabled&&!task;
+            if(previousKind!==k&&!customDate)date.value=task?'':TODAY;
+            previousKind=k;
+            box.querySelector('.date-label').textContent=task?'Due date (optional)':'Date';
             box.elements.walletId.parentElement.hidden=wallet||stream;
             priority.parentElement.hidden=!task;
             category.parentElement.parentElement.hidden=wallet;
@@ -2894,6 +3069,7 @@ function doPost(e) {
           catch(err){hint.textContent=err.message;hint.scrollIntoView();return}
           finally{btn.disabled=false;sheet.style.pointerEvents=""}
         }
+        const beforeAdd=JSON.stringify(state);
         for(const {id,walletId,kind,description,amount,category,date,priority,cardId,opening,minimum,statement,due,months} of batch){
           if(kind==='card'){
             const updated={id,name:description,limit:amount,opening,minimum,statement,due};
@@ -2911,8 +3087,13 @@ function doPost(e) {
           }
           if(batch.length>1)changes();
         }
-        sheet.close();
-        const saved=saveState();renderAll();if(saved)showToast(uploads.length?'Saved with attachments on this device':`Saved ${batch.length} ${batch.length===1?'entry':'entries'}`);
+        if(!saveState()){
+          state=JSON.parse(beforeAdd);startLog();renderAll();
+          hint.textContent='Could not save. Free up device storage and try again.';return;
+        }
+        sheet.close();renderAll();
+        showToast('Saved on this device'+(state.syncUrl?(state.autoSync===false?' · Auto-sync off':' · Sync pending'):''));
+
       };
 
       function payBill(tk){
@@ -3044,6 +3225,7 @@ function doPost(e) {
         copyText(CLOUD_APPS_SCRIPT, 'Apps Script copied!');
       });
       document.getElementById('sync-url-input').addEventListener('change', e => {
+        if(state.syncUrl!==e.target.value.trim()){revision++;delete state.lastSyncedAt;localStorage.removeItem(baseKey)}
         state.syncUrl = e.target.value.trim(); 
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
         if (state.syncUrl.startsWith('https://script.google.com/')) {
@@ -3054,7 +3236,8 @@ function doPost(e) {
         }
       });
       document.getElementById('toggle-auto-sync').addEventListener('change', e => {
-        state.autoSync = e.target.checked; changes();renderLog();
+        revision++;state.autoSync = e.target.checked; changes();renderLog();
+        if(state.syncPending){setSyncStatus(pendingLabel(), "busy");retryPending()}
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
       });
       document.getElementById('sync-push-btn').addEventListener('click', () => {
@@ -3600,11 +3783,15 @@ function doPost(e) {
       window._jkClockTimer = setInterval(updateLiveClock, 1000);
       window._jkGreetTimer = setInterval(nextGreeting, 4000);
 
-      applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F');
+      applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F',false);
       renderAll();
       if(['#tasks','#wallets'].includes(location.hash))switchTab(location.hash.slice(1));if(location.hash==='#activity')switchTab('transactions');if(location.hash==='#budgets')byId('edit-plan').click();if(location.hash==='#cards'){activeMoneyTab='cards';switchTab('wallets');renderWalletsAndStreams()}
       if (state.syncUrl && state.syncUrl.startsWith('https://script.google.com/')) {
-        pullFromCloud(true).finally(sweepBin);
+        if(state.syncPending){
+          setSyncStatus(pendingLabel(),'busy');retryPending();sweepBin();
+        }else if(state.autoSync!==false&&state.lastSyncedAt)checkNow().finally(sweepBin);
+        else if(state.autoSync!==false){setSyncStatus('Choose Push or Pull in Settings','busy');sweepBin()}
+        else sweepBin();
       }else sweepBin();
     })();
   </script>
