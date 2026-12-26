@@ -63,7 +63,7 @@ Both jobs require public visibility and use standard Ubuntu runners under GitHub
 <!-- jk:auto:start -->
 ## Source revisions for troubleshooting
 
-Generated from main through [e2947dd](https://github.com/shuakyle/jk-budget-tracker/commit/e2947dd511f75e38b619c8fcba9d5848d2879098). [Workflow](.github/workflows/docs.yml)
+Generated from main through [3854ed9](https://github.com/shuakyle/jk-budget-tracker/commit/3854ed97659ad0db51b58cebb3c55a5c1b98a314). [Workflow](.github/workflows/docs.yml)
 
 - [index.html](index.html) last changed in [c231b0a](https://github.com/shuakyle/jk-budget-tracker/commit/c231b0a0195e7158de76761a213be896be1b9907)
 - [manifest.webmanifest](manifest.webmanifest) last changed in [1075736](https://github.com/shuakyle/jk-budget-tracker/commit/10757364458e08d4c8c194f065e6a46c870d41cd)
@@ -72,5 +72,5 @@ Generated from main through [e2947dd](https://github.com/shuakyle/jk-budget-trac
 
 Compare these revisions with the active deployments before recovery. Git history cannot verify Google deployments.
 
-> **AI draft · Suggested verification** — Verify the system's output against a set of known good AI guide drafts to ensure it is working as expected.
+> **AI draft · Suggested verification** — Verify the system's output by checking if summaries are correctly adjusted for length.
 <!-- jk:auto:end -->

@@ -48,11 +48,11 @@ The [guide workflow](.github/workflows/docs.yml) also drafts five short notes on
 <!-- jk:auto:start -->
 ## Current app inventory
 
-Generated from main through [e2947dd](https://github.com/shuakyle/jk-budget-tracker/commit/e2947dd511f75e38b619c8fcba9d5848d2879098). [Workflow](.github/workflows/docs.yml)
+Generated from main through [3854ed9](https://github.com/shuakyle/jk-budget-tracker/commit/3854ed97659ad0db51b58cebb3c55a5c1b98a314). [Workflow](.github/workflows/docs.yml)
 
 Detected areas in [index.html](index.html) include Dashboard, Transactions, Money, Tasks and goals, History and recovery, Cloud and files.
 
 View functions cover Balance, Bin, Cards, Charts, Export View, Finance, Greeting, Log, Period Breakdown, Plan, Tasks, Transactions, Wallets And Streams.
 
-> **AI draft · Change overview** — The update ensures offline AI guide drafts are validated without the model's end marker, keeping the notes focused on the latest change and rejecting un.
+> **AI draft · Change overview** — The update now keeps AI guide summaries short and avoids cutting off midwords.
 <!-- jk:auto:end -->
