@@ -31,7 +31,8 @@ function writeSheet_(e) {
   var sync = ss.getSheetByName('_sync') || ss.insertSheet('_sync');
   var current=sync.getRange('B1').getValue()||null;
   if(current instanceof Date)current=current.toISOString();
-  if(payload.action==="report")return trackerReport_(ss,payload,current);
+  if(payload.action==="report" && !payload.report.bank)return replyLegacy_();
+  if(payload.action==="report2"||payload.action==="report")return trackerReport_(ss,payload,current);
   if(!payload.state || payload.expected!==current){
     return ContentService.createTextOutput(JSON.stringify({ok:false,conflict:true})).setMimeType(ContentService.MimeType.JSON);
   }
@@ -111,33 +112,69 @@ function trackerReport_(ss,p,current){
   }
   var d=trackerTab_(ss,'Dashboard');
   var cats=table('Budget',['Category','Spent','Budget','Remaining'],r.categories,[2,3,4]);
-  table('Transactions',['Date','Description','Category','Type','Account','Amount'],r.transactions,[6]);
+  var headers=['Date','Description','Category','Type','Account','Amount','Method'];
+  table('Transactions',headers,r.transactions,[6]);
+  table('Expenses',headers,r.transactions.filter(function(x){return x[3]==='expense'}),[6]);
+  table('Income',headers,r.transactions.filter(function(x){return x[3]==='income'}),[6]);
   table('Money',['Type','Account','Current balance'],r.money,[3]);
   table('Tasks',['Due','Task or bill','Status','Amount'],r.tasks,[4]);
+  table('Cards',['Card','Purchases','Paid','Owed now','Minimum left','Due'],r.cardsData,[2,3,4,5]);
+  table('Goals',['Goal','Target date','Target','Saved','Still needed','Status'],r.goals,[3,4,5]);
+  var history=table('History',['Period start','End','Income','Expenses','Budget','Budget left'],r.history,[3,4,5,6]);
+  var methods=table('Methods',['Method','Spent'],r.methods,[2]);
   var flow=table('Cash flow',['Period','Income','Expenses'],r.flow,[2,3]);
   d.getCharts().forEach(function(c){d.removeChart(c)});
-  d.clear();d.setHiddenGridlines(true);d.setTabColor(orange);d.setColumnWidths(1,4,215);
-  d.getRange('A1:D32').setBackground('#f5f8f7');
-  d.getRange('A1:D1').merge().setValue('JK    /    Budget report').setFontSize(18);
-  d.getRange('A2:D2').merge().setValue(safe(r.period+'    •    Snapshot '+new Date().toISOString().slice(0,16)+' UTC'));
-  d.getRange('A1:D2').setFontColor('white').setBackground(green).setVerticalAlignment('middle');
-  d.setRowHeights(1,2,36);
-  grid(d,4,[['Available · all dates','Income','Expenses','Budget left'],r.totals]);
-  d.getRange('A4:D5').setBackground(mint).setFontColor(green).setFontWeight('bold').setHorizontalAlignment('center');
-  d.getRange('A5:D5').setNumberFormat(fmt).setFontSize(15);d.setRowHeights(4,2,34);
-  function chart(type,tab,n,width,col,title,colors){
-    if(!n){d.getRange(8,col).setValue('No data this period');return}
-    var c=d.newChart().setChartType(type).addRange(tab.getRange(1,1,n+1,width)).setNumHeaders(1)
-      .setPosition(7,col,0,0).setOption('title',title).setOption('width',425).setOption('height',310)
-      .setOption('colors',colors).setOption('legend',{position:'bottom'});
-    if(width===2)c.setOption('pieHole',0.62);
-    d.insertChart(c.build());
+  d.getRange('A1:F100').breakApart();
+  d.clear();d.setHiddenGridlines(true);d.setTabColor(orange);d.setColumnWidths(1,6,159);
+  d.getRange('A1:F100').setBackground('#f7faf8').setFontColor('#223e39').setVerticalAlignment('middle');
+  d.setRowHeights(1,100,24);
+  function title(row,label){
+    d.getRange(row,1,1,6).merge().setValue(safe(label)).setBackground(green).setFontColor('white').setFontWeight('bold');
+    d.setRowHeight(row,34);
   }
-  chart(Charts.ChartType.PIE,cats,r.categories.filter(function(x){return x[1]>0}).length,2,1,'Spending by category',[green,orange,'#65a797','#e5bc6a','#6486b2']);
-  chart(Charts.ChartType.COLUMN,flow,r.flow.length,3,3,'Income and expenses',[green,orange]);
-  grid(d,24,[['Category','Spent','Budget','Remaining']].concat(r.categories));
-  d.getRange('A24:D24').setBackground(green).setFontColor('white').setFontWeight('bold');
-  if(r.categories.length)d.getRange(25,2,r.categories.length,3).setNumberFormat(fmt);
+  title(1,'JK     /     BALANCE OVERVIEW                                      '+new Date().toISOString().slice(0,16)+' UTC');
+  d.setFrozenRows(1);
+  function sum(rows){return rows.reduce(function(n,x){return n+Math.round(x[1]*100)},0)/100}
+  var sections=[r.bank,r.cash,r.credit],n=Math.max(1,r.bank.length,r.cash.length,r.credit.length);
+  var tableRows=[['Banks & e-wallets','','Cash','','Credit owed','']];
+  for(var i=0;i<n;i++){
+    var row=[];
+    sections.forEach(function(rows){row=row.concat(rows[i]||['',''])});
+    tableRows.push(row);
+  }
+  tableRows.push(['Bank total',sum(r.bank),'Cash total',sum(r.cash),'Debt total',sum(r.credit)]);
+  grid(d,3,tableRows);
+  d.getRange(3,1,1,6).setBackground(mint).setFontWeight('bold');
+  d.getRange(4+n,1,1,6).setBackground(mint).setFontWeight('bold');
+  [2,4,6].forEach(function(col){d.getRange(4,col,n+1,1).setNumberFormat(fmt)});
+  d.getRange(4,6,n+1,1).setFontColor('#ad4229');
+  var k=6+n;
+  grid(d,k,[['Unassigned',r.unassigned,'Total available',r.totals[0],'Spendable now',r.spendable],
+    ['Set aside',r.held,'Income',r.totals[1],'Expenses',r.totals[2]],
+    ['Budget left',r.totals[3],'Budget',r.history[0][4],'Net flow',r.totals[1]-r.totals[2]]]);
+  [2,4,6].forEach(function(col){d.getRange(k,col,3,1).setNumberFormat(fmt).setFontWeight('bold')});
+  d.getRange(k,1,1,6).setBackground(green).setFontColor('white').setFontWeight('bold');
+  d.setRowHeight(k,40);
+  title(k+4,'PERIOD    /    '+r.period+'      •      Balances above are current. Income, expenses and budget follow this period.');
+  function chart(type,tab,count,width,col,offset,label){
+    var row=k+5+offset;
+    if(!count){d.getRange(row,col).setValue('No data this period');return}
+    var chart=d.newChart().setChartType(type).addRange(tab.getRange(1,1,count+1,width)).setNumHeaders(1)
+      .setPosition(row,col,0,0).setOption('title',label).setOption('width',466).setOption('height',280)
+      .setOption('colors',type===Charts.ChartType.BAR?[orange,green]:[green,orange,'#65a797','#e5bc6a','#6486b2'])
+      .setOption('legend',{position:'bottom'});
+    if(width===2)chart.setOption('pieHole',0.62);
+    d.insertChart(chart.build());
+  }
+  chart(Charts.ChartType.PIE,methods,r.methods.length,2,1,0,'Payment methods');
+  chart(Charts.ChartType.PIE,cats,r.categories.filter(function(x){return x[1]>0}).length,2,4,0,'Spending by category');
+  chart(Charts.ChartType.BAR,cats,r.categories.length,3,1,13,'Spent vs. budget');
+  chart(Charts.ChartType.COLUMN,flow,r.flow.length,3,4,13,'Income and expenses');
+  title(k+31,'SAVINGS GOALS    /    Progress only · balances are unchanged');
+  grid(d,k+32,[['Goal','Target date','Target','Saved','Still needed','Status']].concat(r.goals));
+  if(r.goals.length)d.getRange(k+33,3,r.goals.length,3).setNumberFormat(fmt);
   SpreadsheetApp.flush();
   return reply({ok:true,url:ss.getUrl().split('#')[0]+'#gid='+d.getSheetId()});
 }
+
+function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({stale:true})).setMimeType(ContentService.MimeType.JSON)}

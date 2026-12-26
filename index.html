@@ -289,8 +289,15 @@ html.pending body {visibility:hidden}
 .home-fold>summary>:last-child{margin-left:auto;width:16px;height:16px;color:#94a3b8;transition:transform .2s}
 .home-fold[open]>summary>:last-child{transform:rotate(180deg)}
 .fold-body{padding:12px 16px 16px;border-top:1px solid #eef2f7;font-size:12px}
+#finance-body strong,#finance-body small{display:block}#finance-body>strong:not(:first-child){margin-top:20px}#finance-body small{color:#64748b;margin:4px 0 8px}
+.money-line{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;padding:10px 0;gap:7px;font-size:12px;align-items:center}.money-line b{font-variant-numeric:tabular-nums}.money-line i{grid-column:1/-1;background:#edf2f5;border-radius:8px;overflow:hidden}.money-line em{display:block;height:7px;border-radius:8px}
+#liquid{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#ffffff17;border-radius:12px;margin:10px 0 2px;font-size:12px}#liquid b{font-size:16px}
+#balance-lines .mix{padding:0;display:block} .mix>div{display:flex;gap:3px!important;padding:0!important;border-radius:6px;overflow:hidden}.mix i{height:10px}.mix>p{display:flex;align-items:center;margin:9px 0;gap:7px;font-size:12px}.mix p em{width:9px;height:9px;border-radius:50%}.mix b{margin-left:auto}.mix p span{color:#64748b}
+#report-sample .mix p span{color:inherit}.home-fold .hint-val{font-size:10px;color:var(--primary);margin-left:auto}.home-fold>summary>.hint-val+svg{margin-left:0}
+.history-line{display:grid;grid-template-columns:52px 1fr auto;gap:9px;align-items:center;font-size:11px;margin-top:10px}.history-line i{display:block;background:#216450;height:7px;border-radius:5px;margin:7px 0}.history-line i+i{background:#e38a50}.history-line b{text-align:right}
+#sheet-look{width:min(940px,96vw);max-height:90vh;border-radius:22px;padding:22px;margin:auto;color:#18372e;font-size:13px}#sheet-look::backdrop{background:#0c251fa6}.s-columns{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.s-columns section{background:#f4f8f7;padding:14px;border-radius:14px;display:flex;flex-direction:column;gap:10px}.s-columns section p,.s-pair{display:flex;justify-content:space-between;gap:6px}.s-columns section p:last-child{border-top:1px solid #d6e3de;padding-top:10px;margin-top:auto;font-weight:bold}.s-columns section:last-child{color:#924524;background:#fff7ee}.s-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin:15px 0;background:#165440;color:white;padding:18px;border-radius:14px}.s-summary strong{display:block;font-size:20px}.s-charts{display:grid;grid-template-columns:1fr 1fr;gap:28px}.s-charts section>strong{display:block;margin-bottom:12px}@media(max-width:760px){.s-columns,.s-charts{grid-template-columns:1fr}#sheet-look{padding:16px}}
 </style></head>
-<body class="antialiased">
+<body class="antialiased"><dialog id="sheet-look"><div class="s-pair mb-5"><strong class="text-lg">Balance overview</strong><button onclick="this.closest('dialog').close()" class="px-3 rounded-xl bg-slate-100">Close</button></div><div id="sheet-content"></div></dialog>
 
   <div id="app-shell" class="app-shell">
 
@@ -356,9 +363,10 @@ html.pending body {visibility:hidden}
           </div>
           <div id="kpi-remaining" class="text-[34px] leading-tight font-bold tracking-tight tabular-nums mt-2">₱0.00</div>
 
-          <details id="balance-details" class="text-xs mt-1">
+          <div id="liquid">Spendable now<b id="spendable"></b></div>
+          <details id="balance-details"  class="text-xs mt-1">
             <summary>View balance breakdown</summary>
-            <div id="balance-lines"></div>
+            <p class="py-2">Spendable excludes <b id="reserve"></b> in savings and time deposits. Card debt is already deducted. Unpaid bills are separate.</p><div id="balance-lines"></div><button class="font-semibold py-3" data-overview>View account overview ↗</button>
             <div id="debt-reminder" class="text-xs mt-2" hidden></div>
             <button id="card-alert" class="text-xs font-semibold py-2" hidden>View credit cards ›</button>
           </details>
@@ -375,7 +383,7 @@ html.pending body {visibility:hidden}
           <button type="button" data-goto="wallets" class="mt-4 pt-3 border-t border-white/20 w-full flex items-center justify-between text-xs opacity-95 hover:opacity-100 transition focus-ring rounded">
             <span class="flex items-center gap-1.5">
               <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
-              Starting wallets
+              Account balances
             </span>
             <span class="flex items-center gap-1 font-semibold tabular-nums">
               <span id="hero-total-wallets">₱0</span>
@@ -387,7 +395,10 @@ html.pending body {visibility:hidden}
         <section class="card p-4 text-xs" id="plan">
 <div class="flex justify-between font-semibold"><span id="flow-label"></span><span id="payday" class="text-primary"></span></div>
 <div class="grid grid-cols-3 gap-1 mt-4"><div>Income<b id="flow-in"></b></div><div>Spent<b id="flow-out"></b></div><div>Budget left<b id="flow-left"></b></div></div>
-</section><details class="card home-fold" id="fold-recent"><summary><i data-lucide="history"></i><span>Recent activity</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div><div class="divide-y divide-slate-100" id="dash-recent-tx"></div><button type="button" data-goto="transactions" class="text-primary font-semibold mt-2">See all activity ›</button></div></div></details><details class="card home-fold" id="fold-insight"><summary><i data-lucide="lightbulb"></i><span>Money insights</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div id="ai-insight-single" class="px-4 py-3.5 rounded-2xl bg-accent-soft text-xs leading-relaxed flex items-start gap-2.5"></div>
+<div class="mt-3 pt-3 border-t border-slate-100" id="method-strip"></div></section>
+<details class="card home-fold" id="fold-money"><summary><i data-lucide="wallet"></i>Money &amp; payments<span id="method-summary" class="hint-val"></span><i data-lucide="chevron-down"></i></summary><div id="finance-body" class="fold-body"></div></details>
+<details class="card home-fold" id="fold-goals"><summary><i data-lucide="target"></i>Savings goals<span class="hint-val" id="goal-count"></span><i data-lucide="chevron-down"></i></summary><div class="fold-body" id="goal-list"></div></details>
+<details class="card home-fold" id="fold-recent"><summary><i data-lucide="history"></i><span>Recent activity</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div><div class="divide-y divide-slate-100" id="dash-recent-tx"></div><button type="button" data-goto="transactions" class="text-primary font-semibold mt-2">See all activity ›</button></div></div></details><details class="card home-fold" id="fold-insight"><summary><i data-lucide="lightbulb"></i><span>Money insights</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div id="ai-insight-single" class="px-4 py-3.5 rounded-2xl bg-accent-soft text-xs leading-relaxed flex items-start gap-2.5"></div>
 
         </div></details><details class="card home-fold" id="fold-categories"><summary><i data-lucide="layers"></i><span>Category budgets</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div class="text-right"><button id="edit-plan" class="font-semibold text-primary"><span id="limits-total"></span> · Edit</button></div><div id="limits-list"></div></div></details><details class="card home-fold" id="fold-due"><summary><i data-lucide="calendar-days"></i><span>Due before payday</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div id="due-list" class="text-slate-600"></div><button class="text-primary font-semibold mt-3" data-goto="tasks">View tasks ›</button></div></details><details class="card home-fold" id="fold-period"><summary><i data-lucide="scale"></i><span>Budget comparison</span><i data-lucide="chevron-down"></i></summary><div class="fold-body"><div id="home-period-section" class="space-y-3">
           <div class="flex items-end justify-between gap-3 pt-1">
@@ -520,7 +531,7 @@ html.pending body {visibility:hidden}
           <button type="button" data-task-filter="all" class="task-filter-btn py-1.5 rounded-lg text-xs font-medium text-slate-500 transition">All</button>
         </div>
 
-        <div id="tasks-list-container" class="space-y-2.5"></div>
+        <details class="card p-4 text-xs" open><summary class="font-semibold cursor-pointer">Savings goals</summary><p id="goals-notice" class="mt-3 text-slate-500"></p><div id="goal-tasks"></div></details><div id="tasks-list-container" class="space-y-2.5"></div>
         <div id="tasks-empty-state" class="hidden py-12 text-center text-xs text-slate-400">All clear.</div>
       </section>
 
@@ -535,7 +546,7 @@ html.pending body {visibility:hidden}
 
         <!-- Clean Total Card -->
         <div class="card p-5 space-y-1">
-          <div id="money-summary-label" class="text-[11px] text-slate-500">Starting wallets</div>
+          <div id="money-summary-label" class="text-[11px] text-slate-500">Account balances</div>
           <div id="money-summary-total" class="text-3xl font-bold text-slate-900 tabular-nums">₱0.00</div>
           <div id="money-summary-sub" class="text-[11px] text-slate-400 pt-1">Cash on hand + Banks</div>
         </div>
@@ -679,11 +690,11 @@ html.pending body {visibility:hidden}
           <strong class="text-base">Google Sheets report</strong>
           <div id="report-date" class="text-slate-500"></div>
           <p>Refresh the dashboard and charts in your connected spreadsheet. Transactions and budgets follow your dashboard period. Money and tasks show current balances and status.</p>
-          <button id="report-open" class="w-full py-3 bg-primary font-semibold rounded-xl">Open in Google Sheets ↗</button>
+          <button data-overview class="font-semibold text-primary">View account overview ↗</button><button id="report-open" class="w-full py-3 bg-primary font-semibold rounded-xl">Open in Google Sheets ↗</button>
           <div id="report-feedback" role="status" class="text-primary font-semibold"></div>
           <details id="report-preview"><summary class="cursor-pointer font-semibold">Preview report</summary>
             <div id="report-sample" class="mt-3 bg-primary-soft p-4 rounded-xl"></div>
-            <p class="mt-3 text-slate-500">Report tabs · Dashboard, Budget, Transactions, Money, Tasks and Cash flow. Each export replaces the previous report.</p>
+            <p class="mt-3 text-slate-500">Report tabs · Dashboard, Budget, Transactions, Expenses, Income, Money, Cards, Goals, Tasks, Cash flow, Methods and History. Each export replaces the previous report.</p>
           </details>
         </div>
         <details class="card p-4 text-xs"><summary class="cursor-pointer font-semibold">CSV and copy options</summary>
@@ -984,7 +995,7 @@ html.pending body {visibility:hidden}
           </div>
 
           <label class="text-xs block">Wallet (optional)<select id="edit-wallet-link" class="input-clean w-full p-2 rounded-xl"></select></label>
-          <div id="entry-priority-wrap" class="hidden">
+          <button type="button" hidden class="text-xs text-primary font-semibold" id="suggest-cat"></button><div id="entry-priority-wrap" class="hidden"><label class="text-xs"><input type="checkbox" id="as-goal"> Savings goal</label><label id="goal-field" class="text-xs block my-2">Amount saved · tracking only<input type="number" id="saved-value" step=".01" min="0" class="input-clean w-full p-2"></label>
             <select id="entry-priority" aria-label="Priority" class="input-clean w-full px-3 py-2.5 rounded-xl text-xs">
               <option value="high">High priority</option>
               <option value="medium" selected>Medium priority</option>
@@ -1038,7 +1049,7 @@ html.pending body {visibility:hidden}
       <form id="wallet-form" class="space-y-3.5">
         <input type="hidden" id="wallet-edit-id" value="" />
         <input id="wallet-name" type="text" required placeholder="e.g., BPI, GCash, Cash on Hand" class="input-clean w-full px-4 py-3 rounded-2xl text-sm" />
-        <input id="wallet-balance" type="number" inputmode="decimal" step="0.01" min="0" required placeholder="₱ Starting balance" class="input-clean w-full px-4 py-3 rounded-2xl text-2xl font-bold tabular-nums" />
+        <label class="block text-xs">Account use<select class="input-clean w-full p-2" id="account-role"><option>Everyday</option><option>Savings</option><option>Time deposit</option></select></label><input id="wallet-balance" type="number" inputmode="decimal" step="0.01" min="0" required placeholder="₱ Starting balance" class="input-clean w-full px-4 py-3 rounded-2xl text-2xl font-bold tabular-nums" />
         <select id="wallet-kind" aria-label="Wallet type" class="input-clean w-full px-3.5 py-2.5 rounded-xl text-xs">
           <option value="bank">Bank account</option>
           <option value="ewallet">E-wallet (GCash / Maya)</option>
@@ -1127,21 +1138,22 @@ html.pending body {visibility:hidden}
           themeColor: '#1E5641',
           accentColor: '#E07A3F',
           transactions: [
-            { id: uid(), type: 'income', description: 'Salary', amount: 18500, category: 'Salary', date: addDays(TODAY,-10), source: 'manual' },
-            { id: uid(), type: 'income', description: 'Freelance UI gig', amount: 6500, category: 'Freelance', date: addDays(TODAY,-5), source: 'ai' },
-            { id: uid(), type: 'expense', description: 'Puregold groceries', amount: 2480, category: 'Groceries', date: addDays(TODAY,-7), source: 'ai' },
-            { id: uid(), type: 'expense', description: 'Jollibee lunch', amount: 215, category: 'Food & Dining', date: addDays(TODAY,-4), source: 'ai' },
-            { id: uid(), type: 'expense', description: 'GrabCar to BGC', amount: 460, category: 'Transport', date: addDays(TODAY,-3), source: 'ai' },
-            { id: uid(), type: 'expense', description: 'Converge internet', amount: 1500, category: 'Bills & Utilities', date: addDays(TODAY,-3), source: 'manual' },
-            { id: uid(), type: 'expense', description: 'Starbucks latte', amount: 345, category: 'Food & Dining', date: addDays(TODAY,-2), source: 'ai' },
-            { id: uid(), type: 'expense', description: 'Uniqlo gift', amount: 1490, category: 'Shopping', date: addDays(TODAY,-1), source: 'manual' },
-            { id: uid(), type: 'expense', description: 'Noche Buena snacks', amount: 1850, category: 'Groceries', date: addDays(TODAY,-1), source: 'ai' },
-            { id: uid(), type: 'expense', description: 'Emergency fund', amount: 3000, category: 'Savings', date: addDays(TODAY,0), source: 'manual' }
+            { id: uid(), type: 'income', walletId:'samplebank', description: 'Salary', amount: 18500, category: 'Salary', date: addDays(TODAY,-10), source: 'manual' },
+            { id: uid(), type: 'income', walletId:'samplebank', description: 'Freelance UI gig', amount: 6500, category: 'Freelance', date: addDays(TODAY,-5), source: 'ai' },
+            { id: uid(), type: 'expense', walletId:'demoCash',description: 'Puregold groceries', amount: 2480, category: 'Groceries', date: addDays(TODAY,-7), source: 'ai' },
+            { id: uid(), type: 'expense', cardId:'samplecard',description: 'Jollibee lunch', amount: 215, category: 'Food & Dining', date: addDays(TODAY,-4), source: 'ai' },
+            { id: uid(), type: 'expense', walletId:'samplemobile', description: 'GrabCar to BGC', amount: 460, category: 'Transport', date: addDays(TODAY,-3), source: 'ai' },
+            { id: uid(), type: 'expense', walletId:'samplemobile', description: 'Converge internet', amount: 1500, category: 'Bills & Utilities', date: addDays(TODAY,-3), source: 'manual' },
+            { id: uid(), type: 'expense', walletId:'samplemobile', description: 'Starbucks latte', amount: 345, category: 'Food & Dining', date: addDays(TODAY,-2), source: 'ai' },
+            { id: uid(), type: 'expense', cardId:'samplecard',description: 'Uniqlo gift', amount: 1490, category: 'Shopping', date: addDays(TODAY,-1), source: 'manual' },
+            { id: uid(), type: 'expense', walletId:'samplebank', description: 'Noche Buena snacks', amount: 1850, category: 'Groceries', date: addDays(TODAY,-1), source: 'ai' },
+            { id: uid(), type: 'expense', walletId:'samplebank', description: 'Emergency fund', amount: 3000, category: 'Savings', date: addDays(TODAY,0), source: 'manual' }
           ],
+          cards:[{id:'samplecard',name:'Everyday card',opening:0,minimum:0}],
           wallets: [
-            { id: uid(), name: 'Cash on Hand', kind: 'cash', balance: 4500 },
-            { id: uid(), name: 'GCash', kind: 'ewallet', balance: 8250 },
-            { id: uid(), name: 'BPI Savings', kind: 'bank', balance: 32000 }
+            { id:'demoCash', name: 'Cash on Hand', kind: 'cash', balance: 4500 },
+            { id:'samplemobile', name: 'GCash', kind: 'ewallet', balance: 8250 },
+            { id:'samplebank', name: 'BPI Savings', kind: 'bank', balance: 22000 },{id:uid(),name:'Time deposit',kind:'bank',balance:10000 }
           ],
           incomeStreams: [
             { id: uid(), name: 'Main Work (Salary)', kind: 'work', target: 35000, earned: 18500 },
@@ -1149,6 +1161,8 @@ html.pending body {visibility:hidden}
             { id: uid(), name: 'Weekend Online Selling', kind: 'business', target: 5000, earned: 0 }
           ],
           tasks: [
+            {id:uid(),goal:true,title:'Travel fund',amount:32000,saved:12500,completed:false},
+            {id:uid(),goal:true,title:'New laptop',amount:85000,saved:15000,completed:false},
             { id: uid(), title: 'Pay Meralco bill', amount: 3420, dueDate: addDays(TODAY,3), category: 'Bills & Utilities', priority: 'high', completed: false },
             { id: uid(), title: 'Set aside rent', amount: 6500, dueDate: addDays(TODAY,5), category: 'Bills & Utilities', priority: 'high', completed: false },
             { id: uid(), title: 'Buy cat food', amount: 580, dueDate: addDays(TODAY,2), category: 'Shopping', priority: 'low', completed: false },
@@ -1188,10 +1202,10 @@ html.pending body {visibility:hidden}
           </details>`;
         }
         const balances=walletBalances();
-        const groups={bank:[],ewallet:[],cash:[]};
+        const groups={bank:[],ewallet:[],cash:[],Savings:[],'Time deposit':[]};
         for(const w of wallets){
           const kind=['ewallet','cash'].includes(w.kind)?w.kind:'bank';
-          groups[kind].push([w.name,balances.get(w.id)]);
+          groups[role(w)==='Everyday'?kind:role(w)].push([w.name,balances.get(w.id)]);
         }
         const free=activityTotals(state.transactions.filter(t=>!balances.has(t.walletId)&&!cards().some(c=>c.id===t.cardId)));
         const unlinked=[['Income',free.income],['Expenses',-free.expenses]];
@@ -1200,7 +1214,7 @@ html.pending body {visibility:hidden}
         const difference=available+owing-[...balances.values()].reduce((a,b)=>a+b,0)-free.net+paid;
         if(difference)unlinked.push(['Other account activity',difference]);
         lines.innerHTML=group('bank','Banks',groups.bank)+group('ewallet','E-wallets',groups.ewallet)+
-          group('cash','Cash on hand',groups.cash)+group('free','Unassigned activity',unlinked.filter(([,n])=>n))+
+          group('cash','Cash on hand',groups.cash)+group('td','Time deposits',groups['Time deposit'])+group('savings','Savings',groups.Savings)+group('free','Unassigned activity',unlinked.filter(([,n])=>n))+
           group('cards','Credit cards',cards().map(c=>[c.name,-debt(c)]))+
           '<p>Balances include all dates. Pending bills and income targets are excluded.</p>';
         const cardGroup=lines.querySelector('[data-group="cards"]');
@@ -1340,7 +1354,8 @@ function writeSheet_(e) {
   var sync = ss.getSheetByName('_sync') || ss.insertSheet('_sync');
   var current=sync.getRange('B1').getValue()||null;
   if(current instanceof Date)current=current.toISOString();
-  if(payload.action==="report")return trackerReport_(ss,payload,current);
+  if(payload.action==="report" && !payload.report.bank)return replyLegacy_();
+  if(payload.action==="report2"||payload.action==="report")return trackerReport_(ss,payload,current);
   if(!payload.state || payload.expected!==current){
     return ContentService.createTextOutput(JSON.stringify({ok:false,conflict:true})).setMimeType(ContentService.MimeType.JSON);
   }
@@ -1420,36 +1435,72 @@ function trackerReport_(ss,p,current){
   }
   var d=trackerTab_(ss,'Dashboard');
   var cats=table('Budget',['Category','Spent','Budget','Remaining'],r.categories,[2,3,4]);
-  table('Transactions',['Date','Description','Category','Type','Account','Amount'],r.transactions,[6]);
+  var headers=['Date','Description','Category','Type','Account','Amount','Method'];
+  table('Transactions',headers,r.transactions,[6]);
+  table('Expenses',headers,r.transactions.filter(function(x){return x[3]==='expense'}),[6]);
+  table('Income',headers,r.transactions.filter(function(x){return x[3]==='income'}),[6]);
   table('Money',['Type','Account','Current balance'],r.money,[3]);
   table('Tasks',['Due','Task or bill','Status','Amount'],r.tasks,[4]);
+  table('Cards',['Card','Purchases','Paid','Owed now','Minimum left','Due'],r.cardsData,[2,3,4,5]);
+  table('Goals',['Goal','Target date','Target','Saved','Still needed','Status'],r.goals,[3,4,5]);
+  var history=table('History',['Period start','End','Income','Expenses','Budget','Budget left'],r.history,[3,4,5,6]);
+  var methods=table('Methods',['Method','Spent'],r.methods,[2]);
   var flow=table('Cash flow',['Period','Income','Expenses'],r.flow,[2,3]);
   d.getCharts().forEach(function(c){d.removeChart(c)});
-  d.clear();d.setHiddenGridlines(true);d.setTabColor(orange);d.setColumnWidths(1,4,215);
-  d.getRange('A1:D32').setBackground('#f5f8f7');
-  d.getRange('A1:D1').merge().setValue('JK    /    Budget report').setFontSize(18);
-  d.getRange('A2:D2').merge().setValue(safe(r.period+'    •    Snapshot '+new Date().toISOString().slice(0,16)+' UTC'));
-  d.getRange('A1:D2').setFontColor('white').setBackground(green).setVerticalAlignment('middle');
-  d.setRowHeights(1,2,36);
-  grid(d,4,[['Available · all dates','Income','Expenses','Budget left'],r.totals]);
-  d.getRange('A4:D5').setBackground(mint).setFontColor(green).setFontWeight('bold').setHorizontalAlignment('center');
-  d.getRange('A5:D5').setNumberFormat(fmt).setFontSize(15);d.setRowHeights(4,2,34);
-  function chart(type,tab,n,width,col,title,colors){
-    if(!n){d.getRange(8,col).setValue('No data this period');return}
-    var c=d.newChart().setChartType(type).addRange(tab.getRange(1,1,n+1,width)).setNumHeaders(1)
-      .setPosition(7,col,0,0).setOption('title',title).setOption('width',425).setOption('height',310)
-      .setOption('colors',colors).setOption('legend',{position:'bottom'});
-    if(width===2)c.setOption('pieHole',0.62);
-    d.insertChart(c.build());
+  d.getRange('A1:F100').breakApart();
+  d.clear();d.setHiddenGridlines(true);d.setTabColor(orange);d.setColumnWidths(1,6,159);
+  d.getRange('A1:F100').setBackground('#f7faf8').setFontColor('#223e39').setVerticalAlignment('middle');
+  d.setRowHeights(1,100,24);
+  function title(row,label){
+    d.getRange(row,1,1,6).merge().setValue(safe(label)).setBackground(green).setFontColor('white').setFontWeight('bold');
+    d.setRowHeight(row,34);
   }
-  chart(Charts.ChartType.PIE,cats,r.categories.filter(function(x){return x[1]>0}).length,2,1,'Spending by category',[green,orange,'#65a797','#e5bc6a','#6486b2']);
-  chart(Charts.ChartType.COLUMN,flow,r.flow.length,3,3,'Income and expenses',[green,orange]);
-  grid(d,24,[['Category','Spent','Budget','Remaining']].concat(r.categories));
-  d.getRange('A24:D24').setBackground(green).setFontColor('white').setFontWeight('bold');
-  if(r.categories.length)d.getRange(25,2,r.categories.length,3).setNumberFormat(fmt);
+  title(1,'JK     /     BALANCE OVERVIEW                                      '+new Date().toISOString().slice(0,16)+' UTC');
+  d.setFrozenRows(1);
+  function sum(rows){return rows.reduce(function(n,x){return n+Math.round(x[1]*100)},0)/100}
+  var sections=[r.bank,r.cash,r.credit],n=Math.max(1,r.bank.length,r.cash.length,r.credit.length);
+  var tableRows=[['Banks & e-wallets','','Cash','','Credit owed','']];
+  for(var i=0;i<n;i++){
+    var row=[];
+    sections.forEach(function(rows){row=row.concat(rows[i]||['',''])});
+    tableRows.push(row);
+  }
+  tableRows.push(['Bank total',sum(r.bank),'Cash total',sum(r.cash),'Debt total',sum(r.credit)]);
+  grid(d,3,tableRows);
+  d.getRange(3,1,1,6).setBackground(mint).setFontWeight('bold');
+  d.getRange(4+n,1,1,6).setBackground(mint).setFontWeight('bold');
+  [2,4,6].forEach(function(col){d.getRange(4,col,n+1,1).setNumberFormat(fmt)});
+  d.getRange(4,6,n+1,1).setFontColor('#ad4229');
+  var k=6+n;
+  grid(d,k,[['Unassigned',r.unassigned,'Total available',r.totals[0],'Spendable now',r.spendable],
+    ['Set aside',r.held,'Income',r.totals[1],'Expenses',r.totals[2]],
+    ['Budget left',r.totals[3],'Budget',r.history[0][4],'Net flow',r.totals[1]-r.totals[2]]]);
+  [2,4,6].forEach(function(col){d.getRange(k,col,3,1).setNumberFormat(fmt).setFontWeight('bold')});
+  d.getRange(k,1,1,6).setBackground(green).setFontColor('white').setFontWeight('bold');
+  d.setRowHeight(k,40);
+  title(k+4,'PERIOD    /    '+r.period+'      •      Balances above are current. Income, expenses and budget follow this period.');
+  function chart(type,tab,count,width,col,offset,label){
+    var row=k+5+offset;
+    if(!count){d.getRange(row,col).setValue('No data this period');return}
+    var chart=d.newChart().setChartType(type).addRange(tab.getRange(1,1,count+1,width)).setNumHeaders(1)
+      .setPosition(row,col,0,0).setOption('title',label).setOption('width',466).setOption('height',280)
+      .setOption('colors',type===Charts.ChartType.BAR?[orange,green]:[green,orange,'#65a797','#e5bc6a','#6486b2'])
+      .setOption('legend',{position:'bottom'});
+    if(width===2)chart.setOption('pieHole',0.62);
+    d.insertChart(chart.build());
+  }
+  chart(Charts.ChartType.PIE,methods,r.methods.length,2,1,0,'Payment methods');
+  chart(Charts.ChartType.PIE,cats,r.categories.filter(function(x){return x[1]>0}).length,2,4,0,'Spending by category');
+  chart(Charts.ChartType.BAR,cats,r.categories.length,3,1,13,'Spent vs. budget');
+  chart(Charts.ChartType.COLUMN,flow,r.flow.length,3,4,13,'Income and expenses');
+  title(k+31,'SAVINGS GOALS    /    Progress only · balances are unchanged');
+  grid(d,k+32,[['Goal','Target date','Target','Saved','Still needed','Status']].concat(r.goals));
+  if(r.goals.length)d.getRange(k+33,3,r.goals.length,3).setNumberFormat(fmt);
   SpreadsheetApp.flush();
   return reply({ok:true,url:ss.getUrl().split('#')[0]+'#gid='+d.getSheetId()});
 }
+
+function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({stale:true})).setMimeType(ContentService.MimeType.JSON)}
 `;
 
       let _syncTimer = null;
@@ -1686,7 +1737,7 @@ function trackerReport_(ss,p,current){
         }
         for(const w of state.wallets||[]) put('w'+w.id,'Money',w.kind==='cash'?'cash wallet':w.kind==='ewallet'?'e-wallet':'bank',w.name,balances.get(w.id)/100);
         for(const t of state.transactions) put('t'+t.id,t.type==='income'?'Income':'Expenses',t.type,t.description,t.amount,[t.date,t.category,cardName(t.cardId)||walletName(t.walletId)].filter(Boolean).join(' · '));
-        for(const t of state.tasks||[]) if(Number(t.amount)>0) put('b'+t.id,'Tasks','task',t.title,t.amount||null,[t.completed?'Done':'Pending',t.dueDate,t.priority,walletName(t.walletId)].filter(Boolean).join(' · '),!!t.completed);
+        for(const t of state.tasks||[]) if(Number(t.amount)>0||goal(t)&&t.saved) put('b'+t.id,'Tasks',goal(t)?'goal':'task',t.title,t.amount||t.saved||null,[goal(t)?'Saved '+fmtPHP(t.saved):'',t.completed?'Done':'Pending',t.dueDate,t.priority,walletName(t.walletId)].filter(Boolean).join(' · '),!!t.completed);
         for(const i of state.incomeStreams||[]) put('s'+i.id,'Money','income source',i.name,i.target,'Monthly target · '+i.kind);
         for(const c of cards())put('c'+c.id,'Money','credit card',c.name,debt(c)/100,[c.limit?'Limit '+fmtPHP(c.limit):'',c.due?'Due '+c.due:'',c.minimum?'Minimum '+fmtPHP(c.minimum):''].filter(Boolean).join(' · '));
         for(const p of payments())put('p'+p.id,'Money','card payment',cardName(p.cardId),p.amount,p.date+' · '+walletName(p.walletId)+' · '+p.description);
@@ -1795,10 +1846,10 @@ function trackerReport_(ss,p,current){
           if(kind==='budget') data+=EXPENSE_CATEGORIES.filter(cat=>splitFor(cat)).map(cat=>line(cat,splitFor(cat).map(n=>fmtPHP(n/100)).join(' / '))).join('');
           else data+=line('Date',item.date)+line('Category',item.category)+line('Wallet',walletName(item.walletId))+line('Card',cardName(item.cardId))+line('Installments',item.months>1?item.months+' months':'')+
             line('Due',item.dueDate||item.due)+line('Statement',item.statement)+line('Priority',item.priority);
-          if(kind==='w')data+=line('Starting balance',fmtPHP(item.balance));
-          if(kind==='s')data+=line('Earned',fmtPHP(item.earned));
+          if(kind==='w')data+=line('Use',role(item))+line('Starting balance',fmtPHP(item.balance));
+          if(kind==='t'&&item.category==='Other'&&suggest(item.description)!=='Other')data+=line('Suggested category · edit to apply',suggest(item.description));if(kind==='s')data+=line('Earned',fmtPHP(item.earned));
           if(kind==='c')data+=line('Opening debt',fmtPHP(item.opening))+line('Limit',item.limit?fmtPHP(item.limit):'')+line('Minimum left',fmtPHP(dueInfo(item).min/100));
-          if(kind==='b')data+=line('Status',item.completed?'Done':'Pending');
+          if(kind==='b'&&goal(item))data+=line('Saved',fmtPHP(item.saved))+line('Target',item.amount?fmtPHP(item.amount):'Open goal')+line('Still needed',item.amount?fmtPHP(Math.max(0,item.amount-(item.saved||0))):'—');if(kind==='b')data+=line('Status',item.completed?'Done':'Pending');
           if(kind==='p')data+=line('Description',item.description);
           if(!event&&(kind==='t'||kind==='p'))data+=line('Logged',transactionTime(item));
           if(kind==='c'&&item.limit)data+=line('Available credit',fmtPHP(item.limit-debt(item)/100))+line('Utilization',(Math.max(0,debt(item))/cents(item.limit)*100).toFixed(1)+'%');
@@ -1810,10 +1861,10 @@ function trackerReport_(ss,p,current){
         ${event?`<p class="text-slate-500 text-xs">${esc(event.action)}${logDate(event)?' · '+esc(logDate(event)):''}</p><div class="text-xl font-semibold mt-2">${esc(event.amount)}</div><p class="text-xs mt-1">${esc(event.detail)}</p>`:''}
         ${event&&(!eventTime(event)||event.manualTime)?`<form id="record-time" class="my-3 text-xs"><b>When logged</b><div class="flex gap-2 my-2"><input required aria-label="Log date" type="date" class="input-clean p-2 min-w-0 flex-1"><input required aria-label="Log time" type="time" class="input-clean p-2 min-w-0 flex-1"></div><button class="text-primary font-semibold">Save date and time</button></form>`:''}
         ${latest?`<div class="rounded-2xl bg-slate-50 p-4 my-4"><b>${old?'Current record · updated since this event':'Current record'}</b>${kind==='budget'?'<p class="text-xs">Categories · 15th / 30th</p>':''}${data}</div>
-        ${kind==='b'&&!item.completed&&item.amount>0?`<label class="text-xs">Pay from wallet<select id="bill-source" class="block w-full my-2 p-2 rounded-lg">${walletChoices()}</select></label>`:''}
+        ${kind==='b'&&!goal(item)&&!item.completed&&item.amount>0?`<label class="text-xs">Pay from wallet<select id="bill-source" class="block w-full my-2 p-2 rounded-lg">${walletChoices()}</select></label>`:''}
         ${kind==='s'?`<div class="extra"><button id="source-income" data-log-stream="${esc(id)}">+ Log income</button></div>`:''}
         ${kind==='c'?`<div class="extra"><button id="new-charge">+ Purchase</button><button id="new-payment">Log payment</button></div><details class="mb-3"><summary class="text-primary font-semibold">Card activity</summary>${[...state.transactions,...payments()].filter(t=>t.cardId===id).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>brief((t.type?'t':'p')+t.id,t.description,transactionTime(t),(t.type?'+':'−')+fmtPHP(t.amount))).join('')||'No card activity yet.'}</details>`:''}
-        ${kind==='b'?`<div class="flex gap-2 mb-3"><button class="flex-1 bg-slate-100 py-3 rounded-xl" id="task-state">${item.completed?'Reopen':'Mark done'}</button>${!item.completed&&item.amount>0?'<button class="flex-1 bg-slate-100 py-3 rounded-xl" id="task-pay">Pay bill</button>':''}</div>`:''}
+        ${kind==='b'?`<div class="flex gap-2 mb-3"><button class="flex-1 bg-slate-100 py-3 rounded-xl" id="task-state">${item.completed?'Reopen':'Mark done'}</button>${!goal(item)&&!item.completed&&item.amount>0?'<button class="flex-1 bg-slate-100 py-3 rounded-xl" id="task-pay">Pay bill</button>':''}</div>`:''}
         <div class="flex justify-between items-center mb-3">${fileButton(key)}${kind!=='budget'?'<button id="move-bin" class="text-rose-600 py-2">Delete</button>':''}</div>
         <button id="change-current" class="w-full py-3 rounded-xl font-semibold" style="background:var(--primary);color:white">${editLabel}</button>
         <p class="text-xs text-slate-500 mt-3">${kind==='b'&&!item.amount?'Tasks without amounts stay out of financial history.':'Edits update the current record and add a history entry.'}</p>`:'<p class="my-4">This history entry has no linked active record.</p>'}`;
@@ -2126,6 +2177,7 @@ function trackerReport_(ss,p,current){
               kind='card';
               desc=clause.replace(/\b(utang|debt|owe|owing|outstanding balance|ko|sa|na|credit card|cc|card|add|my|i|have|of|on)\b/gi,' ').replace(/(?:₱|php)?\s*[\d,.]+k?/ig,' ').replace(/\s+/g,' ').trim();
             }
+            if(/^(?:savings? goal|goal|ipon)\b/i.test(desc)){kind='goal';desc=desc.replace(/^(?:savings? goal|goal|ipon)\s*/i,'')}
             if(kind==='card'){out.push({kind,description:desc,opening:amount});return}
             const suffix=clause.match(/\b(?:from|sa|via|using|gamit)\s+(.+)$/i);
             const account=suffix?.[1].trim().toLowerCase();
@@ -2145,7 +2197,7 @@ function trackerReport_(ss,p,current){
         const budget = Number(state.monthlyBudget) || 0;
         const remaining = budget - totalExpense;
         const spentPct = budget > 0 ? (totalExpense / budget) * 100 : 0;
-        const pendingTasks = state.tasks.filter(t => !t.completed);
+        const pendingTasks = state.tasks.filter(t => !goal(t)&&!t.completed);
         return { totalExpense, totalIncome, budget, remaining, spentPct, pendingTasks };
       }
 
@@ -2165,7 +2217,7 @@ function trackerReport_(ss,p,current){
         return period==='cutoff'?(win.start.endsWith('-15')?Math.floor(v/2):Math.ceil(v/2)):Math.round(v*({day:1/30,week:12/52,month:1,quarter:3,year:12}[period]||1));
       }
       function renderPlan(st){
-        const pay=cutoff(TODAY),due=state.tasks.filter(t=>!t.completed&&t.amount>0&&t.dueDate&&t.dueDate<pay.next).map(t=>({key:"b"+t.id,title:t.title,date:t.dueDate,amount:t.amount}));
+        const pay=cutoff(TODAY),due=state.tasks.filter(t=>!goal(t)&&!t.completed&&t.amount>0&&t.dueDate&&t.dueDate<pay.next).map(t=>({key:"b"+t.id,title:t.title,date:t.dueDate,amount:t.amount}));
         for(const c of cards())if(c.due&&c.due<pay.next&&dueInfo(c).min)due.push({key:"c"+c.id,title:c.name+' minimum',date:c.due,amount:dueInfo(c).min/100});
         due.sort((a,b)=>a.date.localeCompare(b.date));
         byId('payday').textContent='Next payday · '+fmtDate(pay.next);
@@ -2336,14 +2388,14 @@ function trackerReport_(ss,p,current){
 
         // Wallets Total on Hero Card
         const totalWallets = (state.wallets || []).reduce((sum, w) => sum + Number(w.balance || 0), 0);
-        document.getElementById('hero-total-wallets').textContent = fmtPHPShort(totalWallets);
+        document.getElementById('hero-total-wallets').textContent = fmtPHPShort([...walletBalances().values()].reduce((a,b)=>a+b,0)/100);
 
         // Hero Card (synced to single global period filter!)
         const activeStats = getPeriodStats(activePeriod, totals.budget, periodOffset);
         renderPlan(activeStats);const heroRem = activeStats.target - activeStats.spent;
         const heroLbl = document.getElementById('hero-period-label');
         if (heroLbl) heroLbl.textContent = activeStats.win.label;
-        const available = renderBalance();
+        const available = renderBalance();renderFinance(activeStats,available);
         document.getElementById('kpi-remaining').textContent = fmtPHP(available);
         document.getElementById('period-left').textContent = fmtPHP(heroRem);
         document.getElementById('kpi-spent').textContent = fmtPHPShort(activeStats.spent);
@@ -2366,7 +2418,7 @@ function trackerReport_(ss,p,current){
         else if(activeStats.spent>0) tips.push(`Pace check! ${fmtPHP(heroRem)} left for ${activeStats.win.label}. That's ${fmtPHP(Math.floor(heroRem*100/days+1e-7)/100)} per day across ${days} remaining day${days===1?'':'s'}, including today.`);
         if(total) tips.push(`${top} took the crown. ${fmtPHP(total/100)} is ${Math.round(total/activeStats.spent)}% of spending. Trimming it by 10% would save ${fmtPHP(total/1000)}.`);
         if(activeStats.income||activeStats.spent) tips.push(`${net>=0?'Team ipon!':'Expenses won this round.'} ${fmtPHP(activeStats.income)} in, ${fmtPHP(activeStats.spent)} out. Net ${fmtPHP(net)} for ${activeStats.win.label}.`);
-        const due=state.tasks.filter(t=>!t.completed&&t.amount>0&&t.dueDate&&t.dueDate<=activeStats.win.end);
+        const due=state.tasks.filter(t=>!goal(t)&&!t.completed&&t.amount>0&&t.dueDate&&t.dueDate<=activeStats.win.end);
         if(due.length) tips.push(`Future you says salamat. Set aside ${fmtPHP(due.reduce((n,t)=>n+cents(t.amount),0)/100)} for ${due.length} unpaid bill${due.length===1?'':'s'} due by ${fmtDate(activeStats.win.end)}, including overdue bills.`);
         if(!tips.length) tips.push(`Quiet wallet or missing receipts? No entries for ${activeStats.win.label}. Tap + to log your first one.`);
         if(total && heroRem>=0) tips.unshift(tips.splice(1,1)[0]);
@@ -2553,7 +2605,7 @@ function trackerReport_(ss,p,current){
       function renderTasks() {
         const container = document.getElementById('tasks-list-container');
         const empty = document.getElementById('tasks-empty-state');
-        const list = state.tasks.filter(tk => taskFilter === 'pending' ? !tk.completed : taskFilter === 'completed' ? tk.completed : true)
+        const list = state.tasks.filter(t=>!goal(t)).filter(tk => taskFilter === 'pending' ? !tk.completed : taskFilter === 'completed' ? tk.completed : true)
           .sort((a, b) => (a.completed !== b.completed ? (a.completed ? 1 : -1) : (a.dueDate || '9999').localeCompare(b.dueDate || '9999')));
 
         if (list.length === 0) {
@@ -2606,7 +2658,7 @@ function trackerReport_(ss,p,current){
           wEmpty.classList.add('hidden');
           const iconMap = { bank: 'landmark', ewallet: 'smartphone', cash: 'banknote' };
           const labelMap = { bank: 'Bank', ewallet: 'E-wallet', cash: 'On hand' };
-          wList.innerHTML=wallets.map(w=>brief('w'+w.id,w.name,labelMap[w.kind]||'Wallet',fmtPHP(balances.get(w.id)/100))).join('');
+          wList.innerHTML=wallets.map(w=>brief('w'+w.id,w.name,role(w)==='Everyday'?labelMap[w.kind]||'Wallet':role(w),fmtPHP(balances.get(w.id)/100))).join('');
         }
         // Render Income Streams
         const sList = document.getElementById('streams-list');
@@ -2620,6 +2672,77 @@ function trackerReport_(ss,p,current){
         }
       }
 
+      function goal(t){
+        return t.goal ?? (/^japan$/i.test(String(t.title||'').trim())||/^laptop$/i.test(String(t.title||'').trim()));
+      }
+      function role(w){
+        return w.role||(/time[ -]?deposit/i.test(w.name)?'Time deposit':'Everyday');
+      }
+      function method(t){
+        if(t.cardId)return 'Credit card';
+        return ({bank:'Bank',cash:'Cash',ewallet:'E-wallet'})[state.wallets.find(w=>w.id===t.walletId)?.kind]||'Unassigned';
+      }
+      function suggest(name){
+        if(/grab\s*food|mcdo|jollibee|foodpanda|coffee|restaurant/i.test(name))return 'Food & Dining';
+        if(/grocer|puregold|supermarket/i.test(name))return 'Groceries';
+        if(/grab|parking|angkas|toll/i.test(name))return 'Transport';
+        if(/tiktok|shopee|lazada/i.test(name))return 'Shopping';
+        return 'Other';
+      }
+      const phi=n=>fmtPHP(n/100);
+      function finances(st){
+        const bal=walletBalances(), assets=new Map(), methods=new Map();
+        let held=0;
+        for(const w of state.wallets){
+          const n=bal.get(w.id), k=role(w)==='Everyday'?method({walletId:w.id}):role(w);
+          if(role(w)!=='Everyday')held+=Math.max(n,0);
+          assets.set(k,(assets.get(k)||0)+n);
+        }
+        for(const t of st.txs)if(t.type==='expense')methods.set(method(t),(methods.get(method(t))||0)+cents(t.amount));
+        const sorted=m=>[...m].sort((a,b)=>b[1]-a[1]);
+        const goals=state.tasks.filter(goal);
+        const history=Array.from({length:6},(_,i)=>{
+          const v=getPeriodStats(st.period,state.monthlyBudget,periodOffset-i);
+          return [v.win.start,v.win.end,v.income,v.spent,v.target,(cents(v.target)-cents(v.spent))/100];
+        });
+        const cardsData=cards().map(c=>{
+          const sum=arr=>arr.reduce((n,t)=>n+(t.cardId===c.id&&t.date>=st.win.start&&t.date<=st.win.end?cents(t.amount):0),0)/100;
+          return [c.name,sum(st.txs),sum(payments()),debt(c)/100,dueInfo(c).min/100,c.due||''];
+        });
+        return {held,assets:sorted(assets),methods:sorted(methods),goals,history,cardsData};
+      }
+      function mix(rows){
+        const colors=['#216450','#e38a50','#6189b6','#9f82ac','#d7ad49','#718096'];
+        const total=rows.reduce((n,x)=>n+Math.max(0,x[1]),0);
+        return '<div class="mix"><div>'+rows.map(([name,n],i)=>'<i style="background:'+colors[i%6]+';flex:'+Math.max(0,n)+'"></i>').join('')+'</div>'+rows.map(([name,n],i)=>'<p><em style="background:'+colors[i%6]+'"></em>'+escapeHtml(name)+' <span>'+(total&&n>=0?Math.round(100*n/total)+'%':'')+'</span><b>'+phi(n)+'</b></p>').join('')+'</div>';
+      }
+      function renderFinance(st,available){
+        const f=finances(st), spendable=cents(available)-f.held;
+        byId('spendable').textContent=phi(spendable);
+        byId('reserve').textContent=phi(f.held);
+        const bar=(name,value,pct,color,key='')=>`<button type="button" class="money-line" ${key?'data-brief="'+escapeHtml(key)+'"':'disabled'}><span>${escapeHtml(name)}${key?' ›':''}</span><b>${escapeHtml(value)}</b><i><em style="width:${Math.min(100,Math.max(0,pct||0))}%;background:${color}"></em></i></button>`;
+        const colors=['var(--primary)','#d57b46','#689fa1','#9b8cb8','#c6a457'];
+        function split(rows){
+          const total=rows.reduce((n,x)=>n+Math.max(x[1],0),0);
+          return rows.map(([name,v],i)=>bar(name,phi(v),total?100*v/total:0,colors[i%5])).join('')||'<small>No entries yet</small>';
+        }
+        byId('method-strip').innerHTML=st.target?'<div class="flex justify-between mb-2"><span>Budget used</span><strong>'+Math.round(st.pct)+'%</strong></div><div class="meter"><div style="width:'+Math.min(st.pct,100)+'%;background:'+(st.pct>100?'#c55a39':'var(--primary)')+'"></div></div>':'';
+        const suggestions=st.txs.filter(t=>t.type==='expense'&&t.category==='Other'&&suggest(t.description)!=='Other');
+        const diff=cents(st.spent)-cents(f.history[1][3]);
+        byId('finance-body').innerHTML=`<strong>Payment methods</strong><small>${escapeHtml(st.win.label)}</small>${mix(f.methods)||""}
+        <p class="mt-3">${f.history[1][3]?phi(Math.abs(diff))+(diff<0?' less':diff>0?' more':' change')+' spent vs. previous period':'No spending logged in the previous period.'}</p>
+        ${suggestions.length?'<strong>Review uncategorized purchases</strong><small>Tap a purchase, then edit to confirm the category.</small>'+suggestions.map(t=>brief('t'+t.id,t.description,'Suggested · '+suggest(t.description),fmtPHP(t.amount))).join(''):''}
+        <strong>Where your money is</strong><small>Current account balances before debt</small>${split(f.assets)}
+        <strong>Credit obligations</strong><small>Current balances · tap to see details</small>${cards().map(c=>brief('c'+c.id,c.name,c.due?'Due '+fmtDate(c.due):'No due date',phi(debt(c)))).join('')||'No cards yet'}`;
+        const max=Math.max(1,...f.history.flatMap(h=>[h[2],h[3]]));
+        byId('finance-body').insertAdjacentHTML('beforeend','<strong>Last six periods</strong><small>Income in green · spending in orange · newest first</small>'+f.history.map(([day,end,inc,out])=>
+          '<div class="history-line"><span>'+fmtDate(day)+'</span><div><i style="width:'+inc*100/max+'%"></i><i style="width:'+out*100/max+'%"></i></div><b>'+fmtPHP(inc)+'<br>'+fmtPHP(out)+'</b></div>').join(''));
+        const html=f.goals.map(t=>bar(t.title,fmtPHP(t.saved||0)+(t.amount?' / '+fmtPHP(t.amount):' saved'),t.amount?100*(t.saved||0)/t.amount:0,'var(--primary)','b'+t.id)).join('')||'Add a savings goal using +';
+        byId('goal-list').innerHTML=byId('goal-tasks').innerHTML=html;
+        byId('goal-count').textContent=f.goals.filter(t=>!t.completed).length+' active';
+        byId('method-summary').textContent=f.methods.length&&st.spent?f.methods[0][0]+' · '+Math.round(f.methods[0][1]/st.spent)+'%':'';
+        byId('goals-notice').textContent=f.goals.length?'Saved amounts track progress only. Mark an account as Savings in Money to set funds aside.':'';
+      }
       function sheetReport(){
         const s=getPeriodStats(activePeriod,getTotals().budget), spent=new Map(), flow=new Map();
         const byMonth=['year','quarter'].includes(activePeriod);
@@ -2628,25 +2751,48 @@ function trackerReport_(ss,p,current){
           if(!flow.has(key))flow.set(key,[0,0]);
           flow.get(key)[t.type==='income'?0:1]+=amount;
           if(t.type==='expense')spent.set(cat,(spent.get(cat)||0)+amount);
-          return [t.date,t.description,cat,t.type,cards().find(c=>c.id===t.cardId)?.name||walletName(t.walletId)||'Unassigned',amount/100];
+          return [t.date,t.description,cat,t.type,cards().find(c=>c.id===t.cardId)?.name||walletName(t.walletId)||'Unassigned',amount/100,method(t)];
         });
         const categories=[...new Set([...spent.keys(),...Object.keys(state.limits||{}),...Object.keys(state.paydayLimits||{})])].map(cat=>{
           const amount=spent.get(cat)||0, limit=categoryTarget(cat,s);
           return [cat,amount/100,limit==null?'':limit/100,limit==null?'':(limit-amount)/100];
         }).filter(x=>x[1]||x[2]).sort((a,b)=>b[1]-a[1]);
-        const balances=walletBalances(),money=(state.wallets||[]).map(w=>[({bank:'Bank',cash:'Cash',ewallet:'E-wallet'})[w.kind]||'Bank',w.name,balances.get(w.id)/100]);
+        const balances=walletBalances(),money=(state.wallets||[]).map(w=>[role(w)!=='Everyday'?role(w):({bank:'Bank',cash:'Cash',ewallet:'E-wallet'})[w.kind]||'Bank',w.name,balances.get(w.id)/100]);
         for(const c of cards())money.push(['Credit card',c.name,-debt(c)/100]);
         const available=(state.wallets||[]).reduce((v,w)=>v+cents(w.balance),activityTotals().net)-cards().reduce((v,c)=>v+cents(c.opening),0);
         const other=available-money.reduce((v,row)=>v+cents(row[2]),0);
         if(other)money.push(['Other','Unassigned activity',other/100]);
-        return {currency:curSym(),period:s.win.start+'  –  '+s.win.end,totals:[available/100,s.income,s.spent,(cents(s.target)-cents(s.spent))/100],
-          categories,transactions,money,tasks:state.tasks.map(t=>[t.dueDate||'',t.title,t.completed?'Done':'Pending',t.amount||'']),
+        const f=finances(s);
+        const bank=[],cash=[],credit=[];
+        state.wallets.forEach(w=>(w.kind==='cash'?cash:bank).push([w.name,balances.get(w.id)/100]));
+        cards().forEach(c=>credit.push([c.name,debt(c)/100]));
+        return {bank,cash,credit,unassigned:other/100,held:f.held/100,spendable:(available-f.held)/100,
+          methods:f.methods.map(([k,n])=>[k,n/100]),assets:f.assets.map(([k,n])=>[k,n/100]),
+          history:f.history,cardsData:f.cardsData,goals:f.goals.map(t=>[t.title,t.dueDate||'',t.amount||'',t.saved||0,t.amount?Math.max(0,t.amount-(t.saved||0)):'',t.completed?'Done':'Active']),
+          currency:curSym(),period:s.win.start+'  –  '+s.win.end,totals:[available/100,s.income,s.spent,(cents(s.target)-cents(s.spent))/100],
+          categories,transactions,money,tasks:state.tasks.filter(t=>!goal(t)).map(t=>[t.dueDate||'',t.title,t.completed?'Done':'Pending',t.amount||'']),
           flow:[...flow].sort(([a],[b])=>a.localeCompare(b)).map(([key,[a,b]])=>[key,a/100,b/100])};
       }
+      window.addEventListener('hashchange',()=>{
+        if(byId('sheet-look').open)byId('sheet-look').close();
+        if(location.hash==='#overview')overview();
+        if(location.hash==='#money-view'){switchTab('dashboard');byId('fold-goals').open=byId('fold-money').open=true}
+      });
+      function overview(){
+        const r=sheetReport(),money=fmtPHP;
+        const columns=[['Banks & e-wallets',r.bank],['Cash',r.cash],['Credit owed',r.credit]];
+        byId('sheet-content').innerHTML='<div class="s-columns">'+columns.map(([title,rows])=>'<section><strong>'+title+'</strong>'+rows.map(([label,v])=>'<p><span>'+escapeHtml(label)+'</span><b>'+money(v)+'</b></p>').join('')+'<p>Total <b>'+phi(rows.reduce((n,x)=>n+cents(x[1]),0))+'</b></p></section>').join('')+'</div>'+
+          (r.unassigned?'<p class="mt-3">Unassigned activity · '+money(r.unassigned)+'</p>':'')+
+          '<div class="s-summary"><div>Total available<strong>'+money(r.totals[0])+'</strong></div><div>Set aside<strong>'+money(r.held)+'</strong></div><div>Spendable now<strong>'+money(r.spendable)+'</strong></div></div>'+
+          '<p class="mb-4 text-slate-500">'+r.period+'</p><div class="s-charts">'+[['Payment methods',r.methods],['Spending by category',r.categories.filter(x=>x[1])]].map(([name,rows])=>'<section><strong>'+name+'</strong>'+(rows.length?mix(rows.map(([k,v])=>[k,cents(v)])):'No expenses')+'</section>').join('')+'</div>';
+        byId('sheet-look').showModal();maskNumbers();
+      }
+      document.addEventListener('click',e=>{if(e.target.closest('[data-overview]'))overview()});
       function reportPreview(){
         const r=sheetReport(), hidden=privacy.all||privacy[activeTab];
         byId('report-date').textContent=r.period;
         byId('report-sample').innerHTML=hidden?'Amounts hidden here. Google Sheets displays full values.':
+          '<div class="mb-4"><strong>Current balances</strong>'+[["Banks & e-wallets",r.bank],["Cash",r.cash],["Credit owed",r.credit]].map(([name,rows])=>'<details class="py-2 border-b"><summary class="cursor-pointer">'+name+'<b class="float-right">'+phi(rows.reduce((v,x)=>v+cents(x[1]),0))+'</b></summary>'+rows.map(x=>'<p class="mt-2">'+escapeHtml(x[0])+'<span class="float-right">'+fmtPHP(x[1])+'</span></p>').join('')+'</details>').join('')+(r.unassigned?'<p>Unassigned '+fmtPHP(r.unassigned)+'</p>':'')+'<p class="mt-3">Spendable now <b class="float-right">'+fmtPHP(r.spendable)+'</b></p></div>'+
           '<div class="grid grid-cols-2 gap-3">'+r.totals.map((n,i)=>'<div>'+['Available · all dates','Income','Expenses','Budget left'][i]+'<strong class="block text-sm">'+fmtPHP(n)+'</strong></div>').join('')+'</div>'+
           '<div class="mt-4 mb-2 font-bold">Top spending categories</div>'+
           (r.categories.filter(x=>x[1]).slice(0,5).map(([cat,n])=>'<div class="flex justify-between">'+escapeHtml(cat)+'<b>'+fmtPHP(n)+'</b></div><div class="rounded-full bg-white my-2"><div class="rounded-full h-1.5 bg-primary" style="width:'+100*n/r.categories[0][1]+'%"></div></div>').join('')||'No spending this period.');
@@ -2663,7 +2809,7 @@ function trackerReport_(ss,p,current){
         buttons.forEach(b=>b.disabled=true);
         byId('report-feedback').textContent='Preparing report…';
         try{
-          const res=await fetch(url,{method:'POST',signal:AbortSignal.timeout(60000),headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'report',expected,report:sheetReport()})});
+          const res=await fetch(url,{method:'POST',signal:AbortSignal.timeout(60000),headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'report2',expected,report:sheetReport()})});
           const data=await res.json();
           if(data.stale)throw Error('Sync the latest changes and try again.');
           if(data.conflict||!data.url)throw Error('Update the Sheets script to enable reports.');
@@ -2716,7 +2862,7 @@ function trackerReport_(ss,p,current){
         if (scope === 'tasks') {
           return {
             headers: ['Due Date', 'Status', 'Priority', 'Category', 'Task / Bill', 'Amount (PHP)'],
-            rows: [...state.tasks]
+            rows: state.tasks.filter(t=>!goal(t))
               .sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || ''))
               .map(tk => [tk.dueDate || '', tk.completed ? 'Done' : 'Pending', tk.priority || 'medium', tk.category || 'General', tk.title || '', Number(tk.amount || 0).toFixed(2)])
           };
@@ -2761,7 +2907,7 @@ function trackerReport_(ss,p,current){
 
         // 6. All Tasks & Bills
         [...state.tasks].sort((a, b) => (a.dueDate || '').localeCompare(b.dueDate || '')).forEach(tk => {
-          rows.push(['Tasks & Bills', tk.dueDate || '', tk.priority || 'medium', tk.category || 'General', tk.title || '', Number(tk.amount || 0).toFixed(2), '', tk.completed ? 'Done' : 'Pending']);
+          rows.push([goal(tk)?'Savings goal':'Tasks & Bills', tk.dueDate || '', tk.priority || 'medium', tk.category || 'General', tk.title || '', Number(tk.amount || 0).toFixed(2), '', tk.completed ? 'Done' : 'Pending']);
         });
 
         return { headers, rows };
@@ -2852,6 +2998,9 @@ function trackerReport_(ss,p,current){
       function openEntryModal({ kind = 'expense', item = null } = {}) {
         document.getElementById('entry-edit-id').value = item ? item.id : '';
         document.getElementById('entry-modal-title').textContent = item ? 'Edit Entry' : 'Add Entry';
+        const asGoal=byId('as-goal');asGoal.checked=!!item&&kind==='task'&&goal(item);
+        asGoal.onchange=()=>{byId('goal-field').hidden=!asGoal.checked;byId('saved-value').disabled=!asGoal.checked};
+        asGoal.onchange();byId('saved-value').value=item?.saved||0;
         byId('entry-priority').value=item?.priority||'medium';
         document.querySelectorAll('.modal-kind-btn').forEach(b=>b.disabled=!!item&&(kind==='task'||item.cardId||item.paidTask?b.dataset.kind!==kind:b.dataset.kind==='task'));
         setModalKind(kind);
@@ -2861,6 +3010,10 @@ function trackerReport_(ss,p,current){
         byId('edit-wallet-link').parentElement.hidden=!!item?.cardId;byId('edit-wallet-link').innerHTML=walletChoices();
         byId('edit-wallet-link').value=item?.walletId||'';
         if (item) populateCats(kind, item.category);
+        const suggestion=kind==='expense'&&item?.category==='Other'?suggest(item.description):'Other';
+        const apply=byId('suggest-cat');
+        apply.hidden=suggestion==='Other';apply.textContent='Use suggested category · '+suggestion;
+        apply.onclick=()=>{byId('entry-category').value=suggestion;apply.hidden=true};
         openModal('entry-modal');
         setTimeout(() => document.getElementById('entry-amount').focus(), 50);
       }
@@ -2895,9 +3048,9 @@ function trackerReport_(ss,p,current){
         if (!Array.isArray(state.wallets)) state.wallets = [];
         if (id) {
           const i = state.wallets.findIndex(w => w.id === id);
-          if (i > -1) state.wallets[i] = { ...state.wallets[i], name, balance, kind };
+          if (i > -1) state.wallets[i] = { ...state.wallets[i], name, balance, kind,role:byId('account-role').value };
         } else {
-          state.wallets.push({ id: uid(), name, balance, kind });
+          state.wallets.push({ id: uid(), name, balance, kind,role:byId('account-role').value });
         }
         saveState(); closeModal('wallet-modal'); renderAll(); showToast('Wallet saved');
       });
@@ -2990,7 +3143,7 @@ function trackerReport_(ss,p,current){
         const category = document.getElementById('entry-category').value;
         if (!desc) return;
         if (kind === 'task') {
-          const fields={title:desc,amount,dueDate:date,category,priority:byId('entry-priority').value,walletId:byId('edit-wallet-link').value};
+          const fields={title:desc,goal:byId('as-goal').checked,saved:Number(byId('saved-value').value),amount,dueDate:date,category,priority:byId('entry-priority').value,walletId:byId('edit-wallet-link').value};
           if(editId){
             const task=state.tasks.find(t=>t.id===editId);
             if(!task)return;
@@ -3062,7 +3215,7 @@ function trackerReport_(ss,p,current){
         else openAdd({kind:cc,cardId:cid,description:cc==='payment'?'Card payment':''});
       };
 
-      const kinds={card:'Credit card / utang',charge:'Card purchase',payment:'Card payment',expense:'Expense',income:'Income',task:'Task / bill',bank:'Bank account',ewallet:'E-wallet',cash:'Cash on hand',stream:'Income source'};
+      const kinds={goal:'Savings goal',card:'Credit card / utang',charge:'Card purchase',payment:'Card payment',expense:'Expense',income:'Income',task:'Task / bill',bank:'Bank account',ewallet:'E-wallet',cash:'Cash on hand',stream:'Income source'};
       const sources={work:'Main work',hustle:'Side hustle',business:'Business',other:'Other'};
       const hint=byId('add-hint'), intro=hint.textContent;
       let timer;
@@ -3107,7 +3260,7 @@ function trackerReport_(ss,p,current){
           const box=document.createElement('fieldset');
           box.innerHTML=`<div class="between"><label style="flex:1">Type<select name="kind">${options(kinds)}</select></label>
             <button class="text-rose-600" style="align-self:end">Remove</button></div>
-            <label><span class="name-label"></span><input type="text" name="description" required pattern=".*\\S.*"></label>
+            <label>Account use<select name="usage"><option value="">Auto</option><option>Everyday</option><option>Savings</option><option>Time deposit</option></select></label><label>Amount saved · tracking only<input name="saved" type="number" step=".01" min="0"></label><label><span class="name-label"></span><input type="text" name="description" required pattern=".*\\S.*"></label>
             <div class="pair"><label><span class="amount-label"></span><input name="amount" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></label>
             <label><span class="date-label"></span><input name="date" type="date"></label></div>
             <div class="pair"><label><span class="category-label"></span><select name="category"></select></label>
@@ -3134,20 +3287,22 @@ function trackerReport_(ss,p,current){
           controls.minimum.value=Number(item.minimum||0).toFixed(2);
           description.value=item.description||'';
           amount.value=item.amount?Number(item.amount).toFixed(2):'';
-          date.value=item.date||(kind.value==='task'?'':TODAY);
+          date.value=item.date||(['task','goal'].includes(kind.value)?'':TODAY);
           let previousKind=kind.value;
           let customDate=!!item.date;
           date.oninput=()=>{customDate=true};
           priority.value=item.priority||'medium';
           function configure(){
-            const k=kind.value,task=k==='task',stream=k==='stream',wallet=['bank','cash','ewallet'].includes(k);
+            const k=kind.value,task=k==='task'||k==='goal',stream=k==='stream',wallet=['bank','cash','ewallet'].includes(k);
+            controls.saved.disabled=controls.saved.parentElement.hidden=k!=='goal';
+            controls.usage.disabled=controls.usage.parentElement.hidden=!wallet;
             box.querySelector('.name-label').textContent=wallet||stream?'Name':'Description';
-            box.querySelector('.amount-label').textContent=wallet?'Starting balance':stream?'Monthly target':task?'Amount (optional)':'Amount';
+            box.querySelector('.amount-label').textContent=wallet?'Starting balance':stream?'Monthly target':k==='goal'?'Target (optional)':task?'Amount (optional)':'Amount';
             amount.required=!task;amount.min=wallet||stream||task?'0':'0.01';
             date.disabled=date.parentElement.hidden=wallet||stream;date.required=!date.disabled&&!task;
             if(previousKind!==k&&!customDate)date.value=task?'':TODAY;
             previousKind=k;
-            box.querySelector('.date-label').textContent=task?'Due date (optional)':'Date';
+            box.querySelector('.date-label').textContent=k==='goal'?'Target date (optional)':task?'Due date (optional)':'Date';
             box.elements.walletId.parentElement.hidden=wallet||stream;
             priority.parentElement.hidden=!task;
             category.parentElement.parentElement.hidden=wallet;
@@ -3166,17 +3321,22 @@ function trackerReport_(ss,p,current){
             box.querySelector('.card-note').textContent=card?'Enter what you already owe before purchases logged here. Only the nickname is required for a new card. Limit, minimum and dates are optional.':charge||payment?(!cards().length?'Add a credit card first.':payment?'Records a transfer only. Pay your bank separately.':'Enter the full purchase amount, including any installment fees.'):'';
             if(card){
               date.disabled=date.parentElement.hidden=true;
-              box.querySelector('.name-label').textContent='Card nickname';
+              controls.saved.disabled=controls.saved.parentElement.hidden=k!=='goal';
+            controls.usage.disabled=controls.usage.parentElement.hidden=!wallet;
+            box.querySelector('.name-label').textContent='Card nickname';
               box.querySelector('.amount-label').textContent='Limit (optional)';amount.required=false;amount.min='0';
             }
-            if(card||payment)category.parentElement.parentElement.hidden=true;
+            if(k==='goal'){controls.walletId.disabled=controls.walletId.parentElement.hidden=true}if(card||payment||k==='goal')category.parentElement.parentElement.hidden=true;
             if(payment&&!description.value)description.value='Card payment';
             controls.due.min=controls.statement.value;
             controls.statement.onchange=()=>controls.due.min=controls.statement.value;
           }
           configure();
           if([...category.options].some(o=>o.value===item.category)) category.value=item.category;
-          kind.onchange=configure;
+          let picked=false;
+          category.onchange=()=>picked=true;
+          description.oninput=()=>{if(!picked&&['charge','expense'].includes(kind.value))category.value=suggest(description.value)};
+          kind.onchange=()=>{picked=false;configure();description.oninput()};
           box.querySelector('button').onclick=()=>{
             box.remove();
             if(!drafts.children.length){resetDraft();promptBox.value='';promptBox.focus()}
@@ -3210,9 +3370,9 @@ function trackerReport_(ss,p,current){
               hint.textContent='Payment exceeds the outstanding debt or wallet balance.';hint.scrollIntoView();return;
             }
           }
-          batch.push({id:newId,cardId,opening:Number(f.opening.value),minimum:Number(f.minimum.value),due:f.due.value,statement:f.statement.value,months:Number(f.months.value),files:[...f.receipts.files],walletId:f.walletId.disabled?'':f.walletId.value,kind:f.kind.value,description:f.description.value.trim(),amount:Number(f.amount.value),category:f.category.value,date:f.date.value,priority:f.priority.value});
+          batch.push({saved:Number(f.saved.value),usage:f.usage.value,id:newId,cardId,opening:Number(f.opening.value),minimum:Number(f.minimum.value),due:f.due.value,statement:f.statement.value,months:Number(f.months.value),files:[...f.receipts.files],walletId:f.walletId.disabled?'':f.walletId.value,kind:f.kind.value,description:f.description.value.trim(),amount:Number(f.amount.value),category:f.category.value,date:f.date.value,priority:f.priority.value});
         }
-        const uploads=batch.flatMap(it=>it.files.map(file=>({file,key:({card:'c',payment:'p',charge:'t',task:'b',stream:'s',expense:'t',income:'t'}[it.kind]||'w')+it.id})));
+        const uploads=batch.flatMap(it=>it.files.map(file=>({file,key:({card:'c',payment:'p',charge:'t',task:'b',goal:'b',stream:'s',expense:'t',income:'t'}[it.kind]||'w')+it.id})));
         if(uploads.length){
           const btn=byId('confirm-add');
           btn.disabled=true;sheet.style.pointerEvents="none";
@@ -3221,16 +3381,16 @@ function trackerReport_(ss,p,current){
           finally{btn.disabled=false;sheet.style.pointerEvents=""}
         }
         const beforeAdd=JSON.stringify(state);
-        for(const {id,walletId,kind,description,amount,category,date,priority,cardId,opening,minimum,statement,due,months} of batch){
+        for(const {saved,usage,id,walletId,kind,description,amount,category,date,priority,cardId,opening,minimum,statement,due,months} of batch){
           if(kind==='card'){
             const updated={id,name:description,limit:amount,opening,minimum,statement,due};
             state.cards=[updated,...cards().filter(c=>c.id!==id)];
           }else if(kind==='payment')state.payments=[{id,cardId,walletId,description,amount,date},...payments().filter(p=>p.id!==id)];
           else if(kind==='charge')state.transactions.unshift({id,cardId,months,description,amount,date,category,type:'expense',walletId:''});
           else
-          if(kind==='task') state.tasks.unshift({id,walletId,title:description,amount,category,dueDate:date,priority,completed:false});
+          if(kind==='task'||kind==='goal') state.tasks.unshift({id,goal:kind==='goal',saved:kind==='goal'?saved:0,walletId,title:description,amount,category,dueDate:date,priority,completed:false});
           else if(kind==='stream') (state.incomeStreams??=[]).push({id,name:description,kind:category,target:amount,earned:0});
-          else if(['bank','cash','ewallet'].includes(kind)) (state.wallets??=[]).push({id,name:description,kind,balance:amount});
+          else if(['bank','cash','ewallet'].includes(kind)) (state.wallets??=[]).push({id,name:description,kind,role:usage,balance:amount});
           else {
             state.transactions.unshift({id,walletId,type:kind,description,amount,category,date,source:promptBox.readOnly?'manual':'ai'});
             const match=kind==='income' && state.incomeStreams?.find(st=>st.name.toLowerCase()===description.toLowerCase());
@@ -3286,7 +3446,7 @@ function trackerReport_(ss,p,current){
             document.getElementById('wallet-edit-id').value = w.id;
             document.getElementById('wallet-modal-title').textContent = 'Edit starting balance';
             document.getElementById('wallet-name').value = w.name;
-            document.getElementById('wallet-balance').value = w.balance;
+            byId('account-role').value=role(w);document.getElementById('wallet-balance').value = w.balance;
             document.getElementById('wallet-kind').value = w.kind || 'bank';
             openModal('wallet-modal');
           }
@@ -3936,6 +4096,7 @@ function trackerReport_(ss,p,current){
 
       applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F',false);
       renderAll();
+      if(location.hash==='#overview')overview();if(location.hash==='#money-view'){byId('fold-money').open=true;byId('fold-goals').open=true}
       if(location.hash==='#report'){switchTab('export');byId('report-preview').open=true;setTimeout(()=>byId('report-card').scrollIntoView({block:'center'}),450)}
       if(['#tasks','#wallets'].includes(location.hash))switchTab(location.hash.slice(1));if(location.hash==='#activity')switchTab('transactions');if(location.hash==='#budgets')byId('edit-plan').click();if(location.hash==='#cards'){activeMoneyTab='cards';switchTab('wallets');renderWalletsAndStreams()}
       if (state.syncUrl && state.syncUrl.startsWith('https://script.google.com/')) {
