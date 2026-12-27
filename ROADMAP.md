@@ -34,15 +34,15 @@ The project guides include AI drafts on public main pushes. Proposed ideas remai
 <!-- jk:auto:start -->
 ## Recent changes on main
 
-Generated from main through [ca906f7](https://github.com/shuakyle/jk-budget-tracker/commit/ca906f734de0a3186d8dd42daa58f268e5104d36). [Workflow](.github/workflows/docs.yml)
+Generated from main through [3a0ff2c](https://github.com/shuakyle/jk-budget-tracker/commit/3a0ff2c184a6df16ec08924699f91428c721a4b1). [Workflow](.github/workflows/docs.yml)
 
 Commit subjects describe merged work. Verification checkboxes remain separate.
 
-- 2026-12-27 · [ca906f7](https://github.com/shuakyle/jk-budget-tracker/commit/ca906f734de0a3186d8dd42daa58f268e5104d36) · Retry incomplete AI drafts and limit sentence length
-- 2026-12-27 · [d39f36e](https://github.com/shuakyle/jk-budget-tracker/commit/d39f36e6844e4094091513fdb7c60279931fb8c0) · Separate recorded decisions from AI review questions
-- 2026-12-26 · [3854ed9](https://github.com/shuakyle/jk-budget-tracker/commit/3854ed97659ad0db51b58cebb3c55a5c1b98a314) · Keep AI guide summaries concise and prevent midword cutoffs
-- 2026-12-26 · [e2947dd](https://github.com/shuakyle/jk-budget-tracker/commit/e2947dd511f75e38b619c8fcba9d5848d2879098) · Validate offline AI guide drafts without the model end marker
-- 2026-12-26 · [b39c969](https://github.com/shuakyle/jk-budget-tracker/commit/b39c9698f5f4bb68f6a83e5b9a58b5bb734ae6b9) · Draft guide updates with an offline AI model on free public GitHub runners
+- 2026-12-27 · [3a0ff2c](https://github.com/shuakyle/jk-budget-tracker/commit/3a0ff2c184a6df16ec08924699f91428c721a4b1) · Anchor balance privacy icons to the right edge of each row
+- 2026-12-27 · [9044a4c](https://github.com/shuakyle/jk-budget-tracker/commit/9044a4c2113e1aba8a26b4607593183738d31ff1) · Reduce pronunciation guide size on launch and Dashboard
+- 2026-12-27 · [b952e90](https://github.com/shuakyle/jk-budget-tracker/commit/b952e9026865585a36ab1e5bd98778ddf3222be7) · Show pronunciation guides for Korean and Japanese greetings
+- 2026-12-27 · [19db823](https://github.com/shuakyle/jk-budget-tracker/commit/19db8232d53c5488367148d329981a2396e4b721) · Display Korean and Japanese greetings in native scripts
+- 2026-12-27 · [1cb3c1d](https://github.com/shuakyle/jk-budget-tracker/commit/1cb3c1da9ad3826123f7a6424523aa61a966e504) · Use time\-specific Korean greetings on launch and Dashboard
 
-> **AI draft · Future idea, pending approval** — Consider adding a limit to the number of sentences AI drafts can be.
+> **AI draft · Future idea, pending approval** — Consider adding a feature to automatically adjust the icons based on user preferences.
 <!-- jk:auto:end -->
