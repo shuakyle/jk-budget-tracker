@@ -679,7 +679,7 @@ html.pending body {visibility:hidden}
           <div class="flex items-center justify-between gap-3 py-1">
             <label for="settings-greeting-select" class="text-xs text-slate-700">Greeting language</label>
             <select id="settings-greeting-select" class="input-clean px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-800">
-              <option value="auto">Auto-rotate (10)</option>
+              <option value="auto">Auto by time of day</option>
               <option value="Tagalog">Tagalog</option>
               <option value="English">English</option>
               <option value="Japanese">Japanese</option>
@@ -3835,8 +3835,8 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       });
       document.getElementById('settings-greeting-select').addEventListener('change', e => {
         state.greetingMode = e.target.value;
-        saveState(); renderGreeting(true);
-        showToast(state.greetingMode === 'auto' ? 'Auto-rotating greetings' : `Greeting: ${state.greetingMode}`);
+        saveState(); renderGreeting();
+        showToast(state.greetingMode === 'auto' ? 'Greeting changes by time of day' : `Greeting: ${state.greetingMode}`);
       });
       document.getElementById('toggle-pref-period').addEventListener('change', e => {
         state.prefs = { ...(state.prefs || {}), showPeriod: e.target.checked };
@@ -4297,7 +4297,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         if (e.key === 'Escape') { closeModal('entry-modal'); closeModal('budget-modal'); closeModal('theme-modal'); closeModal('wallet-modal'); closeModal('stream-modal'); }
       });
 
-      // -------------------- Live Date/Time & Rotating Multilingual Greetings --------------------
+      // -------------------- Live Date/Time & Time-based Multilingual Greetings --------------------
       const GREETINGS = [
         { lang: 'Tagalog',    morning: 'Magandang umaga',      afternoon: 'Magandang hapon',     evening: 'Magandang gabi' },
         { lang: 'English',    morning: 'Good morning',         afternoon: 'Good afternoon',      evening: 'Good evening' },
@@ -4310,10 +4310,12 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         { lang: 'German',     morning: 'Guten Morgen',         afternoon: 'Guten Tag',           evening: 'Guten Abend' },
         { lang: 'Indonesian', morning: 'Selamat pagi',         afternoon: 'Selamat siang',       evening: 'Selamat malam' }
       ];
-      let greetingIdx = 0;
+      let greetingPeriod;
+      let greetingOffset = 0;
 
       function updateLiveClock() {
         const now = new Date();
+        renderGreeting(now, false);
         const dtEl = document.getElementById('home-live-datetime');
         if (dtEl) {
           const dateStr = now.toLocaleDateString('en-PH', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
@@ -4322,56 +4324,45 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         }
       }
 
-      function renderGreeting(fade = false) {
-        const textEl = document.getElementById('home-greeting-text');
-        const langEl = document.getElementById('home-greeting-lang');
-        if (!textEl || !langEl) return;
-        const h = new Date().getHours();
-        const slot = h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
-        const mode = state.greetingMode || 'auto';
-        const locked = mode !== 'auto' ? GREETINGS.find(x => x.lang === mode) : null;
-        const g = locked || GREETINGS[greetingIdx % GREETINGS.length];
-        if (fade) {
-          textEl.style.opacity = '0';
-          setTimeout(() => {
-            textEl.textContent = g[slot];
-            langEl.textContent = g.lang;
-            textEl.style.opacity = '1';
-          }, 180);
-        } else {
-          textEl.textContent = g[slot];
-          langEl.textContent = g.lang;
+      function renderGreeting(now = new Date(), force = true) {
+        const hour = now.getHours();
+        const part = hour < 12 ? 0 : hour < 18 ? 1 : 2;
+        const slot = ['morning', 'afternoon', 'evening'][part];
+        // Use the local calendar date so reopening the app keeps the same language.
+        const day = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
+        const period = day * 3 + part;
+        if (!force && period === greetingPeriod) return;
+        if (period !== greetingPeriod) {
+          greetingPeriod = period;
+          greetingOffset = 0;
         }
+        const locked = GREETINGS.find(g => g.lang === state.greetingMode);
+        const greeting = locked || GREETINGS[(period + greetingOffset) % GREETINGS.length];
+        byId('home-greeting-text').textContent = greeting[slot];
+        byId('home-greeting-lang').textContent = greeting.lang;
       }
 
-      function nextGreeting(manual = false) {
-        if (!manual && state.greetingMode && state.greetingMode !== 'auto') return;
-        greetingIdx = (greetingIdx + 1) % GREETINGS.length;
-        renderGreeting(true);
-      }
-
-      document.getElementById('home-greeting-btn').addEventListener('click', () => nextGreeting(true));
+      byId('home-greeting-btn').addEventListener('click', () => {
+        greetingOffset++;
+        renderGreeting();
+      });
       updateLiveClock();
-      renderGreeting(false);
       if (window._jkClockTimer) clearInterval(window._jkClockTimer);
-      if (window._jkGreetTimer) clearInterval(window._jkGreetTimer);
       window._jkClockTimer = setInterval(updateLiveClock, 1000);
-      const welcomeScreen=byId('jk-intro');
-      if(welcomeScreen)document.addEventListener('DOMContentLoaded',()=>{
-        if(!welcomeScreen.isConnected)return;
-        const rotating=!state.greetingMode||state.greetingMode==='auto';
-        function welcome(delay,duration){
-          const line=document.createElement('div'),language=document.createElement('small');
-          line.className='jk-hello';
-          line.textContent=byId('home-greeting-text').textContent;
-          language.textContent=byId('home-greeting-lang').textContent;
-          line.append(language);welcomeScreen.append(line);
-          line.animate([{opacity:0,transform:'translateY(10px)'},{offset:.19,opacity:1,transform:'none'},{offset:.8,opacity:1,transform:'none'},{opacity:0,transform:'translateY(-7px)'}],{delay,duration,fill:'both',easing:'ease-in-out'});
-        }
-        welcome(1480,rotating?1350:2650);
-        if(rotating)setTimeout(()=>{if(welcomeScreen.isConnected){greetingIdx=(greetingIdx+1)%GREETINGS.length;renderGreeting(false);welcome(0,1340)}},2810);
-      },{once:true});
-      window._jkGreetTimer = setInterval(()=>{if(!byId('jk-intro'))nextGreeting()},4000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) updateLiveClock();
+      });
+      const welcomeScreen = byId('jk-intro');
+      if (welcomeScreen) document.addEventListener('DOMContentLoaded', () => {
+        if (!welcomeScreen.isConnected) return;
+        const line = document.createElement('div'), language = document.createElement('small');
+        line.className = 'jk-hello';
+        line.textContent = byId('home-greeting-text').textContent;
+        language.textContent = byId('home-greeting-lang').textContent;
+        line.append(language);
+        welcomeScreen.append(line);
+        line.animate([{opacity:0,transform:'translateY(10px)'},{offset:.19,opacity:1,transform:'none'},{offset:.8,opacity:1,transform:'none'},{opacity:0,transform:'translateY(-7px)'}],{delay:1480,duration:2650,fill:'both',easing:'ease-in-out'});
+      }, {once:true});
 
       applyTheme(state.themeColor || '#1E5641', state.accentColor || '#E07A3F',false);
       renderAll();

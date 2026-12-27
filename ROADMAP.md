@@ -4,7 +4,8 @@ See the [inventory](README.md) for shipped features and [maintenance guide](MAIN
 
 ## Shipped in source
 
-
+- Launch and Dashboard share one automatic greeting per morning, afternoon and evening.
+- The header controls amount visibility across all pages. Eye icons control individual pages.
 - Unified tasks, bills and savings goals with checkboxes and optional dates, plus the animated greeting in [c231b0a](https://github.com/shuakyle/jk-budget-tracker/commit/c231b0a).
 - Separate Sheets report workbook and account reconciliation tools. Report separation landed in [1c97bcd](https://github.com/shuakyle/jk-budget-tracker/commit/1c97bcd).
 - Scheduled end-of-day and monthly summaries on the change-logs branch.
