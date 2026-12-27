@@ -63,7 +63,7 @@ Both jobs require public visibility and use standard Ubuntu runners under GitHub
 <!-- jk:auto:start -->
 ## Source revisions for troubleshooting
 
-Generated from main through [3854ed9](https://github.com/shuakyle/jk-budget-tracker/commit/3854ed97659ad0db51b58cebb3c55a5c1b98a314). [Workflow](.github/workflows/docs.yml)
+Generated from main through [d39f36e](https://github.com/shuakyle/jk-budget-tracker/commit/d39f36e6844e4094091513fdb7c60279931fb8c0). [Workflow](.github/workflows/docs.yml)
 
 - [index.html](index.html) last changed in [c231b0a](https://github.com/shuakyle/jk-budget-tracker/commit/c231b0a0195e7158de76761a213be896be1b9907)
 - [manifest.webmanifest](manifest.webmanifest) last changed in [1075736](https://github.com/shuakyle/jk-budget-tracker/commit/10757364458e08d4c8c194f065e6a46c870d41cd)
@@ -71,6 +71,4 @@ Generated from main through [3854ed9](https://github.com/shuakyle/jk-budget-trac
 - [DriveAttachments.gs](DriveAttachments.gs) last changed in [df991fc](https://github.com/shuakyle/jk-budget-tracker/commit/df991fc2d4e8dcd0b4a7c026cd78d68b16eaa318)
 
 Compare these revisions with the active deployments before recovery. Git history cannot verify Google deployments.
-
-> **AI draft · Suggested verification** — Verify the system's output by checking if summaries are correctly adjusted for length.
 <!-- jk:auto:end -->
