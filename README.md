@@ -6,6 +6,18 @@ Manila time · Completed days only · [Visual changelog](https://shuakyle.github
 
 ## Daily summaries
 
+### 2026-12-27
+
+- [Anchor balance privacy icons to the right edge of each row](https://github.com/shuakyle/jk-budget-tracker/commit/3a0ff2c184a6df16ec08924699f91428c721a4b1)
+- [Reduce pronunciation guide size on launch and Dashboard](https://github.com/shuakyle/jk-budget-tracker/commit/9044a4c2113e1aba8a26b4607593183738d31ff1)
+- [Show pronunciation guides for Korean and Japanese greetings](https://github.com/shuakyle/jk-budget-tracker/commit/b952e9026865585a36ab1e5bd98778ddf3222be7)
+- [Display Korean and Japanese greetings in native scripts](https://github.com/shuakyle/jk-budget-tracker/commit/19db8232d53c5488367148d329981a2396e4b721)
+- [Use time\-specific Korean greetings on launch and Dashboard](https://github.com/shuakyle/jk-budget-tracker/commit/1cb3c1da9ad3826123f7a6424523aa61a966e504)
+- [Keep launch and dashboard greetings stable by time of day](https://github.com/shuakyle/jk-budget-tracker/commit/8fabbb2e9371e22d37b6c5bca844b5d32123d573)
+- [Make Hide global and add page\-specific privacy eyes](https://github.com/shuakyle/jk-budget-tracker/commit/ca01f234fb1bdf0029fc47a019dfae8602b77748)
+- [Retry incomplete AI drafts and limit sentence length](https://github.com/shuakyle/jk-budget-tracker/commit/ca906f734de0a3186d8dd42daa58f268e5104d36)
+- [Separate recorded decisions from AI review questions](https://github.com/shuakyle/jk-budget-tracker/commit/d39f36e6844e4094091513fdb7c60279931fb8c0)
+
 ### 2026-12-26
 
 - [Keep AI guide summaries concise and prevent midword cutoffs](https://github.com/shuakyle/jk-budget-tracker/commit/3854ed97659ad0db51b58cebb3c55a5c1b98a314)

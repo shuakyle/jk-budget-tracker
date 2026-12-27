@@ -1,6 +1,44 @@
 {
   "months": {},
   "days": {
+    "2026-12-27": [
+      {
+        "title": "Anchor balance privacy icons to the right edge of each row",
+        "sha": "3a0ff2c184a6df16ec08924699f91428c721a4b1"
+      },
+      {
+        "title": "Reduce pronunciation guide size on launch and Dashboard",
+        "sha": "9044a4c2113e1aba8a26b4607593183738d31ff1"
+      },
+      {
+        "title": "Show pronunciation guides for Korean and Japanese greetings",
+        "sha": "b952e9026865585a36ab1e5bd98778ddf3222be7"
+      },
+      {
+        "title": "Display Korean and Japanese greetings in native scripts",
+        "sha": "19db8232d53c5488367148d329981a2396e4b721"
+      },
+      {
+        "title": "Use time-specific Korean greetings on launch and Dashboard",
+        "sha": "1cb3c1da9ad3826123f7a6424523aa61a966e504"
+      },
+      {
+        "title": "Keep launch and dashboard greetings stable by time of day",
+        "sha": "8fabbb2e9371e22d37b6c5bca844b5d32123d573"
+      },
+      {
+        "title": "Make Hide global and add page-specific privacy eyes",
+        "sha": "ca01f234fb1bdf0029fc47a019dfae8602b77748"
+      },
+      {
+        "title": "Retry incomplete AI drafts and limit sentence length",
+        "sha": "ca906f734de0a3186d8dd42daa58f268e5104d36"
+      },
+      {
+        "title": "Separate recorded decisions from AI review questions",
+        "sha": "d39f36e6844e4094091513fdb7c60279931fb8c0"
+      }
+    ],
     "2026-12-26": [
       {
         "title": "Keep AI guide summaries concise and prevent midword cutoffs",
