@@ -171,6 +171,10 @@ html.pending body {visibility:hidden}
 #balance-lines b{white-space:nowrap}
 #balance-lines p{margin-top:8px;opacity:.9}
 .tabular-nums,#period-left{overflow-wrap:anywhere}
+.privacy-row{display:flex;align-items:center;gap:6px;overflow-wrap:anywhere}
+.page-eye{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%}
+.page-eye:hover{background:rgb(128 128 128 / 15%)}
+.page-eye:disabled{opacity:.55}
 #kpi-remaining{font-size:clamp(23px,7.6vw,34px)}
 </style><script>document.documentElement.classList.add('pending')</script><style>
 #view-transactions [hidden]{display:none!important}
@@ -403,7 +407,10 @@ html.pending body {visibility:hidden}
               Edit budget
             </button>
           </div>
-          <div id="kpi-remaining" class="text-[34px] leading-tight font-bold tracking-tight tabular-nums mt-2">₱0.00</div>
+          <div class="privacy-row mt-2">
+            <div id="kpi-remaining" class="text-[34px] leading-tight font-bold tracking-tight tabular-nums">₱0.00</div>
+            <button type="button" class="page-eye" data-page="dashboard"></button>
+          </div>
 
           <div id="liquid">Spendable now<b id="spendable"></b></div>
           <details id="balance-details"  class="text-xs mt-1">
@@ -508,7 +515,10 @@ html.pending body {visibility:hidden}
       <!-- ==================== ACTIVITY (TRANSACTIONS) ==================== -->
       <section id="view-transactions" class="hidden space-y-4 animate-in" aria-label="Activity">
         <div class="flex items-center justify-between gap-2">
-          <h1 class="text-lg font-bold text-slate-900">Activity</h1>
+          <div class="privacy-row">
+            <h1 class="text-lg font-bold text-slate-900">Activity</h1>
+            <button type="button" class="page-eye" data-page="transactions"></button>
+          </div>
           <div class="flex items-center gap-2">
             <span id="tx-count-summary" class="text-xs text-slate-500 tabular-nums">0 items</span>
             <button type="button" id="quick-export-csv-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-soft text-[11px] font-semibold hover:opacity-90 transition focus-ring" title="Open dashboard report in Google Sheets">
@@ -565,7 +575,10 @@ html.pending body {visibility:hidden}
       <!-- ==================== TASKS & BILLS ==================== -->
       <section id="view-tasks" class="hidden space-y-4 animate-in" aria-label="Tasks, bills and savings goals">
         <div class="flex items-center justify-between">
-          <h1 class="text-lg font-bold text-slate-900">Tasks, bills &amp; goals</h1>
+          <div class="privacy-row">
+            <h1 class="text-lg font-bold text-slate-900">Tasks, bills &amp; goals</h1>
+            <button type="button" class="page-eye" data-page="tasks"></button>
+          </div>
         </div>
 
         <div class="grid grid-cols-3 gap-1 bg-slate-100 p-1 rounded-xl">
@@ -590,7 +603,10 @@ html.pending body {visibility:hidden}
         <!-- Clean Total Card -->
         <div class="card p-5 space-y-1">
           <div id="money-summary-label" class="text-[11px] text-slate-500">Account balances</div>
-          <div id="money-summary-total" class="text-3xl font-bold text-slate-900 tabular-nums">₱0.00</div>
+          <div class="privacy-row">
+            <div id="money-summary-total" class="text-3xl font-bold text-slate-900 tabular-nums">₱0.00</div>
+            <button type="button" class="page-eye" data-page="wallets"></button>
+          </div>
           <div id="money-summary-sub" class="text-[11px] text-slate-400 pt-1">Cash on hand + Banks</div>
         </div>
 
@@ -618,7 +634,10 @@ html.pending body {visibility:hidden}
       <!-- ==================== SETTINGS & EXPORT ==================== -->
       <section id="view-export" class="hidden space-y-4 animate-in" aria-label="Settings and export">
         <div>
-          <h1 class="text-lg font-bold text-slate-900">Settings</h1>
+          <div class="privacy-row">
+            <h1 class="text-lg font-bold text-slate-900">Settings</h1>
+            <button type="button" class="page-eye" data-page="export"></button>
+          </div>
           <p class="text-xs text-slate-500 mt-0.5">Customize jk - budget tracker and export your data.</p>
         </div>
 
@@ -627,7 +646,7 @@ html.pending body {visibility:hidden}
           <div class="text-xs font-bold text-slate-800">Preferences</div>
 
           <label class="flex justify-between items-center py-3 text-sm font-semibold">Hide amounts on all pages<input type="checkbox" id="private-all"></label>
-          <p class="text-xs text-slate-500 pb-3">On this device only. Hide masks amounts on one page. Dates and times stay visible. Exports and sync keep full values.</p>
+          <p class="text-xs text-slate-500 pb-3">On this device only. Hide applies to all pages. Turn it off to restore your page choices. Use the eye to hide amounts on just one page. Dates and times stay visible. Exports and sync keep full values.</p>
           <button type="button" id="settings-theme-btn" class="w-full py-2 flex items-center justify-between text-xs text-slate-700 hover:text-slate-900 border-b border-slate-100 focus-ring rounded">
             <span>Color theme</span>
             <span class="flex items-center gap-2 font-medium text-slate-500">
@@ -1298,9 +1317,19 @@ html.pending body {visibility:hidden}
         master.checked = !!privacy.all;
         const hidden = !!(privacy.all || privacy[activeTab]);
         document.documentElement.classList.toggle('private',hidden);
-        eye.textContent = privacy.all ? 'Private' : hidden ? 'Show' : 'Hide';
-        eye.title = privacy.all ? 'Manage privacy in Settings' : eye.textContent + ' amounts on this page';
+        eye.textContent = privacy.all ? 'Show' : 'Hide';
+        eye.title = privacy.all ? 'Show amounts except on individually hidden pages' : 'Hide amounts on all pages';
         eye.setAttribute('aria-label',eye.title);
+        for (const button of pageEyes) {
+          const masked = privacy.all || privacy[button.dataset.page];
+          button.disabled = !!privacy.all;
+          button.title = privacy.all ? 'Amounts hidden on all pages' : (masked ? 'Show' : 'Hide') + ' amounts on this page';
+          button.setAttribute('aria-label',button.title);
+          button.innerHTML = `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M2 12Q12 -4 22 12Q12 28 2 12Z"/><circle cx="12" cy="12" r="3"/>
+            ${masked ? '<path d="M3 3L21 21"/>' : ''}
+          </svg>`;
+        }
         maskNumbers();
         document.documentElement.classList.remove('pending');
       }
@@ -1310,11 +1339,15 @@ html.pending body {visibility:hidden}
         if (activeTab === "dashboard" && showCharts) renderCharts();
       }
       master.onchange = () => { privacy.all = master.checked; savePrivacy(); };
-      eye.onclick = () => {
-        if(privacy.all) { switchTab('export'); master.focus(); return; }
-        privacy[activeTab] = !privacy[activeTab];
-        savePrivacy();
-      };
+      eye.onclick = () => master.click();
+      const pageEyes = document.querySelectorAll('.page-eye');
+      for (const button of pageEyes) {
+        button.onclick = () => {
+          const page = button.dataset.page;
+          privacy[page] = !privacy[page];
+          savePrivacy();
+        };
+      }
       updatePrivacy();
       let activePeriod = 'cutoff';
       let periodOffset = 0;

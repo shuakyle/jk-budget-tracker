@@ -15,7 +15,7 @@ A mobile-first budget tracker for payday planning, everyday spending and account
 
 | Area | What you can do |
 | --- | --- |
-| Launch & privacy | Skip the five-second animated logo and multilingual greeting. Use reduced motion or hide monetary amounts globally or per tab while keeping dates and times readable. |
+| Launch & privacy | Skip the five-second animated logo and multilingual greeting. Use reduced motion. Tap Hide to mask amounts everywhere and Show to restore individual page choices. Tap the eye beside a balance or page heading to toggle just that page. |
 | Dashboard | See Total available, expand grouped balances, compare spendable funds with savings and deposits, and review recent activity and insights. Collapse secondary sections. |
 | Budgets & charts | Set separate category limits for each cutoff. Filter period totals and charts by cutoff, day, week, month, quarter or year. Review spending, income, net flow, payment methods, category progress and trends. |
 | Quick entry | Type English or Taglish into **+**. Local rules prepare a draft. Correct it before **Confirm & save**, or use manual entry. |
