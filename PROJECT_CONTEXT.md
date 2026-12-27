@@ -34,7 +34,7 @@ Reconcile against a bank’s displayed balance. Classify real earnings as intere
 
 ## Decision provenance
 
-An AI draft can suggest why a change might help. Only owner-confirmed decisions belong in the permanent product rules. Private discussions are outside the workflow's inputs.
+AI drafts raise review questions. Short plain English Decision and Plan trailers ending in a period are listed separately with their source commits. Only owner-confirmed decisions belong in the permanent product rules. Private discussions are outside the workflow's inputs.
 
 <!-- jk:auto:start -->
 ## Financial logic references

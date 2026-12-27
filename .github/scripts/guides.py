@@ -29,6 +29,16 @@ def link(sha):
 def update(path, heading, body):
     file = Path(path)
     original = file.read_text()
+    key = {'PROJECT_CONTEXT.md': 'Decision', 'ROADMAP.md': 'Plan'}.get(path)
+    if key:
+        history = git('log', '--first-parent', '-100', '--format=%H %(trailers:key=' + key + ',valueonly)')
+        records = []
+        for row in history.splitlines():
+            commit, _, note = row.partition(' ')
+            if re.fullmatch('[a-f0-9]{40}', commit) and re.fullmatch(r"[A-Za-z][A-Za-z ,'-]{10,198}[.]", note):
+                records.append(f'- {link(commit)} — {note}')
+        if records:
+            body += f'\n\n**{key} notes from recent commits**\n\n' + '\n'.join(records[:5])
     if path in drafts:
         body += f'\n\n> **AI draft · {notes.LABELS[path]}** — {drafts[path]}'
     block = f'{START}\n## {heading}\n\n{stamp}\n\n{body}\n{END}'
