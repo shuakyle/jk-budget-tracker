@@ -39,7 +39,7 @@ AI drafts raise review questions. Short plain English Decision and Plan trailers
 <!-- jk:auto:start -->
 ## Financial logic references
 
-Generated from main through [d39f36e](https://github.com/shuakyle/jk-budget-tracker/commit/d39f36e6844e4094091513fdb7c60279931fb8c0). [Workflow](.github/workflows/docs.yml)
+Generated from main through [ca906f7](https://github.com/shuakyle/jk-budget-tracker/commit/ca906f734de0a3186d8dd42daa58f268e5104d36). [Workflow](.github/workflows/docs.yml)
 
 Each link tracks the source section up to the next peer function. Review the diff before inferring a change in policy.
 
@@ -55,4 +55,6 @@ Each link tracks the source section up to the next peer function. Review the dif
 - [d39f36e](https://github.com/shuakyle/jk-budget-tracker/commit/d39f36e6844e4094091513fdb7c60279931fb8c0) — Keep recorded decisions traceable to commits and avoid guessing user intent.
 - [e2947dd](https://github.com/shuakyle/jk-budget-tracker/commit/e2947dd511f75e38b619c8fcba9d5848d2879098) — Keep the five draft notes focused on the latest change and reject malformed text.
 - [b39c969](https://github.com/shuakyle/jk-budget-tracker/commit/b39c9698f5f4bb68f6a83e5b9a58b5bb734ae6b9) — Avoid paid inference and isolate AI from private financial data and write access.
+
+> **AI draft · Decision review question** — Does this mean AI drafts can be incomplete now?
 <!-- jk:auto:end -->
