@@ -231,6 +231,7 @@ html.pending body {visibility:hidden}
 .meter{height:5px;border-radius:8px;background:#eef1f3;overflow:hidden;margin-top:6px}
 .meter div{height:100%;border-radius:8px}
 .hero-card>details~*{display:none!important}
+.greeting-reading:not(:empty){display:block;font:500 13px/1.5 Inter,system-ui,sans-serif;letter-spacing:normal;color:#475569}
 #home-greeting-lang{display:inline-block;color:var(--primary);font-size:11px;vertical-align:middle}
 #home-greeting-lang:before{content:"· ";opacity:.7}
 [data-open-record],[data-plan-cat]{cursor:pointer}
@@ -380,6 +381,7 @@ html.pending body {visibility:hidden}
             <button type="button" id="home-greeting-btn" class="text-left group focus-ring rounded-md w-fit" title="Tap for next language">
               <span id="home-greeting-text" class="text-lg font-bold text-slate-900 tracking-tight transition-opacity duration-300">Magandang umaga</span>
               <span id="home-greeting-lang" class="ml-1.5 text-[10px] font-medium text-slate-400 align-middle">Tagalog</span>
+              <span id="home-reading" class="greeting-reading"></span>
             </button>
             <div id="home-live-datetime" class="text-[11px] font-medium text-slate-500 tabular-nums">Loading date &amp; time...</div>
             <div hidden id="live-sync" role="status" class="text-[11px] font-medium mt-1"></div>
@@ -4301,8 +4303,10 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       const GREETINGS = [
         { lang: 'Tagalog',    morning: 'Magandang umaga',      afternoon: 'Magandang hapon',     evening: 'Magandang gabi' },
         { lang: 'English',    morning: 'Good morning',         afternoon: 'Good afternoon',      evening: 'Good evening' },
-        { lang: 'Japanese',   morning: 'おはようございます',      afternoon: 'こんにちは',          evening: 'こんばんは' },
-        { lang: 'Korean',     morning: '좋은 아침이에요',       afternoon: '좋은 오후예요',      evening: '좋은 저녁이에요' },
+        { lang: 'Japanese',   morning: 'おはようございます',      afternoon: 'こんにちは',          evening: 'こんばんは',
+          reading: { morning: 'Oh-hah-yoh goh-zah-ee-mahs', afternoon: 'Kohn-nee-chee-wah', evening: 'Kohm-bahn-wah' } },
+        { lang: 'Korean',     morning: '좋은 아침이에요',       afternoon: '좋은 오후예요',      evening: '좋은 저녁이에요',
+          reading: { morning: 'Joh-eun ah-chee-mee-eh-yo', afternoon: 'Joh-eun oh-hoo-yeh-yo', evening: 'Joh-eun juh-nyuh-ghee-eh-yo' } },
         { lang: 'Spanish',    morning: '¡Buenos días!',        afternoon: '¡Buenas tardes!',     evening: '¡Buenas noches!' },
         { lang: 'French',     morning: 'Bonjour',              afternoon: 'Bon après-midi',      evening: 'Bonsoir' },
         { lang: 'Italian',    morning: 'Buongiorno',           afternoon: 'Buon pomeriggio',     evening: 'Buonasera' },
@@ -4340,6 +4344,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         const greeting = locked || GREETINGS[(period + greetingOffset) % GREETINGS.length];
         byId('home-greeting-text').textContent = greeting[slot];
         byId('home-greeting-lang').textContent = greeting.lang;
+        byId('home-reading').textContent = greeting.reading?.[slot] || '';
       }
 
       byId('home-greeting-btn').addEventListener('click', () => {
@@ -4359,6 +4364,13 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         line.className = 'jk-hello';
         line.textContent = byId('home-greeting-text').textContent;
         language.textContent = byId('home-greeting-lang').textContent;
+        const reading = byId('home-reading');
+        if (reading.textContent) {
+          const guide = document.createElement('span');
+          guide.className = 'greeting-reading';
+          guide.textContent = reading.textContent;
+          line.append(guide);
+        }
         line.append(language);
         welcomeScreen.append(line);
         line.animate([{opacity:0,transform:'translateY(10px)'},{offset:.19,opacity:1,transform:'none'},{offset:.8,opacity:1,transform:'none'},{opacity:0,transform:'translateY(-7px)'}],{delay:1480,duration:2650,fill:'both',easing:'ease-in-out'});
