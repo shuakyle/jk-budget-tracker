@@ -23,6 +23,7 @@ def validate(text):
     lines = text.strip().splitlines()
     if len(lines) != 5:
         raise ValueError('Expected five notes')
+    lines[1] = lines[1].removesuffix('?') + '.' if lines[1].endswith('?') else lines[1]
     for line in lines:
         if not re.fullmatch(r"[A-Z][A-Za-z ,'-]{11,199}[.]", line) or re.search(r'[a-zA-Z]{24}', line):
             raise ValueError('Unsafe or incomplete note')
@@ -62,18 +63,24 @@ Fifth suggest a read only check of the result.
 """ + facts + """<|im_end|>
 <|im_start|>assistant
 """
-    grammar = r"""root ::= "The update " line "\nDoes this " line "\nConsider " line "\nTest " line "\nVerify " line
-line ::= [a-z] [a-zA-Z'-]* (","? " " [a-zA-Z] [a-zA-Z'-]*){3,24} "."
+    grammar = r"""root ::= "The update " line ".\nDoes this " line "?\nConsider " line ".\nTest " line ".\nVerify " line "."
+line ::= [a-z] [a-zA-Z'-]{0,17} (","? " " [a-zA-Z] [a-zA-Z'-]{0,17}){3,16}
 """
     cmd = ['docker', 'run', '--rm', '--network=none', '--read-only', '--cap-drop=ALL',
            '--security-opt=no-new-privileges', '--user=65534:65534', '--memory=5g',
            '-v', f'{model}:/model.gguf:ro', '--entrypoint', '/app/llama-completion',
            IMAGE, '-m', '/model.gguf', '-t', '4', '-c', '2048', '-n', '400',
            '-no-cnv', '--temp', '0', '--no-display-prompt', '--grammar', grammar, '-p', prompt]
-    output = subprocess.check_output(cmd, text=True, timeout=240)
-    output = output.strip().removesuffix(' [end of text]').strip()
-    validate(output)
-    return base64.b64encode(output.strip().encode()).decode()
+    for temp in ('0', '0.35', '0.6'):
+        cmd[cmd.index('--temp')+1] = temp
+        output = subprocess.check_output(cmd, text=True, timeout=100)
+        output = output.strip().removesuffix(' [end of text]').strip()
+        try:
+            validate(output)
+        except ValueError:
+            continue
+        return base64.b64encode(output.encode()).decode()
+    raise ValueError('No complete safe draft')
 
 
 if __name__ == '__main__':
