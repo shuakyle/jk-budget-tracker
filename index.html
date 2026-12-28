@@ -204,7 +204,8 @@ html.pending body {visibility:hidden}
 #add-sheet #add-title{font-size:18px;font-weight:700}
 #add-sheet .between{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #add-sheet small{display:block;font-size:12px;color:#64748b;margin:8px 0 12px}
-#add-sheet #confirm-add{background:var(--primary);color:white;width:100%;border-radius:14px;padding:12px}
+#review-input:disabled{opacity:.45}
+#add-sheet #review-input,#add-sheet #confirm-add{background:var(--primary);color:white;width:100%;border-radius:14px;padding:12px}
 .private #drafts input[type=text]{font-family:Privacy,system-ui,sans-serif!important}
 </style><style>
 .file-link,#file-status{display:block;font-size:11px;font-weight:600;color:var(--primary);padding:5px 0}
@@ -1027,6 +1028,7 @@ html.pending body {visibility:hidden}
       <textarea id="ai-input-home" aria-label="Describe an entry" autofocus rows="2" placeholder="Kape 85.50 from GCash"></textarea>
     </label>
     <small id="add-hint" aria-live="polite">English or Taglish · One entry per line</small>
+    <button type="button" id="review-input" disabled>Review</button>
     <div id="review" hidden>
       <div class="between"><strong id="review-label">Review</strong><button id="rewrite" class="text-primary">Edit input</button></div>
       <div id="drafts"></div>
@@ -3485,12 +3487,13 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       const kinds={goal:'Savings goal',card:'Credit card',charge:'Card purchase',payment:'Card payment',expense:'Expense',income:'Income',task:'Task / bill',bank:'Bank account',ewallet:'E-wallet',cash:'Cash on hand',stream:'Monthly income target'};
       const sources={work:'Main work',hustle:'Side hustle',business:'Business',other:'Other'};
       const hint=byId('add-hint'), intro=hint.textContent;
-      let timer;
+      const reviewInput=byId('review-input');
       function options(map){
         return Object.entries(map).map(([key,name])=>`<option value="${escapeHtml(key)}">${escapeHtml(name)}</option>`).join('');
       }
       function resetDraft(){
-        clearTimeout(timer);
+        reviewInput.hidden=false;
+        reviewInput.disabled=!promptBox.value.trim();
         drafts.replaceChildren();
         byId('review').hidden=true;
         byId('manual-options').hidden=false;
@@ -3500,8 +3503,8 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         hint.textContent=intro;
       }
       function openAdd(item){
-        resetDraft();
         promptBox.value='';
+        resetDraft();
         sheet.showModal();
         sheet.scrollTop=0;
         if(item) review([item],true);
@@ -3518,6 +3521,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       function review(items,manual=false){
         resetDraft();
         if(!items.length){hint.textContent='Try “Kape 85” or tap Add manually.';return}
+        reviewInput.hidden=true;
         byId('review').hidden=false;
         byId('manual-options').hidden=true;
         byId('quick-prompt').hidden=manual;byId('quick-back').hidden=!manual;byId('rewrite').parentElement.hidden=manual;
@@ -3640,11 +3644,9 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         }
         if(manual) drafts.firstChild.elements.kind.focus();
       }
-      promptBox.oninput=()=>{
-        resetDraft();
-        if(!promptBox.value.trim())return;
-        hint.textContent='Preparing your draft…';
-        timer=setTimeout(()=>review(parseNaturalInput(promptBox.value)),350);
+      promptBox.oninput=resetDraft;
+      reviewInput.onclick=()=>{
+        if(promptBox.value.trim())review(parseNaturalInput(promptBox.value));
       };
       byId('confirm-add').onclick=async()=>{
         if(byId('confirm-add').disabled||!sheet.open||!drafts.children.length)return;
