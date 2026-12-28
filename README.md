@@ -22,7 +22,7 @@ A mobile-first budget tracker for payday planning, everyday spending and account
 | Money | Track cash, banks, e-wallets, savings, time deposits, income streams and targets. Reconcile actual balances, log interest or fees, review maturity reminders and renewals. |
 | Cards | Track existing debt, purchases, installments, due dates, minimums and payments from wallets. |
 | Tasks, bills & goals | Use one checklist with optional dates, amounts, status filters and detail views. Mark items complete, pay bills or track savings progress. |
-| Activity | Review financial changes with recorded timestamps. Open details for available edits, files and deletion. Restore eligible items from Recently Deleted within 30 days. |
+| Activity | Review financial changes with recorded timestamps. Open details and select Edit to change a record. Expand optional fields as needed, then select Save changes or Cancel. Restore eligible items from Recently Deleted within 30 days. |
 | Attachments | Add optional receipts and documents up to 20 MB per file. Preview supported files, including iPhone photos where decoding is available. Check local and Drive status separately. |
 | Data & reports | Back up or restore JSON, export CSV, sync devices and open a separate Google Sheets report with 15 tabs and four charts. |
 

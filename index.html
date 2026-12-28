@@ -3277,6 +3277,10 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
 
       function openEntryModal({ kind = 'expense', item = null } = {}) {
+        if(item){
+          if(kind==='task')return openAdd({...item,kind:goal(item)?'goal':'task',description:item.title,date:item.dueDate||'',editing:item.id});
+          if(['income','expense'].includes(kind))return openAdd({...item,kind:item.cardId?'charge':kind,editing:item.id});
+        }
         document.getElementById('entry-edit-id').value = item ? item.id : '';
         document.getElementById('entry-modal-title').textContent = item ? 'Edit Entry' : 'Add Entry';
         const asGoal=byId('as-goal');asGoal.checked=!!item&&kind==='task'&&goal(item);
@@ -3506,6 +3510,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       function resetDraft(){
         byId('quick-examples').hidden=false;
         byId('quick-examples').open=false;
+        byId('confirm-add').textContent='Confirm & save';
         reviewInput.hidden=false;
         reviewInput.disabled=!promptBox.value.trim();
         drafts.replaceChildren();
@@ -3526,7 +3531,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       }
       byId('open-quick-add-btn').onclick=()=>openAdd();
       byId('cancel-add').onclick=()=>{if(!byId('confirm-add').disabled)sheet.close()};
-      sheet.onclose=()=>{resetDraft();promptBox.value=''};
+      sheet.onclose=()=>{if(sheet.open)return;resetDraft();promptBox.value=''};
       byId('quick-back').onclick=byId('rewrite').onclick=()=>{resetDraft();promptBox.focus()};
       const addTypeGroups={'Transactions':['expense','income','charge','payment'],'Planning':['task','goal'],'Accounts & sources':['bank','ewallet','cash','card','stream']};
       const examples={
@@ -3593,7 +3598,23 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           const {kind,description,amount,date,category,priority}=box.elements;
           kind.value=item.kind;
           const controls=Object.fromEntries([...box.elements].filter(e=>e.name).map(e=>[e.name,e]));controls.walletId.value=item.walletId||'';
-          if(item.editing){box.dataset.editing=item.editing;kind.disabled=true}
+          if(item.editing){
+            box.dataset.editing=item.editing;
+            byId('quick-back').hidden=true;
+            byId('confirm-add').textContent='Save changes';
+            byId('add-title').textContent='Edit '+kinds[item.kind].toLowerCase();
+            const variants=[['bank','ewallet','cash'],['task','goal'],['expense','income']].find(set=>set.includes(item.kind));
+            if(variants){
+              kind.innerHTML=options(Object.fromEntries(variants.map(k=>[k,kinds[k]])));
+              kind.value=item.kind;
+            }else{
+              kind.disabled=true;
+              box.firstElementChild.hidden=true;
+            }
+            controls.saved.value=Number(item.saved||0).toFixed(2);
+            controls.usage.value=item.role||'';
+            controls.months.value=item.months||1;
+          }
           controls.cardId.value=item.cardId||(cards().length===1?cards()[0].id:'');
           const openingRow=controls.opening.parentElement.parentElement;
           box.insertBefore(openingRow,controls.amount.parentElement.parentElement);
@@ -3602,7 +3623,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           controls.opening.value=item.opening?Number(item.opening).toFixed(2):'';controls.opening.placeholder='0.00';controls.opening.required=false;
           controls.minimum.value=Number(item.minimum||0).toFixed(2);
           description.value=item.description||'';
-          amount.value=item.amount?Number(item.amount).toFixed(2):'';
+          amount.value=item.amount||item.editing&&item.amount===0?Number(item.amount).toFixed(2):'';
           date.value=item.date||(['task','goal'].includes(kind.value)?'':TODAY);
           let previousKind=kind.value;
           let customDate=!!item.date;
@@ -3663,7 +3684,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
             }
             extras.replaceChildren(...optional.map(n=>labels[n]),labels.receipts,fileHint);
             more.firstElementChild.textContent=extra?'More details & files':'Attach files';
-            more.open=!!item.editing||!!controls.receipts.files.length||payment&&description.value!=='Card payment';
+            more.open=!!controls.receipts.files.length||payment&&description.value!=='Card payment';
             box.replaceChildren(typeRow,...rows,...(note.textContent?[note]:[]),more);
             for(const name of Object.keys(labels))if(!box.contains(labels[name])){
               labels[name].hidden=true;box.append(labels[name]);
@@ -3674,7 +3695,8 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           }
           configure();
           if([...category.options].some(o=>o.value===item.category)) category.value=item.category;
-          let picked=false;
+          if(item.editing&&item.category&&category.value!==item.category)category.add(new Option(item.category,item.category,true,true));
+          let picked=!!item.editing;
           category.onchange=()=>picked=true;
           description.oninput=()=>{if(!picked&&['charge','expense'].includes(kind.value))category.value=suggest(description.value)};
           kind.onchange=()=>{picked=false;configure();description.oninput()};
@@ -3684,7 +3706,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
             if(!drafts.children.length){resetDraft();promptBox.value='';promptBox.focus()}
           };
         }
-        if(manual) drafts.firstChild.elements.kind.focus();
+        if(manual&&!items[0].editing) drafts.firstChild.elements.kind.focus();
       }
       promptBox.oninput=resetDraft;
       reviewInput.onclick=()=>{
@@ -3713,7 +3735,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
               hint.textContent='Payment exceeds the outstanding debt or wallet balance.';hint.scrollIntoView();return;
             }
           }
-          batch.push({saved:Number(f.saved.value),usage:f.usage.value,id:newId,cardId,opening:Number(f.opening.value),minimum:Number(f.minimum.value),due:f.due.value,statement:f.statement.value,months:Number(f.months.value),files:[...f.receipts.files],walletId:f.walletId.disabled?'':f.walletId.value,kind:f.kind.value,description:f.description.value.trim(),amount:Number(f.amount.value),category:f.category.value,date:f.date.value,priority:f.priority.value});
+          batch.push({editing:!!box.dataset.editing,saved:Number(f.saved.value),usage:f.usage.value,id:newId,cardId,opening:Number(f.opening.value),minimum:Number(f.minimum.value),due:f.due.value,statement:f.statement.value,months:Number(f.months.value),files:[...f.receipts.files],walletId:f.walletId.disabled?'':f.walletId.value,kind:f.kind.value,description:f.description.value.trim(),amount:Number(f.amount.value),category:f.category.value,date:f.date.value,priority:f.priority.value});
         }
         const uploads=batch.flatMap(it=>it.files.map(file=>({file,key:({card:'c',payment:'p',charge:'t',task:'b',goal:'b',stream:'s',expense:'t',income:'t'}[it.kind]||'w')+it.id})));
         if(uploads.length){
@@ -3724,7 +3746,21 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           finally{btn.disabled=false;sheet.style.pointerEvents=""}
         }
         const beforeAdd=JSON.stringify(state);
-        for(const {saved,usage,id,walletId,kind,description,amount,category,date,priority,cardId,opening,minimum,statement,due,months} of batch){
+        for(const {editing,saved,usage,id,walletId,kind,description,amount,category,date,priority,cardId,opening,minimum,statement,due,months} of batch){
+          if(editing){
+            const group=({card:'c',payment:'p',goal:'b',task:'b',stream:'s',bank:'w',cash:'w',ewallet:'w'})[kind]||'t';
+            const current=state[groups[group]]?.find(x=>x.id===id);
+            if(!current){hint.textContent='Record no longer available.';return}
+            let patch;
+            if(group==='w')patch={name:description,balance:amount,kind,role:usage};
+            else if(group==='s')patch={name:description,target:amount,kind:category};
+            else if(group==='c')patch={name:description,limit:amount,opening,minimum,statement,due};
+            else if(group==='p')patch={cardId,walletId,description,amount,date};
+            else if(group==='b')patch={title:description,amount,dueDate:date,goal:kind==='goal',priority,saved,...(kind==='task'?{category,walletId}:{})};
+            else patch={description,amount,date,category,...(kind==='charge'?{cardId,months}:{type:kind,walletId})};
+            Object.assign(current,patch);
+            continue;
+          }
           if(kind==='card'){
             const updated={id,name:description,limit:amount,opening,minimum,statement,due};
             state.cards=[updated,...cards().filter(c=>c.id!==id)];
@@ -3786,12 +3822,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         if (editW) {
           const w = (state.wallets || []).find(x => x.id === editW.dataset.editWallet);
           if (w) {
-            document.getElementById('wallet-edit-id').value = w.id;
-            document.getElementById('wallet-modal-title').textContent = 'Edit starting balance';
-            document.getElementById('wallet-name').value = w.name;
-            byId('account-role').value=role(w);document.getElementById('wallet-balance').value = w.balance;
-            document.getElementById('wallet-kind').value = w.kind || 'bank';
-            openModal('wallet-modal');
+            openAdd({ ...w,kind:w.kind||'bank',amount:w.balance,description:w.name,editing:w.id });
           }
           return;
         }
@@ -3806,12 +3837,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         if (editSt) {
           const st = (state.incomeStreams || []).find(x => x.id === editSt.dataset.editStream);
           if (st) {
-            document.getElementById('stream-edit-id').value = st.id;
-            document.getElementById('stream-modal-title').textContent = 'Edit Income Source';
-            document.getElementById('stream-name').value = st.name;
-            document.getElementById('stream-target').value = st.target;
-            document.getElementById('stream-kind').value = st.kind || 'hustle';
-            openModal('stream-modal');
+            openAdd({ ...st,kind:'stream',category:st.kind,amount:st.target,description:st.name,editing:st.id });
           }
           return;
         }
