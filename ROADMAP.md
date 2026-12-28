@@ -34,15 +34,15 @@ The project guides include AI drafts on public main pushes. Proposed ideas remai
 <!-- jk:auto:start -->
 ## Recent changes on main
 
-Generated from main through [3a0ff2c](https://github.com/shuakyle/jk-budget-tracker/commit/3a0ff2c184a6df16ec08924699f91428c721a4b1). [Workflow](.github/workflows/docs.yml)
+Generated from main through [8a6230a](https://github.com/shuakyle/jk-budget-tracker/commit/8a6230a045ebcad4b26be9a7e624ec0e312787c2). [Workflow](.github/workflows/docs.yml)
 
 Commit subjects describe merged work. Verification checkboxes remain separate.
 
+- 2026-12-28 · [8a6230a](https://github.com/shuakyle/jk-budget-tracker/commit/8a6230a045ebcad4b26be9a7e624ec0e312787c2) · Simplify Quick Add with grouped entry types and optional fields
 - 2026-12-27 · [3a0ff2c](https://github.com/shuakyle/jk-budget-tracker/commit/3a0ff2c184a6df16ec08924699f91428c721a4b1) · Anchor balance privacy icons to the right edge of each row
 - 2026-12-27 · [9044a4c](https://github.com/shuakyle/jk-budget-tracker/commit/9044a4c2113e1aba8a26b4607593183738d31ff1) · Reduce pronunciation guide size on launch and Dashboard
 - 2026-12-27 · [b952e90](https://github.com/shuakyle/jk-budget-tracker/commit/b952e9026865585a36ab1e5bd98778ddf3222be7) · Show pronunciation guides for Korean and Japanese greetings
 - 2026-12-27 · [19db823](https://github.com/shuakyle/jk-budget-tracker/commit/19db8232d53c5488367148d329981a2396e4b721) · Display Korean and Japanese greetings in native scripts
-- 2026-12-27 · [1cb3c1d](https://github.com/shuakyle/jk-budget-tracker/commit/1cb3c1da9ad3826123f7a6424523aa61a966e504) · Use time\-specific Korean greetings on launch and Dashboard
 
-> **AI draft · Future idea, pending approval** — Consider adding a feature to automatically adjust the icons based on user preferences.
+> **AI draft · Future idea, pending approval** — Consider adding a new field to the Quick Add form to test the grouped entry types.
 <!-- jk:auto:end -->
