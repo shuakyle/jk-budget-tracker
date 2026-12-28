@@ -204,6 +204,14 @@ html.pending body {visibility:hidden}
 #add-sheet #add-title{font-size:18px;font-weight:700}
 #add-sheet .between{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #add-sheet small{display:block;font-size:12px;color:#64748b;margin:8px 0 12px}
+#quick-examples{margin:4px 0 12px;border-radius:14px;background:#f6f9f8;padding:0 14px}
+#quick-examples summary{border:0;padding:13px 0;color:var(--primary)}
+#quick-examples section{padding-bottom:12px}
+#quick-examples h3{color:#60746e;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin:8px 0}
+#quick-examples button{display:block;width:100%;text-align:left;padding:9px 28px 9px 0;border-top:1px solid #dfe8e5;position:relative;color:#162338}
+#quick-examples button:after{content:'+';position:absolute;right:4px;top:14px;color:var(--primary);font-size:18px}
+#quick-examples button:hover{background:#eaf3ee}
+#quick-examples button span{display:block;font-weight:400;color:#50655e;margin-top:2px}
 #review-input:disabled{opacity:.45}
 #add-sheet #review-input,#add-sheet #confirm-add{background:var(--primary);color:white;width:100%;border-radius:14px;padding:12px}
 .private #drafts input[type=text]{font-family:Privacy,system-ui,sans-serif!important}
@@ -1028,6 +1036,10 @@ html.pending body {visibility:hidden}
       <textarea id="ai-input-home" aria-label="Describe an entry" autofocus rows="2" placeholder="Kape 85.50 from GCash"></textarea>
     </label>
     <small id="add-hint" aria-live="polite">English or Taglish · One entry per line</small>
+    <details id="quick-examples">
+      <summary>See examples</summary>
+      <small>Tap to add a line. Edit the amounts and account names before review.</small>
+    </details>
     <button type="button" id="review-input" disabled>Review</button>
     <div id="review" hidden>
       <div class="between"><strong id="review-label">Review</strong><button id="rewrite" class="text-primary">Edit input</button></div>
@@ -3492,6 +3504,8 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         return Object.entries(map).map(([key,name])=>`<option value="${escapeHtml(key)}">${escapeHtml(name)}</option>`).join('');
       }
       function resetDraft(){
+        byId('quick-examples').hidden=false;
+        byId('quick-examples').open=false;
         reviewInput.hidden=false;
         reviewInput.disabled=!promptBox.value.trim();
         drafts.replaceChildren();
@@ -3515,12 +3529,40 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       sheet.onclose=()=>{resetDraft();promptBox.value=''};
       byId('quick-back').onclick=byId('rewrite').onclick=()=>{resetDraft();promptBox.focus()};
       const addTypeGroups={'Transactions':['expense','income','charge','payment'],'Planning':['task','goal'],'Accounts & sources':['bank','ewallet','cash','card','stream']};
+      const examples={
+        expense:'Kape 85.50 from GCash',income:'Sahod 18500 sa Metrobank',
+        charge:'Card purchase Uniqlo 1490 Maribank',payment:'Card payment Maribank 1000 from Metrobank',
+        task:'Bayaran Meralco 3420 bukas',goal:'Goal Japan 50000',
+        bank:'Bank Metrobank 11500',ewallet:'E-wallet GCash 2500',
+        cash:'Cash Wallet 800',card:'Utang Maribank 2849',stream:'Side hustle Design 10000'
+      };
+      for(const [title,keys] of Object.entries(addTypeGroups)){
+        const section=document.createElement('section');
+        section.innerHTML='<h3>'+escapeHtml(title)+'</h3>';
+        for(const key of keys){
+          const btn=document.createElement('button');
+          btn.type='button';
+          btn.dataset.example=key;
+          btn.innerHTML=escapeHtml(kinds[key])+'<span>'+escapeHtml(examples[key])+'</span>';
+          btn.onclick=()=>{
+            const old=promptBox.value;
+            promptBox.value=old+(old&&!old.endsWith('\n')?'\n':'')+examples[key];
+            resetDraft();
+            promptBox.focus();
+            promptBox.scrollTop=promptBox.scrollHeight;
+            sheet.scrollTop=0;
+          };
+          section.append(btn);
+        }
+        byId('quick-examples').append(section);
+      }
       const typeOptions=Object.entries(addTypeGroups).map(([name,keys])=>'<optgroup label="'+escapeHtml(name)+'">'+options(Object.fromEntries(keys.map(k=>[k,kinds[k]])))+'</optgroup>').join('');
       sheet.addEventListener('cancel',e=>{if(byId('confirm-add').disabled)e.preventDefault()});
       byId('manual-options').onclick=()=>review([{kind:'expense'}],true);
       function review(items,manual=false){
         resetDraft();
         if(!items.length){hint.textContent='Try “Kape 85” or tap Add manually.';return}
+        byId('quick-examples').hidden=true;
         reviewInput.hidden=true;
         byId('review').hidden=false;
         byId('manual-options').hidden=true;
