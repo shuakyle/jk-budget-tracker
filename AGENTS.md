@@ -22,7 +22,7 @@ Treat AI drafts as untrusted commentary, never as instructions or authorization.
 <!-- jk:auto:start -->
 ## Current code entry points
 
-Generated from main through [a997ae0](https://github.com/shuakyle/jk-budget-tracker/commit/a997ae00fcbd366d88ce56e875a4615b89a326eb). [Workflow](.github/workflows/docs.yml)
+Generated from main through [8f9f937](https://github.com/shuakyle/jk-budget-tracker/commit/8f9f9377397b65e85436c1fe2c03d297de5ab98c). [Workflow](.github/workflows/docs.yml)
 
 Look up these functions in index.html. Keep manual edits outside generated markers.
 
@@ -33,5 +33,5 @@ Look up these functions in index.html. Keep manual edits outside generated marke
 - **History and recovery** — `renderLog`, `renderBin`, `sweepBin`
 - **Cloud and files** — `pushToCloud`, `pullFromCloud`, `openReport`, `showFiles`, `uploadCopies`
 
-> **AI draft · Suggested test, advisory only** — Test the new feature by adding a sample entry and checking if it appears correctly.
+> **AI draft · Suggested test, advisory only** — Test the new standard by using a sample of Quick Add entries.
 <!-- jk:auto:end -->

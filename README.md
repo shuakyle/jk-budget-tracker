@@ -48,11 +48,11 @@ The [guide workflow](.github/workflows/docs.yml) also drafts five short notes on
 <!-- jk:auto:start -->
 ## Current app inventory
 
-Generated from main through [a997ae0](https://github.com/shuakyle/jk-budget-tracker/commit/a997ae00fcbd366d88ce56e875a4615b89a326eb). [Workflow](.github/workflows/docs.yml)
+Generated from main through [8f9f937](https://github.com/shuakyle/jk-budget-tracker/commit/8f9f9377397b65e85436c1fe2c03d297de5ab98c). [Workflow](.github/workflows/docs.yml)
 
 Detected areas in [index.html](index.html) include Dashboard, Transactions, Money, Tasks and goals, History and recovery, Cloud and files.
 
 View functions cover Balance, Bin, Cards, Charts, Export View, Finance, Greeting, Log, Period Breakdown, Plan, Tasks, Transactions, Wallets And Streams.
 
-> **AI draft · Change overview** — The update now allows users to easily add new entries by collapsing sections for quick access.
+> **AI draft · Change overview** — The update standardizes the edit forms for all Quick Add entry types in the budget tracker.
 <!-- jk:auto:end -->
