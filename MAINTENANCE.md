@@ -63,14 +63,14 @@ Both jobs require public visibility and use standard Ubuntu runners under GitHub
 <!-- jk:auto:start -->
 ## Source revisions for troubleshooting
 
-Generated from main through [8a6230a](https://github.com/shuakyle/jk-budget-tracker/commit/8a6230a045ebcad4b26be9a7e624ec0e312787c2). [Workflow](.github/workflows/docs.yml)
+Generated from main through [863ddb3](https://github.com/shuakyle/jk-budget-tracker/commit/863ddb3227b49e47f6894c4c98f3ad8b405073c1). [Workflow](.github/workflows/docs.yml)
 
-- [index.html](index.html) last changed in [8a6230a](https://github.com/shuakyle/jk-budget-tracker/commit/8a6230a045ebcad4b26be9a7e624ec0e312787c2)
+- [index.html](index.html) last changed in [863ddb3](https://github.com/shuakyle/jk-budget-tracker/commit/863ddb3227b49e47f6894c4c98f3ad8b405073c1)
 - [manifest.webmanifest](manifest.webmanifest) last changed in [1075736](https://github.com/shuakyle/jk-budget-tracker/commit/10757364458e08d4c8c194f065e6a46c870d41cd)
 - [SheetsSync.gs](SheetsSync.gs) last changed in [1c97bcd](https://github.com/shuakyle/jk-budget-tracker/commit/1c97bcd31aff3d96478d23c22a4c857c664d9cfb)
 - [DriveAttachments.gs](DriveAttachments.gs) last changed in [df991fc](https://github.com/shuakyle/jk-budget-tracker/commit/df991fc2d4e8dcd0b4a7c026cd78d68b16eaa318)
 
 Compare these revisions with the active deployments before recovery. Git history cannot verify Google deployments.
 
-> **AI draft · Suggested verification** — Verify the new Quick Add functionality by checking the index page for changes.
+> **AI draft · Suggested verification** — Verify the new feature by ensuring that entries can be added without a review and that the system'segrityisnt.
 <!-- jk:auto:end -->
