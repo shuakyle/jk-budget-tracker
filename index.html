@@ -194,10 +194,14 @@ html.pending body {visibility:hidden}
 #add-sheet :is(input,textarea,select):focus{outline:2px solid var(--primary);outline-offset:1px}
 #add-sheet textarea{resize:vertical;background:#f8fafc}
 #add-sheet .pair{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#add-sheet .extras{display:grid;gap:10px;padding-top:10px}
+#add-sheet summary{cursor:pointer;color:var(--primary);font-weight:600;font-size:13px;padding:10px 0;border-top:1px solid #e2e8f0}
 #add-sheet fieldset{min-width:0;padding:12px;border:1px solid #e2e8f0;border-radius:16px;display:grid;gap:10px;margin:10px 0}
 #add-sheet button{min-height:40px;font-size:13px;font-weight:600}
-#manual-grid button{border:1px solid #e2e8f0;border-radius:12px;color:var(--primary)}
-#manual-grid button:hover{background:#f1f5f9}
+#manual-options{width:100%;border-top:1px solid #e2e8f0;color:var(--primary);padding-top:10px;text-align:left}
+#manual-options span{float:right;font-size:18px}
+#add-sheet #add-hint:empty{display:none}
+#add-sheet #add-title{font-size:18px;font-weight:700}
 #add-sheet .between{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #add-sheet small{display:block;font-size:12px;color:#64748b;margin:8px 0 12px}
 #add-sheet #confirm-add{background:var(--primary);color:white;width:100%;border-radius:14px;padding:12px}
@@ -1018,21 +1022,17 @@ html.pending body {visibility:hidden}
     <p class="text-xs text-slate-500 mt-2">Tap a filename to preview it. Removing a link leaves the original in Drive.</p>
   </dialog>
   <dialog id="add-sheet" aria-labelledby="add-title">
-    <div class="between"><h2 id="add-title" class="font-bold text-lg">AI quick add</h2><button id="cancel-add">Cancel</button></div>
-    <label>What would you like to add?
-      <textarea id="ai-input-home" autofocus rows="2" placeholder="Kape 85.50 from GCash"></textarea>
+    <div class="between"><button hidden id="quick-back" type="button">‹ Back</button><h2 id="add-title" class="font-bold text-lg">AI quick add</h2><button id="cancel-add">Cancel</button></div>
+    <label id="quick-prompt">
+      <textarea id="ai-input-home" aria-label="Describe an entry" autofocus rows="2" placeholder="Kape 85.50 from GCash"></textarea>
     </label>
-    <small id="add-hint" aria-live="polite">Type in English or Taglish. Separate entries with a semicolon or a new line.</small>
+    <small id="add-hint" aria-live="polite">English or Taglish · One entry per line</small>
     <div id="review" hidden>
-      <div class="between"><strong>Is this correct?</strong><button id="rewrite" class="text-primary">Edit input</button></div>
-      <small>Check or change any field before saving.</small>
+      <div class="between"><strong id="review-label">Review</strong><button id="rewrite" class="text-primary">Edit input</button></div>
       <div id="drafts"></div>
       <button id="confirm-add">Confirm &amp; save</button>
     </div>
-    <div id="manual-options">
-      <small>Or add manually</small>
-      <div id="manual-grid" class="pair"></div>
-    </div>
+    <button type="button" id="manual-options">Add manually <span aria-hidden="true">›</span></button>
   </dialog>
   <div id="entry-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
     <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-xl w-full max-w-[430px] max-h-[90vh] overflow-y-auto sheet-animate">
@@ -1061,7 +1061,7 @@ html.pending body {visibility:hidden}
           </div>
 
           <label class="text-xs block">Wallet (optional)<select id="edit-wallet-link" class="input-clean w-full p-2 rounded-xl"></select></label>
-          <button type="button" hidden class="text-xs text-primary font-semibold" id="suggest-cat"></button><div id="entry-priority-wrap" class="hidden"><label class="text-xs"><input type="checkbox" id="as-goal"> Savings goal</label><label id="goal-field" class="text-xs block my-2">Amount saved · tracking only<input type="number" id="saved-value" step=".01" min="0" class="input-clean w-full p-2"></label>
+          <button type="button" hidden class="text-xs text-primary font-semibold" id="suggest-cat"></button><div id="entry-priority-wrap" class="hidden"><label class="text-xs"><input type="checkbox" id="as-goal"> Savings goal</label><label id="goal-field" class="text-xs block my-2">Already saved (optional)<input type="number" id="saved-value" step=".01" min="0" class="input-clean w-full p-2"></label>
             <select id="entry-priority" aria-label="Priority" class="input-clean w-full px-3 py-2.5 rounded-xl text-xs">
               <option value="high">High priority</option>
               <option value="medium" selected>Medium priority</option>
@@ -3482,7 +3482,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         else openAdd({kind:cc,cardId:cid,description:cc==='payment'?'Card payment':''});
       };
 
-      const kinds={goal:'Savings goal',card:'Credit card / utang',charge:'Card purchase',payment:'Card payment',expense:'Expense',income:'Income',task:'Task / bill',bank:'Bank account',ewallet:'E-wallet',cash:'Cash on hand',stream:'Income source'};
+      const kinds={goal:'Savings goal',card:'Credit card',charge:'Card purchase',payment:'Card payment',expense:'Expense',income:'Income',task:'Task / bill',bank:'Bank account',ewallet:'E-wallet',cash:'Cash on hand',stream:'Monthly income target'};
       const sources={work:'Main work',hustle:'Side hustle',business:'Business',other:'Other'};
       const hint=byId('add-hint'), intro=hint.textContent;
       let timer;
@@ -3494,6 +3494,8 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         drafts.replaceChildren();
         byId('review').hidden=true;
         byId('manual-options').hidden=false;
+        byId('quick-prompt').hidden=false;byId('quick-back').hidden=true;
+        byId('add-title').textContent='AI quick add';
         promptBox.readOnly=false;
         hint.textContent=intro;
       }
@@ -3508,42 +3510,43 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       byId('open-quick-add-btn').onclick=()=>openAdd();
       byId('cancel-add').onclick=()=>{if(!byId('confirm-add').disabled)sheet.close()};
       sheet.onclose=()=>{resetDraft();promptBox.value=''};
-      byId('rewrite').onclick=()=>{resetDraft();promptBox.focus()};
-      byId('manual-grid').innerHTML=Object.entries(kinds).map(([k,v])=>`<button data-manual="${k}">${v}</button>`).join('');
+      byId('quick-back').onclick=byId('rewrite').onclick=()=>{resetDraft();promptBox.focus()};
+      const addTypeGroups={'Transactions':['expense','income','charge','payment'],'Planning':['task','goal'],'Accounts & sources':['bank','ewallet','cash','card','stream']};
+      const typeOptions=Object.entries(addTypeGroups).map(([name,keys])=>'<optgroup label="'+escapeHtml(name)+'">'+options(Object.fromEntries(keys.map(k=>[k,kinds[k]])))+'</optgroup>').join('');
       sheet.addEventListener('cancel',e=>{if(byId('confirm-add').disabled)e.preventDefault()});
-      byId('manual-grid').onclick=e=>{
-        const kind=e.target.dataset.manual;
-        if(kind) review([{kind}],true);
-      };
+      byId('manual-options').onclick=()=>review([{kind:'expense'}],true);
       function review(items,manual=false){
         resetDraft();
-        if(!items.length){hint.textContent='Try “Kape 85” or choose an entry type below.';return}
+        if(!items.length){hint.textContent='Try “Kape 85” or tap Add manually.';return}
         byId('review').hidden=false;
         byId('manual-options').hidden=true;
-        hint.textContent=manual?'Manual entry':'Draft only. Nothing has been saved.';
-        byId('rewrite').textContent=manual?'Use quick add':'Edit input';
+        byId('quick-prompt').hidden=manual;byId('quick-back').hidden=!manual;byId('rewrite').parentElement.hidden=manual;
+        byId('add-title').textContent=manual?'Manual entry':'AI quick add';
+        byId('review-label').textContent=manual?'':'Review';
+        hint.textContent='';
+        byId('rewrite').textContent='Edit input';
         promptBox.readOnly=manual;
         for(const item of items){
           const box=document.createElement('fieldset');
-          box.innerHTML=`<div class="between"><label style="flex:1">Type<select name="kind">${options(kinds)}</select></label>
+          box.innerHTML=`<div class="between"><label style="flex:1">Type<select name="kind">${typeOptions}</select></label>
             <button class="text-rose-600" style="align-self:end">Remove</button></div>
-            <label>Account use<select name="usage"><option value="">Auto</option><option>Everyday</option><option>Savings</option><option>Time deposit</option></select></label><label>Amount saved · tracking only<input name="saved" type="number" step=".01" min="0"></label><label><span class="name-label"></span><input type="text" name="description" required pattern=".*\\S.*"></label>
+            <label>Account use<select name="usage"><option value="">Auto</option><option>Everyday</option><option>Savings</option><option>Time deposit</option></select></label><label>Already saved (optional)<input name="saved" type="number" step=".01" min="0"></label><label><span class="name-label"></span><input type="text" name="description" required pattern=".*\\S.*"></label>
             <div class="pair"><label><span class="amount-label"></span><input name="amount" type="number" inputmode="decimal" step="0.01" placeholder="0.00"></label>
             <label><span class="date-label"></span><input name="date" type="date"></label></div>
             <div class="pair"><label><span class="category-label"></span><select name="category"></select></label>
             <label>Priority<select name="priority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label></div>
             <label>Card<select name="cardId" required><option value="">Choose a card</option>${options(Object.fromEntries(cards().map(c=>[c.id,c.name])))}</select></label>
             <small class="card-note"></small>
-            <div class="pair"><label>Existing utang (₱)<input name="opening" type="number" required min="0" step=".01" value="0.00"></label><label>Minimum due<input name="minimum" type="number" min="0" step=".01" value="0.00"></label></div>
+            <div class="pair"><label>Opening debt (optional)<input name="opening" type="number" required min="0" step=".01" value="0.00"></label><label>Minimum due<input name="minimum" type="number" min="0" step=".01" value="0.00"></label></div>
             <div class="pair"><label>Statement date<input name="statement" type="date"></label><label>Payment due<input name="due" type="date"></label></div>
-            <label>Installments (months, 1 for straight)<input name="months" type="number" required min="1" max="120" step="1" value="1"></label>
+            <label>Months (1 for straight payment)<input name="months" type="number" required min="1" max="120" step="1" value="1"></label>
             <label><span class="wallet-caption">Wallet (optional)</span><select name="walletId">${walletChoices()}</select></label>
             <label>Attachments (optional)<input name="receipts" type="file" multiple accept="image/*,.heic,.heif,application/pdf"></label>
             <small>Images or PDFs up to 20 MB each. Saved locally. Optional Drive backup in Settings.</small>`;
           drafts.append(box);
           const {kind,description,amount,date,category,priority}=box.elements;
           kind.value=item.kind;
-          const controls=box.elements;controls.walletId.value=item.walletId||'';
+          const controls=Object.fromEntries([...box.elements].filter(e=>e.name).map(e=>[e.name,e]));controls.walletId.value=item.walletId||'';
           if(item.editing){box.dataset.editing=item.editing;kind.disabled=true}
           controls.cardId.value=item.cardId||(cards().length===1?cards()[0].id:'');
           const openingRow=controls.opening.parentElement.parentElement;
@@ -3559,42 +3562,67 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           let customDate=!!item.date;
           date.oninput=()=>{customDate=true};
           priority.value=item.priority||'medium';
+          const typeRow=box.firstElementChild, note=box.querySelector('.card-note');
+          const labels=Object.fromEntries(Object.values(controls).map(el=>[el.name,el.closest('label')]));
+          const fileHint=box.lastElementChild;
+          const more=document.createElement('details');
+          more.innerHTML='<summary>More details &amp; files</summary><div class="extras"></div>';
+          const extras=more.lastElementChild;
+          typeRow.querySelector('button').hidden=items.length===1;
           function configure(){
-            const k=kind.value,task=k==='task'||k==='goal',stream=k==='stream',wallet=['bank','cash','ewallet'].includes(k);
-            controls.saved.disabled=controls.saved.parentElement.hidden=k!=='goal';
-            controls.usage.disabled=controls.usage.parentElement.hidden=!wallet;
-            box.querySelector('.name-label').textContent=wallet||stream?'Name':'Description';
-            box.querySelector('.amount-label').textContent=wallet?'Starting balance':stream?'Monthly target':k==='goal'?'Target (optional)':task?'Amount (optional)':'Amount';
-            amount.required=!task;amount.min=wallet||stream||task?'0':'0.01';
-            date.disabled=date.parentElement.hidden=wallet||stream;date.required=!date.disabled&&!task;
-            if(previousKind!==k&&!customDate)date.value=task?'':TODAY;
+            const k=kind.value, task=k==='task'||k==='goal',stream=k==='stream',wallet=['bank','cash','ewallet'].includes(k);
+            const card=k==='card', payment=k==='payment', charge=k==='charge';
+            if(previousKind!==k){
+              if(!customDate) date.value=task?'':TODAY;
+              if(previousKind==='payment'&&description.value==='Card payment')description.value='';
+              if(previousKind==='card'||card)amount.value='';
+            }
             previousKind=k;
-            box.querySelector('.date-label').textContent=k==='goal'?'Target date (optional)':task?'Due date (optional)':'Date';
-            box.elements.walletId.parentElement.hidden=wallet||stream;
-            priority.parentElement.hidden=!task;
-            category.parentElement.parentElement.hidden=wallet;
-            box.querySelector('.category-label').textContent=stream?'Source type':'Category';
+            if(payment&&!description.value)description.value='Card payment';
+            labels.description.querySelector('span').textContent=({task:'Task or bill',goal:'Goal name',card:'Card nickname',bank:'Bank name',ewallet:'E-wallet name',cash:'Cash label',stream:'Source name',payment:'Payment note',charge:'Purchase',income:'Received from',expense:'Description'})[k];
+            labels.amount.querySelector('span').textContent=wallet?'Starting balance':stream?'Monthly target':card?'Credit limit':k==='goal'?'Target (optional)':charge?'Full amount':payment?'Payment amount':task?'Amount (optional)':'Amount';
+            amount.required=!(task||card);amount.min=wallet||stream||task||card?'0':'0.01';
+            date.required=!task;
+            labels.date.querySelector('span').textContent=k==='goal'?'Target date (optional)':task?'Due date (optional)':'Date';
+            labels.walletId.querySelector('span').textContent=payment?'Pay from':k==='income'?'Deposit to (optional)':task?'Planned wallet':'Paid from (optional)';
+            controls.walletId.required=payment;
+            labels.category.querySelector('span').textContent=stream?'Source type':'Category';
             const cats=k==='income'?INCOME_CATEGORIES:EXPENSE_CATEGORIES;
             category.innerHTML=options(stream?sources:Object.fromEntries(cats.map(c=>[c,c])));
             category.value=stream?'hustle':'Other';
-            const card=k==='card',charge=k==='charge',payment=k==='payment';
-            for(const [name,show] of Object.entries({cardId:charge||payment,months:charge,opening:card,minimum:card,statement:card,due:card})){
-              const el=controls[name];el.disabled=!show;el.parentElement.hidden=!show;
+            note.textContent=payment||charge?(!cards().length?'Add a credit card first.':payment?'Records a transfer. Pay your bank separately.':''):'';
+            const layouts={
+              expense:['description amount date category walletId',''],
+              income:['description amount date category walletId',''],
+              charge:['cardId description amount date category','months'],
+              payment:['cardId walletId amount date','description'],
+              card:['description opening','amount minimum statement due'],
+              task:['description amount date','category priority walletId'],
+              goal:['description amount saved date','priority'],
+              stream:['description category amount','']
+            };
+            const [main,extra]=layouts[k]||['description amount','usage'];
+            const fields=main.split(' '), optional=extra?extra.split(' '):[];
+            for(const name of Object.keys(labels)){
+              if(name!=='kind') controls[name].disabled=!(fields.includes(name)||optional.includes(name)||name==='receipts');
             }
-            controls.opening.parentElement.parentElement.hidden=controls.statement.parentElement.parentElement.hidden=!card;
-            controls.walletId.disabled=controls.walletId.parentElement.hidden=wallet||stream||card||charge;
-            controls.walletId.required=payment;
-            box.querySelector('.wallet-caption').textContent=payment?'Pay from wallet':'Wallet (optional)';
-            box.querySelector('.card-note').textContent=card?'Enter what you already owe before purchases logged here. Only the nickname is required for a new card. Limit, minimum and dates are optional.':charge||payment?(!cards().length?'Add a credit card first.':payment?'Records a transfer only. Pay your bank separately.':'Enter the full purchase amount, including any installment fees.'):'';
-            if(card){
-              date.disabled=date.parentElement.hidden=true;
-              controls.saved.disabled=controls.saved.parentElement.hidden=k!=='goal';
-            controls.usage.disabled=controls.usage.parentElement.hidden=!wallet;
-            box.querySelector('.name-label').textContent='Card nickname';
-              box.querySelector('.amount-label').textContent='Limit (optional)';amount.required=false;amount.min='0';
+            const pair=(x,y)=>{
+              const row=document.createElement('div');row.className='pair';row.append(labels[x],labels[y]);return row;
+            };
+            const rows=[];
+            for(let i=0;i<fields.length;i++){
+              const name=fields[i];
+              if(name==='amount'&&['date','saved'].includes(fields[i+1]))rows.push(pair(name,fields[++i]));
+              else rows.push(labels[name]);
             }
-            if(k==='goal'){controls.walletId.disabled=controls.walletId.parentElement.hidden=true}if(card||payment||k==='goal')category.parentElement.parentElement.hidden=true;
-            if(payment&&!description.value)description.value='Card payment';
+            extras.replaceChildren(...optional.map(n=>labels[n]),labels.receipts,fileHint);
+            more.firstElementChild.textContent=extra?'More details & files':'Attach files';
+            more.open=!!item.editing||!!controls.receipts.files.length||payment&&description.value!=='Card payment';
+            box.replaceChildren(typeRow,...rows,...(note.textContent?[note]:[]),more);
+            for(const name of Object.keys(labels))if(!box.contains(labels[name])){
+              labels[name].hidden=true;box.append(labels[name]);
+            }else labels[name].hidden=false;
+            for(const name of optional)controls[name].oninvalid=()=>{more.open=true};
             controls.due.min=controls.statement.value;
             controls.statement.onchange=()=>controls.due.min=controls.statement.value;
           }
@@ -3606,10 +3634,11 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           kind.onchange=()=>{picked=false;configure();description.oninput()};
           box.querySelector('button').onclick=()=>{
             box.remove();
+            if(drafts.children.length===1)drafts.querySelector("button").hidden=true;
             if(!drafts.children.length){resetDraft();promptBox.value='';promptBox.focus()}
           };
         }
-        if(manual) drafts.firstChild.elements.description.focus();
+        if(manual) drafts.firstChild.elements.kind.focus();
       }
       promptBox.oninput=()=>{
         resetDraft();
@@ -3621,7 +3650,10 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         if(byId('confirm-add').disabled||!sheet.open||!drafts.children.length)return;
         const batch=[];
         for(const box of drafts.children){
-          for(const field of box.elements) if(!field.reportValidity()) return;
+          for(const field of box.elements) if(!field.validity.valid&&!field.disabled){
+            const section=field.closest('details');if(section)section.open=true;
+            field.reportValidity();return;
+          }
           const f=box.elements;
           const newId=box.dataset.editing||uid();
           if(f.kind.value==='card'&&[...cards(),...batch.filter(t=>t.kind==='card')].some(c=>c.id!==newId&&(c.name||c.description).trim().toLowerCase()===f.description.value.trim().toLowerCase())){
