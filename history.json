@@ -1,6 +1,24 @@
 {
   "months": {},
   "days": {
+    "2026-12-28": [
+      {
+        "title": "Standardize edit forms across all 11 Quick Add entry types",
+        "sha": "8f9f9377397b65e85436c1fe2c03d297de5ab98c"
+      },
+      {
+        "title": "Add collapsible Quick Add examples for all 11 entry types",
+        "sha": "a997ae00fcbd366d88ce56e875a4615b89a326eb"
+      },
+      {
+        "title": "Wait for Review before parsing Quick Add entries",
+        "sha": "863ddb3227b49e47f6894c4c98f3ad8b405073c1"
+      },
+      {
+        "title": "Simplify Quick Add with grouped entry types and optional fields",
+        "sha": "8a6230a045ebcad4b26be9a7e624ec0e312787c2"
+      }
+    ],
     "2026-12-27": [
       {
         "title": "Anchor balance privacy icons to the right edge of each row",

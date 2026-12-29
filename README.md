@@ -6,6 +6,13 @@ Manila time · Completed days only · [Visual changelog](https://shuakyle.github
 
 ## Daily summaries
 
+### 2026-12-28
+
+- [Standardize edit forms across all 11 Quick Add entry types](https://github.com/shuakyle/jk-budget-tracker/commit/8f9f9377397b65e85436c1fe2c03d297de5ab98c)
+- [Add collapsible Quick Add examples for all 11 entry types](https://github.com/shuakyle/jk-budget-tracker/commit/a997ae00fcbd366d88ce56e875a4615b89a326eb)
+- [Wait for Review before parsing Quick Add entries](https://github.com/shuakyle/jk-budget-tracker/commit/863ddb3227b49e47f6894c4c98f3ad8b405073c1)
+- [Simplify Quick Add with grouped entry types and optional fields](https://github.com/shuakyle/jk-budget-tracker/commit/8a6230a045ebcad4b26be9a7e624ec0e312787c2)
+
 ### 2026-12-27
 
 - [Anchor balance privacy icons to the right edge of each row](https://github.com/shuakyle/jk-budget-tracker/commit/3a0ff2c184a6df16ec08924699f91428c721a4b1)
