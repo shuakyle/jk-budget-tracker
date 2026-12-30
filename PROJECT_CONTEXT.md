@@ -39,7 +39,7 @@ AI drafts raise review questions. Short plain English Decision and Plan trailers
 <!-- jk:auto:start -->
 ## Financial logic references
 
-Generated from main through [8f9f937](https://github.com/shuakyle/jk-budget-tracker/commit/8f9f9377397b65e85436c1fe2c03d297de5ab98c). [Workflow](.github/workflows/docs.yml)
+Generated from main through [59c31d1](https://github.com/shuakyle/jk-budget-tracker/commit/59c31d11e02c23be99b79ea3699e66809f049118). [Workflow](.github/workflows/docs.yml)
 
 Each link tracks the source section up to the next peer function. Review the diff before inferring a change in policy.
 
@@ -56,5 +56,5 @@ Each link tracks the source section up to the next peer function. Review the dif
 - [e2947dd](https://github.com/shuakyle/jk-budget-tracker/commit/e2947dd511f75e38b619c8fcba9d5848d2879098) — Keep the five draft notes focused on the latest change and reject malformed text.
 - [b39c969](https://github.com/shuakyle/jk-budget-tracker/commit/b39c9698f5f4bb68f6a83e5b9a58b5bb734ae6b9) — Avoid paid inference and isolate AI from private financial data and write access.
 
-> **AI draft · Decision review question** — Does this mean all Quick Add entries will now have the same form?
+> **AI draft · Decision review question** — Does this mean users can fix mistakes faster now?
 <!-- jk:auto:end -->

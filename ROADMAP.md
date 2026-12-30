@@ -34,15 +34,15 @@ The project guides include AI drafts on public main pushes. Proposed ideas remai
 <!-- jk:auto:start -->
 ## Recent changes on main
 
-Generated from main through [8f9f937](https://github.com/shuakyle/jk-budget-tracker/commit/8f9f9377397b65e85436c1fe2c03d297de5ab98c). [Workflow](.github/workflows/docs.yml)
+Generated from main through [59c31d1](https://github.com/shuakyle/jk-budget-tracker/commit/59c31d11e02c23be99b79ea3699e66809f049118). [Workflow](.github/workflows/docs.yml)
 
 Commit subjects describe merged work. Verification checkboxes remain separate.
 
+- 2026-12-30 · [59c31d1](https://github.com/shuakyle/jk-budget-tracker/commit/59c31d11e02c23be99b79ea3699e66809f049118) · Allow entry type corrections with balance previews and linked record checks
 - 2026-12-28 · [8f9f937](https://github.com/shuakyle/jk-budget-tracker/commit/8f9f9377397b65e85436c1fe2c03d297de5ab98c) · Standardize edit forms across all 11 Quick Add entry types
 - 2026-12-28 · [a997ae0](https://github.com/shuakyle/jk-budget-tracker/commit/a997ae00fcbd366d88ce56e875a4615b89a326eb) · Add collapsible Quick Add examples for all 11 entry types
 - 2026-12-28 · [863ddb3](https://github.com/shuakyle/jk-budget-tracker/commit/863ddb3227b49e47f6894c4c98f3ad8b405073c1) · Wait for Review before parsing Quick Add entries
 - 2026-12-28 · [8a6230a](https://github.com/shuakyle/jk-budget-tracker/commit/8a6230a045ebcad4b26be9a7e624ec0e312787c2) · Simplify Quick Add with grouped entry types and optional fields
-- 2026-12-27 · [3a0ff2c](https://github.com/shuakyle/jk-budget-tracker/commit/3a0ff2c184a6df16ec08924699f91428c721a4b1) · Anchor balance privacy icons to the right edge of each row
 
-> **AI draft · Future idea, pending approval** — Consider adding a feature to allow users to customize their own Quick Add forms.
+> **AI draft · Future idea, pending approval** — Consider adding a feature to automatically correct common errors.
 <!-- jk:auto:end -->
