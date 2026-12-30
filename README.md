@@ -6,6 +6,10 @@ Manila time · Completed days only · [Visual changelog](https://shuakyle.github
 
 ## Daily summaries
 
+### 2026-12-30
+
+- [Allow entry type corrections with balance previews and linked record checks](https://github.com/shuakyle/jk-budget-tracker/commit/59c31d11e02c23be99b79ea3699e66809f049118)
+
 ### 2026-12-28
 
 - [Standardize edit forms across all 11 Quick Add entry types](https://github.com/shuakyle/jk-budget-tracker/commit/8f9f9377397b65e85436c1fe2c03d297de5ab98c)

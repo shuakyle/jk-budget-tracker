@@ -1,6 +1,12 @@
 {
   "months": {},
   "days": {
+    "2026-12-30": [
+      {
+        "title": "Allow entry type corrections with balance previews and linked record checks",
+        "sha": "59c31d11e02c23be99b79ea3699e66809f049118"
+      }
+    ],
     "2026-12-28": [
       {
         "title": "Standardize edit forms across all 11 Quick Add entry types",
