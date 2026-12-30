@@ -4,6 +4,8 @@
 
 A mobile-first budget tracker for payday planning, everyday spending and account reconciliation. The static app runs in a browser or from a phone’s Home Screen. It saves locally and supports optional Google Sheets sync and Google Drive attachments.
 
+Open a record → Edit → Change type. Review the amount, date, account and balance impact before choosing Convert & save. Linked records can restrict conversion.
+
 ## Getting started
 
 1. Open the app in your usual browser. On iPhone, use Safari → Share → Add to Home Screen. A new installation may have separate storage.

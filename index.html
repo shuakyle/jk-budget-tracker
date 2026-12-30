@@ -1883,6 +1883,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           const old=previous.get(key), now=next.get(key), r=now||old;
           if(JSON.stringify(old)===JSON.stringify(now)) continue;
           let action=!old?(state.history.some(e=>e.key===key&&e.action.startsWith('Deleted'))?'Restored':'Added'):!now?'Deleted':'Updated';
+          if(!now&&Object.values(groups).some(list=>state[list]?.some(x=>x.id===key.slice(1)&&x.convertedFrom)))action='Converted';
           if(old && now && old.done!==now.done) action=now.done?(source==='Paid'?'Paid':'Completed'):'Reopened';
           const changed=old && now;
           const delta=changed && key.startsWith('w')? cents(now.amount)-cents(old.amount):0;
@@ -3521,6 +3522,22 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         promptBox.readOnly=false;
         hint.textContent=intro;
       }
+      const groupOf=k=>({card:'c',payment:'p',goal:'b',task:'b',stream:'s',expense:'t',income:'t',charge:'t'})[k]||'w';
+      const impactOf=(k,v)=>cents(v||0)*(['bank','cash','ewallet','income'].includes(k)?1:['expense','charge','card'].includes(k)?-1:0);
+      function conversionBlock(k,id,target){
+        const g=groupOf(k),old=state[groups[g]]?.find(x=>x.id===id);
+        if(!old)return 'Record unavailable.';
+        const refs=[...state.transactions,...payments(),...state.tasks,...deletedRows().map(d=>d.item)];
+        if(old.paidTask||refs.some(x=>x.paidTask===id))return 'This entry is linked to a paid bill.';
+        if(old.direction||['maturity','reconciliation','reconcile'].includes(old.source))return 'This entry belongs to a balance adjustment.';
+        if(g==='w'&&groupOf(target)!=='w'&&refs.some(x=>x.walletId===id||x.toWallet===id))return 'This account has linked records.';
+        if(g==='c'&&refs.some(x=>x.cardId===id))return 'This card has linked records.';
+        if(g==='s'&&old.earned)return 'This target has recorded earnings.';
+        if(g==='b'&&groupOf(target)!=='b'&&(old.completed||old.saved))return 'This item has progress or is complete.';
+        if(['payment','charge'].includes(target)&&!cards().some(c=>c.id!==id))return 'Another card is required.';
+        if(groupOf(target)!==g&&(state[groups[groupOf(target)]]?.some(x=>x.id===id)||inBin(groupOf(target)+id)))return 'Conflicting record ID.';
+        return '';
+      }
       function openAdd(item){
         promptBox.value='';
         resetDraft();
@@ -3603,14 +3620,8 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
             byId('quick-back').hidden=true;
             byId('confirm-add').textContent='Save changes';
             byId('add-title').textContent='Edit '+kinds[item.kind].toLowerCase();
-            const variants=[['bank','ewallet','cash'],['task','goal'],['expense','income']].find(set=>set.includes(item.kind));
-            if(variants){
-              kind.innerHTML=options(Object.fromEntries(variants.map(k=>[k,kinds[k]])));
-              kind.value=item.kind;
-            }else{
-              kind.disabled=true;
-              box.firstElementChild.hidden=true;
-            }
+            kind.disabled=true;
+            box.firstElementChild.hidden=true;
             controls.saved.value=Number(item.saved||0).toFixed(2);
             controls.usage.value=item.role||'';
             controls.months.value=item.months||1;
@@ -3694,6 +3705,52 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
             controls.statement.onchange=()=>controls.due.min=controls.statement.value;
           }
           configure();
+          if(item.editing){
+            const original=item.original||item;
+            const src=original.kind,id=item.editing;
+            const record=state[groups[groupOf(src)]].find(x=>x.id===id);
+            const chooser=document.createElement('label');
+            chooser.textContent='Change type';
+            const select=document.createElement('select');
+            select.innerHTML=typeOptions; select.value=item.kind;
+            chooser.append(select);box.prepend(chooser);
+            box.oninput=e=>{if(e.target!==select)box.dataset.dirty='1'};
+            const help=document.createElement('small');
+            chooser.append(help);
+            select.onchange=()=>{
+              const target=select.value,reason=conversionBlock(src,id,target);
+              if(reason||controls.receipts.files.length){
+                help.textContent=reason||'Save or clear selected files first.';select.value=item.kind;return;
+              }
+              if(box.dataset.dirty&&!confirm('Changing type reloads the saved entry and discards unsaved field edits. Continue?')){select.value=item.kind;return}
+              if(target===src)return review([original],true);
+              const value=src==='card'?original.opening:original.amount;
+              review([{original,editing:id,kind:target,description:original.description,
+                amount:target==='card'?0:value,opening:target==='card'?value:0,
+                date:original.date||undefined,category:groupOf(target)==='s'?undefined:original.category,
+                walletId:original.walletId,cardId:original.cardId,priority:original.priority,
+                saved:original.saved,role:original.role}],true);
+            };
+            if(item.original){
+              box.dataset.convert=src;
+              box.dataset.original=JSON.stringify(record);
+              byId('add-title').textContent='Change entry type';
+              byId('confirm-add').textContent='Convert & save';
+              for(const el of [controls.walletId,controls.cardId]){
+                for(const opt of [...el.options])if(opt.value===id)opt.remove();
+              }
+              if(!original.cardId)controls.cardId.value='';
+              controls.receipts.parentElement.hidden=true;
+              fileHint.textContent='Existing files follow this entry. Add new files after saving.';
+              more.firstElementChild.textContent='More details';
+              const impact=document.createElement('small');
+              const explain=()=>{
+                const diff=impactOf(item.kind,item.kind==='card'?controls.opening.value:amount.value)-impactOf(src,src==='card'?original.opening:original.amount);
+                impact.textContent='Replaces '+kinds[src]+'. '+(diff?'Total available '+(diff>0?'+':'−')+fmtPHP(Math.abs(diff)/100):'Total available stays the same.')+' Only fields for the new type are kept. Check the date and amount.';
+              };
+              amount.oninput=controls.opening.oninput=explain;explain();box.append(impact);
+            }
+          }
           if([...category.options].some(o=>o.value===item.category)) category.value=item.category;
           if(item.editing&&item.category&&category.value!==item.category)category.add(new Option(item.category,item.category,true,true));
           let picked=!!item.editing;
@@ -3722,11 +3779,18 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           }
           const f=box.elements;
           const newId=box.dataset.editing||uid();
+          if(box.dataset.convert){
+            const src=box.dataset.convert;
+            const reason=conversionBlock(src,newId,f.kind.value);
+            if(reason||JSON.stringify(state[groups[groupOf(src)]].find(x=>x.id===newId))!==box.dataset.original){
+              hint.textContent=reason||'Entry changed. Reopen it to review.';return;
+            }
+          }
           if(f.kind.value==='card'&&[...cards(),...batch.filter(t=>t.kind==='card')].some(c=>c.id!==newId&&(c.name||c.description).trim().toLowerCase()===f.description.value.trim().toLowerCase())){
             hint.textContent='This card already exists. Edit its opening debt in Money → Credit Cards or use a different nickname.';hint.scrollIntoView();return;
           }
           const cardId=f.cardId.disabled?'':f.cardId.value;
-          if(f.kind.value==='payment'){
+          if(f.kind.value==='payment'&&!box.dataset.convert){
             const c=cards().find(x=>x.id===cardId);
             const out=batch.filter(t=>t.kind==='payment'&&t.walletId===f.walletId.value).reduce((n,t)=>n+cents(t.amount),0);
             const paid=batch.filter(t=>t.kind==='payment'&&t.cardId===cardId).reduce((n,t)=>n+cents(t.amount),0);
@@ -3735,7 +3799,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
               hint.textContent='Payment exceeds the outstanding debt or wallet balance.';hint.scrollIntoView();return;
             }
           }
-          batch.push({editing:!!box.dataset.editing,saved:Number(f.saved.value),usage:f.usage.value,id:newId,cardId,opening:Number(f.opening.value),minimum:Number(f.minimum.value),due:f.due.value,statement:f.statement.value,months:Number(f.months.value),files:[...f.receipts.files],walletId:f.walletId.disabled?'':f.walletId.value,kind:f.kind.value,description:f.description.value.trim(),amount:Number(f.amount.value),category:f.category.value,date:f.date.value,priority:f.priority.value});
+          batch.push({convert:box.dataset.convert,editing:!!box.dataset.editing,saved:Number(f.saved.value),usage:f.usage.value,id:newId,cardId,opening:Number(f.opening.value),minimum:Number(f.minimum.value),due:f.due.value,statement:f.statement.value,months:Number(f.months.value),files:[...f.receipts.files],walletId:f.walletId.disabled?'':f.walletId.value,kind:f.kind.value,description:f.description.value.trim(),amount:Number(f.amount.value),category:f.category.value,date:f.date.value,priority:f.priority.value});
         }
         const uploads=batch.flatMap(it=>it.files.map(file=>({file,key:({card:'c',payment:'p',charge:'t',task:'b',goal:'b',stream:'s',expense:'t',income:'t'}[it.kind]||'w')+it.id})));
         if(uploads.length){
@@ -3746,7 +3810,35 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           finally{btn.disabled=false;sheet.style.pointerEvents=""}
         }
         const beforeAdd=JSON.stringify(state);
-        for(const {editing,saved,usage,id,walletId,kind,description,amount,category,date,priority,cardId,opening,minimum,statement,due,months} of batch){
+        for(const {convert,editing,saved,usage,id,walletId,kind,description,amount,category,date,priority,cardId,opening,minimum,statement,due,months} of batch){
+          if(convert){
+            const g=groupOf(convert),dest=groupOf(kind);
+            const list=state[groups[g]],old=list.find(x=>x.id===id);
+            const reason=conversionBlock(convert,id,kind);
+            if(reason||JSON.stringify(old)!==drafts.firstChild.dataset.original){hint.textContent=reason||'Reopen the entry.';return}
+            const next={id,convertedFrom:convert,receiptGroups:[...new Set([...(old.receiptGroups||[]),g])]};
+            if(dest==='w')Object.assign(next,g==='w'?old:{},{name:description,balance:amount,kind,role:usage});
+            if(dest==='s')Object.assign(next,{name:description,target:amount,kind:category,earned:0});
+            if(dest==='c')Object.assign(next,{name:description,opening,limit:amount,minimum,statement,due});
+            if(dest==='p')Object.assign(next,{walletId,cardId,amount,date,description});
+            if(dest==='b')Object.assign(next,{title:description,amount,dueDate:date,priority,goal:kind==='goal',saved,category,walletId,completed:old.completed||false});
+            if(dest==='t')Object.assign(next,{type:kind==='income'?'income':'expense',description,date,amount,category,walletId,...(kind==='charge'?{cardId,months}:{})});
+            const beforeDebt=new Map(cards().map(c=>[c.id,debt(c)]));
+            list.splice(list.indexOf(old),1);
+            (state[groups[dest]]??=[]).unshift(next);
+            const invalid=cards().some(c=>debt(c)<Math.min(0,beforeDebt.get(c.id)||0))||
+              (dest==='p'&&walletBalances().get(walletId)<0);
+            if(invalid){
+              state=JSON.parse(beforeAdd);
+              hint.textContent='Check your wallet balance and outstanding card debt.';hint.scrollIntoView();return;
+            }
+            for(const [entry,sign] of [[old,-1],[next,1]]){
+              if(entry.type!=='income')continue;
+              const st=state.incomeStreams?.find(x=>x.name.toLowerCase()===entry.description.toLowerCase());
+              if(st)st.earned=Math.max(0,cents(st.earned)+sign*cents(entry.amount))/100;
+            }
+            continue;
+          }
           if(editing){
             const group=({card:'c',payment:'p',goal:'b',task:'b',stream:'s',bank:'w',cash:'w',ewallet:'w'})[kind]||'t';
             const current=state[groups[group]]?.find(x=>x.id===id);
@@ -3995,6 +4087,17 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         }
         commitBin(snapshot,'Moved to Recently Deleted for 30 days');
       }
+      // Preserve receipt IDs and Drive references across devices without rewriting blobs.
+      function receiptOwner(f){
+        if(!f.key)return f.key;
+        const id=f.key.slice(1);
+        const matches=x=>x.id===id&&x.receiptGroups?.includes(f.key[0]);
+        for(const [g,collection] of Object.entries(groups)){
+          if(state[collection]?.some(matches))return g+id;
+        }
+        const deleted=deletedRows().find(d=>matches(d.item));
+        return deleted?rowKey(deleted):f.key;
+      }
       function renderBin(){
         const rows=deletedRows().filter(d=>d.at+retention>Date.now());
         byId('bin-count').textContent=rows.length;
@@ -4002,13 +4105,13 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           const x=d.item,key=rowKey(d),end=d.at+retention;
           const amount=x.amount??x.limit??x.balance??x.target;
           const label=x.description||x.title||x.name;
-          const count=fileList.filter(f=>f.key===key).length;
+          const count=fileList.filter(f=>receiptOwner(f)===key).length;
           return `<div class="py-3 border-t flex gap-2 items-center"><div class="flex-1 min-w-0 break-words"><strong>${escapeHtml(label)}</strong>
           <div>${escapeHtml(x.type||({c:'Credit card',p:'Payment',w:'Wallet',b:'Task',s:'Income source'}[d.kind]||'Entry'))} ${amount!=null?fmtPHP(amount):''}</div>
           <div class="text-slate-500">Deleted ${logDate({at:d.at})}<br>Expires ${new Date(end).toLocaleDateString('en-PH',{month:'short',day:'numeric',year:'numeric'})} · ${Math.ceil((end-Date.now())/86400000)} days left</div>
           ${count?fileButton(key):''}</div><button data-recover="${escapeHtml(key)}" class="text-primary font-bold px-3 py-2 rounded-xl bg-emerald-50">Restore</button></div>`;
         }).join('')||'<p class="py-3 text-slate-500">No recently deleted items.</p>';
-        byId('bin-pending').textContent=fileList.some(f=>expiredKeys().includes(f.key)&&f.driveId)?'Drive cleanup pending. Connect the updated Drive script and retry.':'';
+        byId('bin-pending').textContent=fileList.some(f=>expiredKeys().includes(receiptOwner(f))&&f.driveId)?'Drive cleanup pending. Connect the updated Drive script and retry.':'';
       }
       byId('bin-list').onclick=e=>{
         const key=e.target.closest('[data-recover]')?.dataset.recover;
@@ -4035,7 +4138,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           const expired=deletedRows().filter(d=>Date.now()>=d.at+retention);
           if(expired.length){
             const snapshot=JSON.stringify(state);
-            state.expiredKeys=[...new Set([...expiredKeys(),...expired.map(rowKey)])];
+            state.expiredKeys=[...new Set([...expiredKeys(),...expired.flatMap(d=>[rowKey(d),...(d.item.receiptGroups||[]).map(g=>g+d.item.id)])])];
             state.deleted=deletedRows().filter(d=>!expired.includes(d));
             if(!saveState()){state=JSON.parse(snapshot);return}
             renderAll();
@@ -4043,7 +4146,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           if(!expiredKeys().length)return;
           await fileDB();
           for(const f of fileList){
-            if(!expiredKeys().includes(f.key)||records().has(f.key))continue;
+            if(!expiredKeys().includes(receiptOwner(f))||records().has(receiptOwner(f)))continue;
             if(f.driveId){
               if(!driveSaved(f)||!navigator.onLine)continue;
               try{
@@ -4080,17 +4183,17 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         });
       }
       function fileButton(key){
-        const count=fileList.filter(f=>f.key===key).length;
+        const count=fileList.filter(f=>receiptOwner(f)===key).length;
         return `<button type="button" class="file-link" data-files="${escapeHtml(key)}">${count?'Files ('+count+')':'+ Attach'}</button>`;
       }
       function refreshFiles(){
         renderBin();
         document.querySelectorAll('[data-files]').forEach(el=>{
-          const n=fileList.filter(f=>f.key===el.dataset.files).length;
+          const n=fileList.filter(f=>receiptOwner(f)===el.dataset.files).length;
           el.textContent=n?'Files ('+n+')':'+ Attach';
         });
         driveStatus();
-        byId('file-status').textContent=fileReady?fileList.filter(f=>!inBin(f.key)).length+' attachments · Tap to preview':'Attachment storage unavailable';
+        byId('file-status').textContent=fileReady?fileList.filter(f=>!inBin(receiptOwner(f))).length+' attachments · Tap to preview':'Attachment storage unavailable';
       }
       const DRIVE_CODE="// Use in a NEW standalone Apps Script project. Run setupDrive once as the owner.\nfunction setupDrive() {\n  const props = PropertiesService.getScriptProperties();\n  if (!props.getProperty('folder')) {\n    const folder = DriveApp.createFolder('jk Budget Attachments');\n    props.setProperty('folder', folder.getId());\n  }\n  if (!props.getProperty('uploadKey')) props.setProperty('uploadKey', Utilities.getUuid() + Utilities.getUuid());\n}\n\nfunction reply_(obj) {\n  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);\n}\n\nfunction storage_(folder) {\n  return {ok:true,version:2,folder:folder.getId(),used:DriveApp.getStorageUsed(),limit:DriveApp.getStorageLimit()};\n}\n\nfunction doPost(e) {\n  try {\n    const p = JSON.parse(e.postData.contents);\n    const props = PropertiesService.getScriptProperties();\n    const key = props.getProperty('uploadKey');\n    if (!key || p.key !== key) return reply_({ok:false});\n    const folder = DriveApp.getFolderById(props.getProperty('folder'));\n    if (folder.isTrashed() || folder.getSharingAccess() !== DriveApp.Access.PRIVATE) return reply_({ok:false});\n    if (p.action === 'check') return reply_(storage_(folder));\n    if (p.action === 'read' || p.action === 'trash') {\n      if (!/^[a-zA-Z0-9_-]{8,100}$/.test(p.id) || !/^[a-zA-Z0-9_-]{8,200}$/.test(p.file)) return reply_({ok:false});\n      const file = DriveApp.getFileById(p.file);\n      const parents = file.getParents();\n      if (!parents.hasNext() || parents.next().getId() !== folder.getId() || (p.action === 'read' && file.isTrashed()) ||\n          !file.getName().startsWith(p.id + ' - ') || file.getSize()>20971520 ||\n          !/^(image\\/(png|jpeg|webp|gif|heic|heif|bmp|avif)|application\\/pdf)$/.test(file.getMimeType())) return reply_({ok:false});\n      if (p.action === 'trash') {\n        if (!file.isTrashed()) file.setTrashed(true);\n        return reply_(Object.assign(storage_(folder), {trashed:file.getId()}));\n      }\n      return reply_({ok:true,folder:folder.getId(),file:file.getId(),mime:file.getMimeType(),bytes:Utilities.base64Encode(file.getBlob().getBytes())});\n    }\n    if (p.action !== 'attach' || typeof p.id !== 'string' || !/^[A-Za-z0-9_-]{8,100}$/.test(p.id) ||\n        typeof p.data !== 'string' || p.data.length > 27962200) return reply_({ok:false});\n    const header = p.data.slice(0, p.data.indexOf(','));\n    if (!/^data:(image\\/(png|jpeg|webp|gif|heic|heif|bmp|avif)|application\\/pdf);base64$/.test(header)) return reply_({ok:false});\n    const bytes = Utilities.base64Decode(p.data.slice(header.length + 1));\n    if (!bytes.length || bytes.length > 20971520) return reply_({ok:false});\n    const mime = header.split(';')[0].slice(5);\n    const label = String(p.name || 'file').replace(/[^a-zA-Z0-9 _.-]/g,'_').slice(0,100);\n    const name = p.id + ' - ' + label;\n    const lock = LockService.getScriptLock();\n    lock.waitLock(15000);\n    try {\n      const existing = folder.getFilesByName(name);\n      const quota = storage_(folder);\n      if (!existing.hasNext() && quota.limit > 0 && quota.used + bytes.length > quota.limit)\n        return reply_({ok:false,reason:'full'});\n      const file = existing.hasNext() ? existing.next() : folder.createFile(Utilities.newBlob(bytes,mime,name));\n      if (file.getSize() !== bytes.length) return reply_({ok:false});\n      const response=storage_(folder);\n      response.id=p.id;\n      response.file=file.getId();\n      response.size=file.getSize();\n      return reply_(response);\n    } finally { lock.releaseLock(); }\n  } catch(err) { return reply_({ok:false}); }\n}\n";
       const drivePrefs='jk.drive.v1';
@@ -4140,7 +4243,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       const queue=new Set();
       async function uploadCopies(files){
         if(!drive || !navigator.onLine){driveStatus();return}
-        for(const f of files) if(!inBin(f.key)&&f.blob && !driveSaved(f)) queue.add(f.id);
+        for(const f of files) if(!inBin(receiptOwner(f))&&f.blob && !driveSaved(f)) queue.add(f.id);
         if(busy||!queue.size)return;
         busy=true;driveError='';driveStatus();
         let failed=false;
@@ -4148,7 +4251,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
           while(queue.size&&drive){
             const config=drive,id=queue.values().next().value;queue.delete(id);
             const f=fileList.find(x=>x.id===id);
-            if(!f||inBin(f.key)||driveSaved(f))continue;
+            if(!f||inBin(receiptOwner(f))||driveSaved(f))continue;
             try{
               const data=await asData(f.blob);
               if(config!==drive)break;
@@ -4303,7 +4406,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
         byId('file-title').textContent=records().get(key)?.name || (key?'Record attachments':'All attachments');
         byId('file-upload').hidden=!key||inBin(key);
         byId('file-message').textContent='';
-        const rows=fileList.filter(f=>key?f.key===key:!inBin(f.key));
+        const rows=fileList.filter(f=>key?receiptOwner(f)===key:!inBin(receiptOwner(f)));
         byId('saved-files').innerHTML=rows.map(f=>`<div class="flex gap-3 items-center border-b py-3">
           <button class="text-primary flex-1 text-left" data-open-file="${escapeHtml(f.id)}">${escapeHtml(f.name)}<small class="block text-slate-500">Preview · ${sizeLabel(f.blob?.size||f.size)}</small><small class="block" data-copy="${escapeHtml(f.id)}">${locationLabel(f)}</small></button>
           <button class="text-rose-600" ${inBin(key)?"hidden":""} data-remove-file="${escapeHtml(f.id)}">Remove</button></div>`).join('')||'No attachments saved here.';
@@ -4347,7 +4450,7 @@ function replyLegacy_(){return ContentService.createTextOutput(JSON.stringify({s
       byId('backup-json-btn').onclick=async()=>{
         const btn=byId('backup-json-btn');btn.disabled=true;
         try{
-          const files=(await fileDB()).filter(f=>!expiredKeys().includes(f.key));
+          const files=(await fileDB()).filter(f=>!expiredKeys().includes(receiptOwner(f)));
           const backup=JSON.parse(JSON.stringify(state));
           backup.attachments=[];
           for(const {blob,...meta} of files)backup.attachments.push(blob?{...meta,data:await asData(blob)}:meta);
