@@ -4,6 +4,17 @@ Manila time · Completed days only · [Visual changelog](https://shuakyle.github
 
 ## Month-end summaries
 
+### 2026-12
+
+36 updates over 5 active days
+
+Money & cards (12) · Dashboard (9) · Quick add (8) · History (6) · Appearance (3) · Attachments (2)
+
+- Allow entry type corrections with balance previews and linked record checks
+- Standardize edit forms across all 11 Quick Add entry types
+- Add collapsible Quick Add examples for all 11 entry types
+- Wait for Review before parsing Quick Add entries
+
 ## Daily summaries
 
 ### 2026-12-30

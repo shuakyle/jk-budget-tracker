@@ -1,5 +1,24 @@
 {
-  "months": {},
+  "months": {
+    "2026-12": {
+      "days": 5,
+      "count": 36,
+      "themes": {
+        "Money & cards": 12,
+        "Dashboard": 9,
+        "Quick add": 8,
+        "History": 6,
+        "Appearance": 3,
+        "Attachments": 2
+      },
+      "highlights": [
+        "Allow entry type corrections with balance previews and linked record checks",
+        "Standardize edit forms across all 11 Quick Add entry types",
+        "Add collapsible Quick Add examples for all 11 entry types",
+        "Wait for Review before parsing Quick Add entries"
+      ]
+    }
+  },
   "days": {
     "2026-12-30": [
       {
